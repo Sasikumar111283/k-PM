@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<!-- Navigation Map
+| Element              | Action | Target Screen                     |
+|----------------------|--------|-----------------------------------|
+| #extend-session-btn  | click  | Closes modal (session extended)   |
+| #signout-btn         | click  | SCR-001 login.html                |
+-->
+<!--
+  ClinIQ Wireframe | SCR-020 | Session Timeout Warning
+  Fidelity: High | Viewport: 1440px | Priority: P0
+  Source: figma_spec.md SCR-020 | UXR: 201, 501, 601
+  Note: Modal overlay shown on top of SCR-012 Staff Dashboard
+  Note: aria-live="assertive" on countdown timer per WCAG 2.2 AA
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClinIQ — SCR-020 Session Timeout</title>
+  <link rel="stylesheet" href="../shared.css">
+  <style>
+    .countdown { font-size: 3rem; font-weight: 700; color: var(--error); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1; }
+    .bg-blur { filter: blur(2px); pointer-events: none; user-select: none; }
+  </style>
+</head>
+<body>
+  <!-- SCR-012 background (blurred) -->
+  <div class="app bg-blur" aria-hidden="true">
+    <nav class="sidebar">
+      <div class="sidebar-logo"><div class="logo">Clin<span>IQ</span></div></div>
+      <div class="sidebar-nav">
+        <div class="nav-section">
+          <span class="nav-section-label">Clinical</span>
+          <div class="nav-item active">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span>Dashboard</span>
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></svg>
+            <span>Queue</span>
+          </div>
+        </div>
+      </div>
+    </nav>
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left"><span class="page-title">Dashboard</span></div>
+        <div class="topbar-right"><div class="avatar" style="background:var(--brand-100);color:var(--brand-700);">SR</div></div>
+      </header>
+      <main class="page">
+        <div class="g4 gap-4 mb-8">
+          <div class="card stat-card"><div class="stat-body"><div class="stat-value">12</div><div class="stat-label">Queue now</div></div></div>
+          <div class="card stat-card"><div class="stat-body"><div class="stat-value" style="color:var(--error);">3</div><div class="stat-label">Active conflicts</div></div></div>
+          <div class="card stat-card"><div class="stat-body"><div class="stat-value">7</div><div class="stat-label">Pending codes</div></div></div>
+          <div class="card stat-card"><div class="stat-body"><div class="stat-value">28</div><div class="stat-label">Arrived today</div></div></div>
+        </div>
+        <div class="card"><div style="height:200px; background:var(--n100); border-radius:var(--r-md);"></div></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Timeout modal backdrop -->
+  <div style="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;"></div>
+
+  <!-- Session Timeout Dialog -->
+  <div role="dialog" aria-modal="true" aria-labelledby="timeout-title" aria-describedby="timeout-desc" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:460px;background:#fff;border-radius:var(--r-xl,16px);box-shadow:var(--shadow-xl);z-index:50;padding:var(--s10);">
+    <!-- Warning icon -->
+    <div style="text-align:center; margin-bottom:var(--s6);">
+      <div style="width:72px;height:72px;background:var(--error-surface);border-radius:var(--r-full);display:flex;align-items:center;justify-content:center;margin:0 auto var(--s4);">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--error)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </div>
+
+      <!-- Countdown (aria-live="assertive" per WCAG 2.2 AA) -->
+      <div class="countdown" aria-live="assertive" aria-atomic="true" id="countdown-timer">01:47</div>
+      <p class="text-sm text-muted mt-2">until your session expires</p>
+    </div>
+
+    <h2 id="timeout-title" style="font-size:1.25rem; text-align:center; margin-bottom:var(--s2);">Your session is about to expire</h2>
+    <p id="timeout-desc" class="text-sm text-muted" style="text-align:center; margin-bottom:var(--s8);">For your security, ClinIQ signs you out after 15 minutes of inactivity. Select <strong>Extend session</strong> to stay signed in.</p>
+
+    <div class="flex flex-col gap-3">
+      <!-- Extend session (primary) -->
+      <button id="extend-session-btn" class="btn btn-primary btn-md w-full" style="justify-content:center;" autofocus>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-.18-4.87"/></svg>
+        Extend session
+      </button>
+      <!-- Sign out (ghost) -->
+      <a href="wireframe-SCR-001-login.html" id="signout-btn" class="btn btn-ghost btn-md w-full" style="justify-content:center;">
+        Sign out now
+      </a>
+    </div>
+  </div>
+
+  <div style="position:fixed; bottom:var(--s4); right:var(--s4); background:#fff; border:1px solid var(--n200); border-radius:var(--r-md); padding:var(--s3) var(--s4); font-size:.75rem; color:var(--n500); box-shadow:var(--shadow-sm); z-index:99;">
+    <strong style="color:var(--n700);">SCR-020</strong> · Session Timeout · Hi-Fi · 1440px · P0 · Modal overlay on SCR-012
+  </div>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<!-- Navigation Map
+| Element                   | Action | Target Screen                 |
+|---------------------------|--------|-------------------------------|
+| #return-dashboard-btn     | click  | SCR-003 patient-home.html     |
+| #sign-in-btn              | click  | SCR-001 login.html            |
+-->
+<!--
+  ClinIQ Wireframe | SCR-021 | 404 Not Found
+  Fidelity: High | Viewport: 1440px | Priority: P1
+  Source: figma_spec.md SCR-021 | UXR: 601
+  Note: Public page — no sidebar, centred layout
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClinIQ — SCR-021 404 Not Found</title>
+  <link rel="stylesheet" href="../shared.css">
+  <style>
+    .not-found-page { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--s8); background: var(--n50); }
+    .illustration { width: 240px; height: 160px; background: var(--n100); border-radius: var(--r-lg); display: flex; align-items: center; justify-content: center; margin: 0 auto var(--s8); border: 2px dashed var(--n300); }
+    .display-404 { font-size: 6rem; font-weight: 800; color: var(--n200); line-height: 1; text-align: center; letter-spacing: -0.04em; margin-bottom: var(--s2); }
+  </style>
+</head>
+<body style="margin:0; background:var(--n50);">
+  <div class="not-found-page">
+    <!-- ClinIQ logo -->
+    <div style="margin-bottom:var(--s10);">
+      <div class="logo" style="font-size:1.5rem;">Clin<span>IQ</span></div>
+    </div>
+
+    <!-- Illustration placeholder -->
+    <div class="illustration" aria-hidden="true">
+      <div style="text-align:center;">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--n400)" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+        <p class="text-xs text-muted mt-2">Page not found</p>
+      </div>
+    </div>
+
+    <!-- 404 display -->
+    <div class="display-404" aria-hidden="true">404</div>
+
+    <!-- Heading + description -->
+    <h1 style="font-size:1.75rem; text-align:center; margin-bottom:var(--s3);">Page not found</h1>
+    <p class="text-muted" style="text-align:center; max-width:440px; margin-bottom:var(--s8); line-height:1.6;">The page you're looking for doesn't exist or may have been moved. Check the URL or use one of the options below.</p>
+
+    <!-- Actions -->
+    <div class="flex gap-3 flex-wrap" style="justify-content:center;">
+      <a href="wireframe-SCR-003-patient-home.html" id="return-dashboard-btn" class="btn btn-primary btn-md">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Return to dashboard
+      </a>
+      <a href="wireframe-SCR-001-login.html" id="sign-in-btn" class="btn btn-secondary btn-md">
+        Sign in
+      </a>
+    </div>
+
+    <!-- Footer -->
+    <p class="text-xs text-muted" style="margin-top:var(--s12);">ClinIQ · Unified Patient Access &amp; Clinical Intelligence Platform</p>
+  </div>
+
+  <div style="position:fixed; bottom:var(--s4); right:var(--s4); background:#fff; border:1px solid var(--n200); border-radius:var(--r-md); padding:var(--s3) var(--s4); font-size:.75rem; color:var(--n500); box-shadow:var(--shadow-sm); z-index:99;">
+    <strong style="color:var(--n700);">SCR-021</strong> · 404 Not Found · Hi-Fi · 1440px · P1 · Public page
+  </div>
+</body>
+</html>

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<!-- Navigation Map
+| Element                    | Action | Target Screen                     |
+|----------------------------|--------|-----------------------------------|
+| #back-btn                  | click  | SCR-014 patient-profile-360.html  |
+| #approve-all-btn           | click  | Opens approval confirmation modal |
+| #modal-confirm-approve-btn | click  | Closes modal (approved)           |
+| #modal-cancel-btn          | click  | Closes modal                      |
+| .reject-code-btn           | click  | Rejects code (inline)             |
+| #sign-out-link             | click  | SCR-001 login.html                |
+-->
+<!--
+  ClinIQ Wireframe | SCR-016 | ICD-10/CPT Coding Workspace
+  Fidelity: High | Viewport: 1440px | Priority: P0
+  Source: figma_spec.md SCR-016 | UXR: 101, 201, 301, 403, 501, 601
+  Note: AI safety gate — no code persisted without explicit staff approval
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClinIQ — SCR-016 Coding Workspace</title>
+  <link rel="stylesheet" href="../shared.css">
+  <style>
+    .coding-layout { display: grid; grid-template-columns: 280px 1fr; gap: var(--s6); align-items: start; }
+    @media (max-width: 1023px) { .coding-layout { grid-template-columns: 1fr; } }
+    .code-card { background: #fff; border: 1px solid var(--n200); border-radius: var(--r-lg); padding: var(--s5); margin-bottom: var(--s4); transition: border-color var(--t); }
+    .code-card.selected { border-color: var(--brand-500); background: var(--brand-50); }
+    .confidence-bar { height: 6px; border-radius: 3px; background: var(--n200); margin-top: var(--s2); }
+    .confidence-fill { height: 100%; border-radius: 3px; background: var(--brand-500); }
+    .evidence-panel { background: var(--ai-surface); border: 1px solid var(--ai-border); border-radius: var(--r-md); padding: var(--s4); margin-top: var(--s3); display: none; }
+    .evidence-panel.open { display: block; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Staff sidebar -->
+    <nav class="sidebar" role="navigation" aria-label="Main navigation">
+      <div class="sidebar-logo"><div class="logo">Clin<span>IQ</span></div></div>
+      <div class="sidebar-nav">
+        <div class="nav-section">
+          <span class="nav-section-label">Clinical</span>
+          <a href="wireframe-SCR-012-staff-dashboard.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span>Dashboard</span>
+          </a>
+          <a href="wireframe-SCR-013-same-day-queue.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></svg>
+            <span>Queue</span>
+          </a>
+          <a href="wireframe-SCR-014-patient-profile-360.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            <span>Patients</span>
+          </a>
+          <a href="wireframe-SCR-016-coding-workspace.html" class="nav-item active" aria-current="page">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            <span>Coding</span>
+          </a>
+          <a href="wireframe-SCR-015-conflict-review.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+            <span>Conflicts</span>
+            <span class="nav-badge">3</span>
+          </a>
+        </div>
+        <div class="nav-section nav-bottom">
+          <a href="wireframe-SCR-001-login.html" class="nav-item nav-item-danger" id="sign-out-link">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span>Sign out</span>
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <a href="wireframe-SCR-014-patient-profile-360.html" class="btn btn-ghost btn-sm" id="back-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          </a>
+          <span class="page-title">Coding Workspace</span>
+        </div>
+        <div class="topbar-right"><div class="avatar" style="background:var(--brand-100);color:var(--brand-700);">SR</div></div>
+      </header>
+
+      <main class="page">
+        <div class="breadcrumb mb-4">
+          <a href="wireframe-SCR-012-staff-dashboard.html">Dashboard</a>
+          <span class="breadcrumb-sep">›</span>
+          <a href="wireframe-SCR-014-patient-profile-360.html">J. Moss</a>
+          <span class="breadcrumb-sep">›</span>
+          <span aria-current="page">Coding</span>
+        </div>
+
+        <!-- AI degraded mode banner (UXR-601) — shown as visible state -->
+        <div class="alert alert-warning mb-6" role="status">
+          <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/></svg>
+          <div class="alert-content">
+            <div class="alert-title">AI coding operating in degraded mode</div>
+            Confidence scores are lower than usual. Review all suggestions carefully before approving. Last model sync: 2h ago.
+          </div>
+        </div>
+
+        <div class="coding-layout">
+          <!-- Left: Patient + encounter summary -->
+          <div>
+            <div class="card" style="position:sticky; top:80px;">
+              <h4 class="mb-3">Encounter</h4>
+              <div class="flex flex-col gap-2 text-sm mb-4">
+                <div><span class="text-muted">Patient</span><br><strong>Jamie Moss</strong></div>
+                <div><span class="text-muted">Date</span><br><strong>May 14, 2026</strong></div>
+                <div><span class="text-muted">Provider</span><br><strong>Dr. M. Patel</strong></div>
+                <div><span class="text-muted">Visit type</span><br><strong>General Consultation</strong></div>
+              </div>
+              <hr class="mb-4">
+              <h4 class="mb-2">Clinical notes excerpt</h4>
+              <p class="text-xs text-muted" style="line-height:1.5;">Patient presents with chest tightness and exertional dyspnoea × 3 weeks. O/E: BP 142/88, HR 82 bpm. ECG normal. Referred for cardiology review. Differential: stable angina vs. hypertensive heart disease.</p>
+              <div class="flex justify-end mt-4">
+                <button class="btn btn-ghost btn-sm">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  Edit notes
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Code suggestions -->
+          <div>
+            <div class="flex justify-between items-center mb-4">
+              <h3>AI code suggestions</h3>
+              <div class="flex gap-2">
+                <button class="btn btn-ghost btn-sm">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  Enter code manually
+                </button>
+                <button class="btn btn-primary btn-sm" id="approve-all-btn" onclick="document.getElementById('approval-modal').style.display='flex'; document.getElementById('approval-backdrop').style.display='block';">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                  Approve selected (2)
+                </button>
+              </div>
+            </div>
+
+            <!-- Code card 1 — Selected -->
+            <div class="code-card selected" id="code-1">
+              <div class="flex justify-between items-start mb-3">
+                <div class="flex items-center gap-3">
+                  <input type="checkbox" id="chk-1" checked aria-label="Select I20.9">
+                  <div>
+                    <span class="badge badge-ai" style="font-size:.7rem; margin-bottom:4px;">
+                      <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c-1 3-4 5-5 8s0 7 5 7 6-4 5-7-4-5-5-8z"/></svg>
+                      AI Suggested
+                    </span>
+                    <div class="text-mono" style="font-size:1.125rem; font-weight:700; color:var(--brand-700);">I20.9</div>
+                  </div>
+                </div>
+                <div class="flex gap-2">
+                  <button class="btn btn-ghost btn-sm reject-code-btn" aria-label="Reject code I20.9">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    Reject
+                  </button>
+                </div>
+              </div>
+              <div class="text-sm font-medium mb-1">Angina pectoris, unspecified</div>
+              <div class="text-xs text-muted mb-3">Chest tightness and exertional dyspnoea consistent with anginal pattern.</div>
+              <div class="flex items-center gap-3 text-xs text-muted mb-2">
+                <span>Confidence</span>
+                <div class="confidence-bar flex-1"><div class="confidence-fill" style="width:82%;"></div></div>
+                <strong style="color:var(--n700);">82%</strong>
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="this.parentElement.querySelector('.evidence-panel').classList.toggle('open'); this.textContent = this.textContent.includes('Show') ? '▲ Hide evidence' : '▼ Show evidence';">▼ Show evidence</button>
+              <div class="evidence-panel">
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="badge badge-ai" style="font-size:.7rem;">AI evidence</span>
+                  <span class="text-xs text-muted">Source: clinical notes + ICD-10-CM 2026</span>
+                </div>
+                <p class="text-xs" style="font-style:italic; line-height:1.5;">"…chest tightness and exertional dyspnoea × 3 weeks… differential: stable angina…" — matches I20.9 criteria for angina pectoris without specification.</p>
+              </div>
+            </div>
+
+            <!-- Code card 2 — Selected -->
+            <div class="code-card selected" id="code-2">
+              <div class="flex justify-between items-start mb-3">
+                <div class="flex items-center gap-3">
+                  <input type="checkbox" id="chk-2" checked aria-label="Select I10">
+                  <div>
+                    <span class="badge badge-ai" style="font-size:.7rem; margin-bottom:4px;">
+                      <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c-1 3-4 5-5 8s0 7 5 7 6-4 5-7-4-5-5-8z"/></svg>
+                      AI Suggested
+                    </span>
+                    <div class="text-mono" style="font-size:1.125rem; font-weight:700; color:var(--brand-700);">I10</div>
+                  </div>
+                </div>
+                <button class="btn btn-ghost btn-sm reject-code-btn" aria-label="Reject code I10">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  Reject
+                </button>
+              </div>
+              <div class="text-sm font-medium mb-1">Essential (primary) hypertension</div>
+              <div class="text-xs text-muted mb-3">BP 142/88 documented in encounter notes.</div>
+              <div class="flex items-center gap-3 text-xs text-muted mb-2">
+                <span>Confidence</span>
+                <div class="confidence-bar flex-1"><div class="confidence-fill" style="width:74%;"></div></div>
+                <strong style="color:var(--n700);">74%</strong>
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="this.parentElement.querySelector('.evidence-panel').classList.toggle('open'); this.textContent = this.textContent.includes('Show') ? '▲ Hide evidence' : '▼ Show evidence';">▼ Show evidence</button>
+              <div class="evidence-panel">
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="badge badge-ai" style="font-size:.7rem;">AI evidence</span>
+                  <span class="text-xs text-muted">Source: clinical notes</span>
+                </div>
+                <p class="text-xs" style="font-style:italic; line-height:1.5;">"…BP 142/88…" — elevated blood pressure with no secondary cause documented; consistent with I10.</p>
+              </div>
+            </div>
+
+            <!-- Code card 3 — Not selected (lower confidence) -->
+            <div class="code-card" id="code-3">
+              <div class="flex justify-between items-start mb-3">
+                <div class="flex items-center gap-3">
+                  <input type="checkbox" id="chk-3" aria-label="Select Z87.39">
+                  <div>
+                    <span class="badge badge-ai" style="font-size:.7rem; margin-bottom:4px;">
+                      <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c-1 3-4 5-5 8s0 7 5 7 6-4 5-7-4-5-5-8z"/></svg>
+                      AI Suggested
+                    </span>
+                    <div class="text-mono" style="font-size:1.125rem; font-weight:700; color:var(--n600);">Z87.39</div>
+                  </div>
+                </div>
+                <button class="btn btn-ghost btn-sm reject-code-btn" aria-label="Reject code Z87.39">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  Reject
+                </button>
+              </div>
+              <div class="text-sm font-medium mb-1">Personal history of other musculoskeletal disorders</div>
+              <div class="text-xs text-muted mb-3">Low confidence — mentioned incidentally in previous notes.</div>
+              <div class="flex items-center gap-3 text-xs text-muted mb-2">
+                <span>Confidence</span>
+                <div class="confidence-bar flex-1"><div class="confidence-fill" style="width:38%; background:var(--warning);"></div></div>
+                <strong style="color:var(--warning-text);">38%</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Approval confirmation modal -->
+  <div id="approval-backdrop" style="position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:40;display:none;"></div>
+  <div id="approval-modal" role="dialog" aria-modal="true" aria-labelledby="approval-modal-title" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:480px;background:#fff;border-radius:var(--r-lg);box-shadow:var(--shadow-xl);z-index:50;padding:var(--s8);display:none;flex-direction:column;gap:var(--s4);">
+    <h3 id="approval-modal-title">Approve 2 codes?</h3>
+    <p class="text-sm text-muted">You are about to approve the following codes for encounter — May 14, 2026 — Jamie Moss:</p>
+    <div class="flex flex-col gap-2">
+      <div class="flex gap-3 items-center"><span class="text-mono font-medium" style="color:var(--brand-700);">I20.9</span><span class="text-sm">Angina pectoris, unspecified</span></div>
+      <div class="flex gap-3 items-center"><span class="text-mono font-medium" style="color:var(--brand-700);">I10</span><span class="text-sm">Essential hypertension</span></div>
+    </div>
+    <div class="alert alert-info" role="status">
+      <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/></svg>
+      <div class="alert-content">These codes will be persisted to the patient record and billing system. This action is audited.</div>
+    </div>
+    <div class="flex gap-3 justify-end">
+      <button id="modal-cancel-btn" class="btn btn-ghost btn-md" onclick="document.getElementById('approval-modal').style.display='none'; document.getElementById('approval-backdrop').style.display='none';">Cancel</button>
+      <button id="modal-confirm-approve-btn" class="btn btn-primary btn-md" onclick="document.getElementById('approval-modal').style.display='none'; document.getElementById('approval-backdrop').style.display='none';">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        Confirm approval
+      </button>
+    </div>
+  </div>
+
+  <div style="position:fixed; bottom:var(--s4); right:var(--s4); background:#fff; border:1px solid var(--n200); border-radius:var(--r-md); padding:var(--s3) var(--s4); font-size:.75rem; color:var(--n500); box-shadow:var(--shadow-sm); z-index:99;">
+    <strong style="color:var(--n700);">SCR-016</strong> · Coding Workspace · Hi-Fi · 1440px · P0
+  </div>
+</body>
+</html>
