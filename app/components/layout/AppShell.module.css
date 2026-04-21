@@ -1,0 +1,172 @@
+/*
+  AppShell.module.css
+  Sidebar layout for authenticated routes.
+  All values reference globals.css tokens (UXR-401).
+*/
+
+.shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ── Sidebar ── */
+.sidebar {
+  width: 240px; /* --layout-sidebar-width from designsystem.md */
+  flex-shrink: 0;
+  background: var(--neutral-100);
+  border-right: 1px solid var(--neutral-200);
+  display: flex;
+  flex-direction: column;
+  padding: var(--s6) var(--s4);
+  gap: var(--s4);
+}
+
+.sidebarBrand {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: var(--s2);
+}
+
+.brandPrimary {
+  color: var(--brand-700);
+}
+
+.brandAccent {
+  color: var(--brand-400);
+}
+
+.roleBadge {
+  display: inline-block;
+  padding: var(--s1) var(--s2);
+  background: var(--brand-100);
+  color: var(--brand-700);
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 500;
+  margin-bottom: var(--s4);
+  text-transform: capitalize;
+}
+
+/* ── Nav list ── */
+.navList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  flex: 1;
+}
+
+.navLink {
+  display: block;
+  padding: var(--s2) var(--s3);
+  font-size: 0.875rem;
+  color: var(--neutral-600);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  transition: background-color var(--duration-fast) var(--ease-standard),
+              color var(--duration-fast) var(--ease-standard);
+}
+
+.navLink:hover {
+  background: var(--neutral-200);
+  color: var(--neutral-800);
+}
+
+.navLinkActive {
+  background: var(--brand-50);
+  color: var(--brand-700);
+  font-weight: 500;
+}
+
+.navLinkActive:hover {
+  background: var(--brand-100);
+}
+
+.navLink:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+/* ── Sign out ── */
+.signOutButton {
+  width: 100%;
+  padding: var(--s2) var(--s3);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  color: var(--neutral-500);
+  background: none;
+  border: 1px solid var(--neutral-200);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-align: left;
+  transition: background-color var(--duration-fast) var(--ease-standard),
+              color var(--duration-fast) var(--ease-standard);
+}
+
+.signOutButton:hover {
+  background: var(--neutral-200);
+  color: var(--neutral-700);
+}
+
+.signOutButton:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+/* ── Main content ── */
+.main {
+  flex: 1;
+  overflow-y: auto;
+  background: var(--surface-page);
+  padding: var(--s8);
+}
+
+/* ── Responsive: collapse sidebar on mobile/tablet (UXR-301) ── */
+@media (max-width: 1023px) {
+  .shell {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    padding: var(--s3) var(--s4);
+    border-right: none;
+    border-bottom: 1px solid var(--neutral-200);
+    overflow-x: auto;
+    gap: var(--s2);
+    flex-wrap: nowrap;
+  }
+
+  .sidebarBrand {
+    font-size: 1.125rem;
+    margin-bottom: 0;
+    white-space: nowrap;
+  }
+
+  .roleBadge {
+    margin-bottom: 0;
+    white-space: nowrap;
+  }
+
+  .navList {
+    flex-direction: row;
+    flex: 1;
+    gap: var(--s1);
+  }
+
+  .navLink {
+    white-space: nowrap;
+  }
+
+  .signOutButton {
+    width: auto;
+    white-space: nowrap;
+  }
+
+  .main {
+    padding: var(--s4);
+  }
+}
