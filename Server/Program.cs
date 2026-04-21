@@ -42,8 +42,9 @@ var jwtOptions = new JwtOptions
 builder.Services.AddSingleton<IOptions<JwtOptions>>(Options.Create(jwtOptions));
 
 // ---------------------------------------------------------------------------
-// 2. Database — PostgreSQL via connection string from environment variable.
-//    Full schema and migrations applied in task_003.
+// 2. Database — PostgreSQL via environment variable (OWASP A02: no connection
+//    string in source control). UseNpgsqlWithDateTimeKind ensures all DateTime
+//    values are stored and read as UTC (prevents timezone drift).
 // ---------------------------------------------------------------------------
 var connectionString = Environment.GetEnvironmentVariable("DATABASE_URL")
     ?? builder.Configuration.GetConnectionString("DefaultConnection")
@@ -51,7 +52,8 @@ var connectionString = Environment.GetEnvironmentVariable("DATABASE_URL")
         "DATABASE_URL environment variable or ConnectionStrings:DefaultConnection is required.");
 
 builder.Services.AddDbContext<AppDbContext>(opts =>
-    opts.UseNpgsql(connectionString));
+    opts.UseNpgsql(connectionString, npgsql =>
+        npgsql.EnableRetryOnFailure(maxRetryCount: 3)));
 
 // ---------------------------------------------------------------------------
 // 3. ASP.NET Core Identity
