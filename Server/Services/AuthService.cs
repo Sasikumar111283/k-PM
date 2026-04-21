@@ -61,14 +61,14 @@ public sealed class AuthService : IAuthService
 
         if (user is null)
         {
-            await _auditLog.LogAsync("LoginFailure", "Auth", null, ip, ua);
+            await _auditLog.LogAsync(AuditLogService.LoginFailure, "Auth", null, ip, ua);
             return AuthResult.Failure(GenericCredentialError);
         }
 
         // Deactivated account check — descriptive message permitted per spec edge case.
         if (!user.IsActive)
         {
-            await _auditLog.LogAsync("LoginFailure", "Auth", user.Id, ip, ua,
+            await _auditLog.LogAsync(AuditLogService.LoginFailure, "Auth", user.Id, ip, ua,
                 "{\"reason\":\"AccountDeactivated\"}");
             return AuthResult.Failure(DeactivatedAccountError);
         }
@@ -76,7 +76,7 @@ public sealed class AuthService : IAuthService
         var passwordValid = await _userManager.CheckPasswordAsync(user, request.Password);
         if (!passwordValid)
         {
-            await _auditLog.LogAsync("LoginFailure", "Auth", user.Id, ip, ua);
+            await _auditLog.LogAsync(AuditLogService.LoginFailure, "Auth", user.Id, ip, ua);
             return AuthResult.Failure(GenericCredentialError);
         }
 
@@ -85,7 +85,7 @@ public sealed class AuthService : IAuthService
         user.LastLoginAt = DateTime.UtcNow;
         await _userManager.UpdateAsync(user);
 
-        await _auditLog.LogAsync("LoginSuccess", "Auth", user.Id, ip, ua);
+        await _auditLog.LogAsync(AuditLogService.LoginSuccess, "Auth", user.Id, ip, ua);
 
         return AuthResult.Success(response);
     }
@@ -118,7 +118,7 @@ public sealed class AuthService : IAuthService
 
         var response = await IssueTokensAsync(user, httpContext);
 
-        await _auditLog.LogAsync("TokenRefresh", "Auth", user.Id, ip, ua);
+        await _auditLog.LogAsync(AuditLogService.TokenRefresh, "Auth", user.Id, ip, ua);
 
         return AuthResult.Success(response);
     }
@@ -149,7 +149,7 @@ public sealed class AuthService : IAuthService
         }
 
         ClearRefreshCookie(httpContext);
-        await _auditLog.LogAsync("Logout", "Auth", userId, ip, ua);
+        await _auditLog.LogAsync(AuditLogService.Logout, "Auth", userId, ip, ua);
     }
 
     // -------------------------------------------------------------------------

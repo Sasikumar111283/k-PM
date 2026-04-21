@@ -55,6 +55,21 @@ This ensures API keys and framework-specific files remain local to your developm
 
 If commands are visible, your setup is complete and PropelIQ-Copilot is ready to use.
 
+## Backend CI Gate
+
+All ASP.NET Core controller actions in `Server/Controllers/` must carry explicit authorization metadata.
+
+- Protected endpoints must use `[Authorize]` or `[Authorize(Policy = "...")]`
+- Intentional public endpoints must use `[AllowAnonymous]`
+- Public controller methods without either attribute fail the CI gate with `Unauthenticated route detected: [Controller].[Action]`
+
+Run the gate locally with:
+
+```powershell
+$env:DOTNET_ROLL_FORWARD='Major'
+dotnet test .\Server.Tests\Server.Tests.csproj --no-restore --filter "FullyQualifiedName~RouteAuthorizationAuditTests"
+```
+
 ## Prompts
 
 | Prompt | Description | Input | Output | Usage Example |

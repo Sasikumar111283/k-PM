@@ -1,31 +1,25 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\BhuvanaKandhasamy\\Documents\\PropelAI\\PropelIQ_CK_AB\\Server\\Server.csproj": {}
+    "D:\\PropelIQ_CK_AB\\Server\\Server.csproj": {}
   },
   "projects": {
-    "C:\\Users\\BhuvanaKandhasamy\\Documents\\PropelAI\\PropelIQ_CK_AB\\Server\\Server.csproj": {
+    "D:\\PropelIQ_CK_AB\\Server\\Server.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\BhuvanaKandhasamy\\Documents\\PropelAI\\PropelIQ_CK_AB\\Server\\Server.csproj",
+        "projectUniqueName": "D:\\PropelIQ_CK_AB\\Server\\Server.csproj",
         "projectName": "Server",
-        "projectPath": "C:\\Users\\BhuvanaKandhasamy\\Documents\\PropelAI\\PropelIQ_CK_AB\\Server\\Server.csproj",
-        "packagesPath": "C:\\Users\\BhuvanaKandhasamy\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\BhuvanaKandhasamy\\Documents\\PropelAI\\PropelIQ_CK_AB\\Server\\obj\\",
+        "projectPath": "D:\\PropelIQ_CK_AB\\Server\\Server.csproj",
+        "packagesPath": "C:\\Users\\SadasivamRaj\\.nuget\\packages\\",
+        "outputPath": "D:\\PropelIQ_CK_AB\\Server\\obj\\",
         "projectStyle": "PackageReference",
-        "fallbackFolders": [
-          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
-        ],
         "configFilePaths": [
-          "C:\\Users\\BhuvanaKandhasamy\\AppData\\Roaming\\NuGet\\NuGet.Config",
-          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
-          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+          "C:\\Users\\SadasivamRaj\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
         ],
         "sources": {
-          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {

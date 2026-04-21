@@ -3,8 +3,10 @@ using ClinIQ.Server.Configuration;
 using ClinIQ.Server.Data;
 using ClinIQ.Server.Data.Entities;
 using ClinIQ.Server.Middleware;
+using ClinIQ.Server.Security;
 using ClinIQ.Server.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization.Policy;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -102,6 +104,15 @@ builder.Services
 
         opts.Events = new JwtBearerEvents
         {
+            OnTokenValidated = context =>
+            {
+                if (!JwtRoleClaimValidator.TryValidateRoleClaim(context.Principal, out var failureReason))
+                {
+                    context.Fail(failureReason ?? "Missing role claim.");
+                }
+
+                return Task.CompletedTask;
+            },
             OnChallenge = async context =>
             {
                 // Log InvalidTokenAttempt for malformed/expired tokens.
@@ -114,7 +125,13 @@ builder.Services
                     var ip = context.HttpContext.Connection.RemoteIpAddress?.ToString();
                     var ua = context.HttpContext.Request.Headers.UserAgent.ToString();
 
-                    await auditLog.LogAsync("InvalidTokenAttempt", "Auth", null, ip, ua);
+                    await auditLog.LogAsync(
+                        AuditLogService.InvalidTokenAttempt,
+                        "Auth",
+                        null,
+                        ip,
+                        ua,
+                        resourceId: context.HttpContext.Request.Path);
                 }
 
                 context.HandleResponse();
@@ -131,10 +148,14 @@ builder.Services
 // ---------------------------------------------------------------------------
 builder.Services.AddAuthorization(opts =>
 {
-    opts.AddPolicy("PatientOnly", policy => policy.RequireRole("Patient"));
-    opts.AddPolicy("StaffOnly", policy => policy.RequireRole("Staff"));
-    opts.AddPolicy("AdminOnly", policy => policy.RequireRole("Admin"));
+    // WHY: RequireRole performs exact claim matching; a Staff token cannot satisfy AdminOnly.
+    opts.AddPolicy(AuthorizationPolicies.PatientOnly, policy => policy.RequireRole("Patient"));
+    opts.AddPolicy(AuthorizationPolicies.StaffOnly, policy => policy.RequireRole("Staff"));
+    opts.AddPolicy(AuthorizationPolicies.AdminOnly, policy => policy.RequireRole("Admin"));
+    opts.AddPolicy(AuthorizationPolicies.KnownRole, policy => policy.RequireRole(AuthorizationPolicies.SupportedRoles));
 });
+
+builder.Services.AddSingleton<Microsoft.AspNetCore.Authorization.IAuthorizationMiddlewareResultHandler, RbacAuthorizationHandler>();
 
 // ---------------------------------------------------------------------------
 // 6. Application Services (scoped DI)
