@@ -1,0 +1,32 @@
+name: server-tests
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  route-authorization-gate:
+    name: route-authorization-gate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 9 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Restore server tests
+        run: dotnet restore ./Server.Tests/Server.Tests.csproj
+
+      - name: Run route authorization audit tests
+        run: dotnet test ./Server.Tests/Server.Tests.csproj --no-restore --filter "FullyQualifiedName~RouteAuthorizationAuditTests"

@@ -15,11 +15,13 @@ public interface IAuditLogService
     /// <param name="ipAddress">Client IP address from the request context.</param>
     /// <param name="userAgent">User-Agent header value.</param>
     /// <param name="additionalContext">Optional JSON string for extra structured context.</param>
+    /// <param name="resourceId">Optional resource identifier, such as the attempted route path.</param>
     Task LogAsync(
         string action,
         string resourceType,
         string? userId,
         string? ipAddress,
         string? userAgent,
-        string? additionalContext = null);
+        string? additionalContext = null,
+        string? resourceId = null);
 }

@@ -10,6 +10,13 @@ namespace ClinIQ.Server.Services;
 /// </summary>
 public sealed class AuditLogService : IAuditLogService
 {
+    public const string LoginSuccess = "LoginSuccess";
+    public const string LoginFailure = "LoginFailure";
+    public const string InvalidTokenAttempt = "InvalidTokenAttempt";
+    public const string Logout = "Logout";
+    public const string TokenRefresh = "TokenRefresh";
+    public const string UnauthorizedAccessAttempt = "UnauthorizedAccessAttempt";
+
     private readonly AppDbContext _db;
     private readonly ILogger<AuditLogService> _logger;
 
@@ -25,13 +32,15 @@ public sealed class AuditLogService : IAuditLogService
         string? userId,
         string? ipAddress,
         string? userAgent,
-        string? additionalContext = null)
+        string? additionalContext = null,
+        string? resourceId = null)
     {
         var entry = new AuditLog
         {
             UserId = userId,
             Action = action,
             ResourceType = resourceType,
+            ResourceId = resourceId,
             IpAddress = ipAddress,
             UserAgent = userAgent,
             AdditionalContext = additionalContext,

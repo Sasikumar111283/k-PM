@@ -1,4 +1,5 @@
 using ClinIQ.Server.Models.Auth;
+using ClinIQ.Server.Security;
 using ClinIQ.Server.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -81,7 +82,7 @@ public sealed class AuthController : ControllerBase
     /// Requires a valid access token so the user identity is known for audit logging.
     /// </summary>
     [HttpPost("logout")]
-    [Authorize]
+    [Authorize(Policy = AuthorizationPolicies.KnownRole)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Logout()
     {
