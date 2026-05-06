@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCR-022 – Audit Log | UPACI Platform</title>
+<link rel="stylesheet" href="shared.css">
+<!-- Navigation Map
+| Element         | Action | Target Screen            |
+|-----------------|--------|--------------------------|
+| .sidebar links  | click  | respective screens       |
+| #btn-export     | click  | (CSV download)           |
+-->
+</head>
+<body>
+<div class="app-shell">
+  <nav class="sidebar" aria-label="Admin navigation">
+    <div class="sidebar-logo">Admin<span>Console</span></div>
+    <div class="sidebar-nav">
+      <a href="wireframe-SCR-019-admin-dashboard.html">⊞ User Management</a>
+      <a href="wireframe-SCR-021-reminder-config.html">🔔 Reminder Config</a>
+      <a href="wireframe-SCR-022-audit-log.html" class="active" aria-current="page">📋 Audit Log</a>
+      <a href="wireframe-SCR-023-ai-report.html">📊 AI Report</a>
+    </div>
+    <div class="sidebar-footer">Admin User<br><a href="wireframe-SCR-003-login.html" style="color:rgba(255,255,255,.5);font-size:12px">Sign out</a></div>
+  </nav>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div class="header-title">Audit Log</div>
+      <div class="header-user">
+        <span class="role-badge">Admin</span>
+        <div class="user-avatar" aria-hidden="true">AD</div>
+      </div>
+    </header>
+
+    <main class="page-body" role="main">
+      <div class="flex justify-between items-center mb-6">
+        <div>
+          <h1 class="page-title">Audit Log</h1>
+          <p class="page-subtitle">HIPAA-required access and action log. Read-only. All times in UTC.</p>
+        </div>
+        <a id="btn-export" href="#" class="btn btn-secondary btn-md" download>⬇ Export CSV</a>
+      </div>
+
+      <!-- Filters -->
+      <div class="card mb-6">
+        <div class="grid-3" style="gap:var(--space-4)">
+          <div class="form-group" style="margin-bottom:0">
+            <label class="form-label" for="date-from">From date</label>
+            <input class="form-input" type="date" id="date-from" value="2026-01-01">
+          </div>
+          <div class="form-group" style="margin-bottom:0">
+            <label class="form-label" for="date-to">To date</label>
+            <input class="form-input" type="date" id="date-to" value="2026-01-10">
+          </div>
+          <div class="form-group" style="margin-bottom:0">
+            <label class="form-label" for="action-filter">Action type</label>
+            <select class="form-select" id="action-filter">
+              <option>All actions</option>
+              <option>Login / Logout</option>
+              <option>Record accessed</option>
+              <option>Record updated</option>
+              <option>Account deactivated</option>
+              <option>Code accepted / rejected</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex gap-2 mt-4" style="flex-wrap:wrap">
+          <div style="flex:1;min-width:200px;position:relative">
+            <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--color-neutral-500)" aria-hidden="true">🔍</span>
+            <input class="form-input" type="search" placeholder="Search user or patient ID…" style="padding-left:36px">
+          </div>
+          <button class="btn btn-primary btn-md">Apply filters</button>
+        </div>
+      </div>
+
+      <!-- Filter chips -->
+      <div style="display:flex;gap:var(--space-2);flex-wrap:wrap;margin-bottom:var(--space-4)" role="group" aria-label="Quick filters">
+        <button style="padding:4px 12px;border-radius:var(--radius-full);font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--color-brand-primary);background:var(--color-brand-primary);color:white" aria-pressed="true">All</button>
+        <button style="padding:4px 12px;border-radius:var(--radius-full);font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--color-neutral-300);background:white" aria-pressed="false">PHI Access</button>
+        <button style="padding:4px 12px;border-radius:var(--radius-full);font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--color-neutral-300);background:white" aria-pressed="false">Login</button>
+        <button style="padding:4px 12px;border-radius:var(--radius-full);font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--color-neutral-300);background:white" aria-pressed="false">Modifications</button>
+      </div>
+
+      <!-- Audit DataTable -->
+      <div class="table-wrap">
+        <table class="data-table" aria-label="Audit log entries">
+          <thead>
+            <tr>
+              <th scope="col">Timestamp (UTC)</th>
+              <th scope="col">Actor</th>
+              <th scope="col">Action</th>
+              <th scope="col">Resource</th>
+              <th scope="col">Patient</th>
+              <th scope="col">IP Address</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono text-sm">2026-01-10 08:47:12</td>
+              <td><div class="font-600 text-sm">m.garcia@clinic.org</div><div class="text-xs text-muted">Staff</div></td>
+              <td><span class="badge badge-status-confirmed" style="font-size:12px">Login</span></td>
+              <td class="text-sm">Authentication</td>
+              <td class="text-muted text-sm">—</td>
+              <td class="mono text-xs text-muted">192.168.1.42</td>
+            </tr>
+            <tr>
+              <td class="mono text-sm">2026-01-10 08:51:05</td>
+              <td><div class="font-600 text-sm">m.garcia@clinic.org</div><div class="text-xs text-muted">Staff</div></td>
+              <td><span class="badge badge-ai" style="font-size:12px">PHI Access</span></td>
+              <td class="text-sm">Patient record</td>
+              <td class="text-sm">PAT-0000123</td>
+              <td class="mono text-xs text-muted">192.168.1.42</td>
+            </tr>
+            <tr>
+              <td class="mono text-sm">2026-01-10 09:12:33</td>
+              <td><div class="font-600 text-sm">m.chen@clinic.org</div><div class="text-xs text-muted">Provider</div></td>
+              <td><span class="badge badge-confirmed" style="font-size:12px">Code Accepted</span></td>
+              <td class="text-sm">ICD-10: R51.9</td>
+              <td class="text-sm">PAT-0000123</td>
+              <td class="mono text-xs text-muted">10.0.0.15</td>
+            </tr>
+            <tr>
+              <td class="mono text-sm">2026-01-10 09:15:01</td>
+              <td><div class="font-600 text-sm">m.chen@clinic.org</div><div class="text-xs text-muted">Provider</div></td>
+              <td><span class="badge badge-status-cancelled" style="font-size:12px">Code Rejected</span></td>
+              <td class="text-sm">ICD-10: G43.909</td>
+              <td class="text-sm">PAT-0000123</td>
+              <td class="mono text-xs text-muted">10.0.0.15</td>
+            </tr>
+            <tr>
+              <td class="mono text-sm">2026-01-10 09:30:47</td>
+              <td><div class="font-600 text-sm">admin@clinic.org</div><div class="text-xs text-muted">Admin</div></td>
+              <td><span class="badge badge-pending" style="font-size:12px">Account Updated</span></td>
+              <td class="text-sm">User: t.wang@clinic.org</td>
+              <td class="text-muted text-sm">—</td>
+              <td class="mono text-xs text-muted">10.0.0.1</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="flex justify-between items-center mt-4">
+        <span class="text-sm text-muted">Showing 1–5 of 247 entries</span>
+        <div style="display:flex;gap:var(--space-2)">
+          <button class="btn btn-secondary btn-sm" disabled>← Previous</button>
+          <span style="padding:6px 12px;font-size:14px;font-weight:600">1</span>
+          <button class="btn btn-secondary btn-sm">2</button>
+          <button class="btn btn-secondary btn-sm">3</button>
+          <button class="btn btn-secondary btn-sm">Next →</button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+<!-- SCR-022 | UC-012 | UXR-402 | Priority: P2 (Admin) -->
+<!-- States: Default (shown) · Filtered · Empty · Loading -->
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCR-023 – AI Coding Report | UPACI Platform</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+/* SVG line chart — simplified ASCII representation for wireframe */
+.chart-wrap{background:white;border:1px solid var(--color-neutral-300);border-radius:var(--radius-base);padding:var(--space-6);height:240px;display:flex;align-items:flex-end;gap:4px;position:relative;overflow:hidden}
+.chart-y-axis{position:absolute;left:0;top:0;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:var(--space-2) 0;font-size:11px;color:var(--color-neutral-500);width:36px}
+.chart-bars{display:flex;align-items:flex-end;gap:8px;flex:1;height:100%;padding-left:40px;padding-bottom:20px}
+.chart-bar{flex:1;border-radius:4px 4px 0 0;background:var(--color-brand-primary);opacity:.8;position:relative;min-width:20px;transition:opacity var(--transition-micro)}
+.chart-bar:hover{opacity:1}
+.chart-bar::after{content:attr(data-label);position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--color-neutral-500);white-space:nowrap}
+.chart-x-axis{font-size:11px;color:var(--color-neutral-500)}
+.metric-card{background:white;border-radius:var(--radius-base);padding:var(--space-6);border:1px solid var(--color-neutral-300);box-shadow:var(--shadow-sm)}
+.metric-value{font-size:40px;font-weight:700;color:var(--color-brand-primary);margin:var(--space-2) 0}
+.metric-trend{display:flex;align-items:center;gap:var(--space-2);font-size:13px}
+.trend-up{color:var(--color-success)}
+.trend-down{color:var(--color-critical)}
+</style>
+<!-- Navigation Map
+| Element         | Action | Target Screen    |
+|-----------------|--------|------------------|
+| .sidebar links  | click  | respective screens|
+| #btn-export     | click  | (CSV download)   |
+-->
+</head>
+<body>
+<div class="app-shell">
+  <nav class="sidebar" aria-label="Admin navigation">
+    <div class="sidebar-logo">Admin<span>Console</span></div>
+    <div class="sidebar-nav">
+      <a href="wireframe-SCR-019-admin-dashboard.html">⊞ User Management</a>
+      <a href="wireframe-SCR-021-reminder-config.html">🔔 Reminder Config</a>
+      <a href="wireframe-SCR-022-audit-log.html">📋 Audit Log</a>
+      <a href="wireframe-SCR-023-ai-report.html" class="active" aria-current="page">📊 AI Report</a>
+    </div>
+    <div class="sidebar-footer">Admin User<br><a href="wireframe-SCR-003-login.html" style="color:rgba(255,255,255,.5);font-size:12px">Sign out</a></div>
+  </nav>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div class="header-title">AI Coding Report</div>
+      <div class="header-user">
+        <span class="role-badge">Admin</span>
+        <div class="user-avatar" aria-hidden="true">AD</div>
+      </div>
+    </header>
+
+    <main class="page-body" role="main">
+      <div class="flex justify-between items-center mb-6">
+        <div>
+          <h1 class="page-title">AI Code Suggestion Report</h1>
+          <p class="page-subtitle">Provider–AI agreement rates, code accuracy trends, and suggestion volumes.</p>
+        </div>
+        <div class="flex gap-3">
+          <select class="form-select" style="width:auto" aria-label="Date range">
+            <option>Last 7 days</option>
+            <option selected>Last 30 days</option>
+            <option>Last 90 days</option>
+            <option>Custom…</option>
+          </select>
+          <a id="btn-export" href="#" class="btn btn-secondary btn-md" download>⬇ Export CSV</a>
+        </div>
+      </div>
+
+      <!-- Metric Cards (3) -->
+      <div class="grid-3 mb-8">
+        <div class="metric-card">
+          <div class="text-xs text-muted font-600" style="text-transform:uppercase;letter-spacing:.5px">Overall Agreement Rate</div>
+          <div class="metric-value">82%</div>
+          <div class="metric-trend"><span class="trend-up">▲ +3.4%</span> <span class="text-muted">vs. prior 30 days</span></div>
+          <div class="text-xs text-muted mt-3">Provider accepted AI suggestion on first review 82% of the time</div>
+        </div>
+        <div class="metric-card">
+          <div class="text-xs text-muted font-600" style="text-transform:uppercase;letter-spacing:.5px">Suggestions Reviewed</div>
+          <div class="metric-value">1,247</div>
+          <div class="metric-trend"><span class="trend-up">▲ +18%</span> <span class="text-muted">vs. prior 30 days</span></div>
+          <div class="text-xs text-muted mt-3">Total ICD-10 + CPT suggestions reviewed by providers</div>
+        </div>
+        <div class="metric-card">
+          <div class="text-xs text-muted font-600" style="text-transform:uppercase;letter-spacing:.5px">Avg. Confidence Score</div>
+          <div class="metric-value">84%</div>
+          <div class="metric-trend"><span class="trend-up">▲ +1.2%</span> <span class="text-muted">vs. prior 30 days</span></div>
+          <div class="text-xs text-muted mt-3">Mean NLP confidence across all suggestions</div>
+        </div>
+      </div>
+
+      <!-- Agreement Rate Trend Chart -->
+      <div class="card mb-8">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="section-title" style="margin-bottom:0">Agreement rate trend (last 30 days)</h2>
+          <div class="flex gap-3" style="font-size:12px">
+            <span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:3px;background:var(--color-brand-primary);display:inline-block;border-radius:2px"></span> Agreement %</span>
+          </div>
+        </div>
+
+        <!-- Simplified bar chart for wireframe -->
+        <div class="chart-wrap" role="img" aria-label="Bar chart showing agreement rate trend over 30 days, ranging from 75% to 87%">
+          <div class="chart-y-axis" aria-hidden="true">
+            <span>100%</span><span>80%</span><span>60%</span><span>40%</span><span>20%</span><span>0%</span>
+          </div>
+          <div class="chart-bars" aria-hidden="true">
+            <div class="chart-bar" style="height:79%" data-label="Jan 1"></div>
+            <div class="chart-bar" style="height:75%" data-label=""></div>
+            <div class="chart-bar" style="height:81%" data-label="Jan 5"></div>
+            <div class="chart-bar" style="height:83%" data-label=""></div>
+            <div class="chart-bar" style="height:78%" data-label=""></div>
+            <div class="chart-bar" style="height:80%" data-label="Jan 8"></div>
+            <div class="chart-bar" style="height:85%" data-label=""></div>
+            <div class="chart-bar" style="height:82%" data-label=""></div>
+            <div class="chart-bar" style="height:84%" data-label="Jan 11"></div>
+            <div class="chart-bar" style="height:87%" data-label=""></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Per-Provider breakdown -->
+      <div class="card mb-8">
+        <h2 class="section-title">Agreement rate by provider</h2>
+        <div class="table-wrap" style="box-shadow:none;border-radius:0">
+          <table class="data-table" aria-label="Agreement rate by provider">
+            <thead>
+              <tr>
+                <th scope="col">Provider</th>
+                <th scope="col">Suggestions Reviewed</th>
+                <th scope="col">Accepted</th>
+                <th scope="col">Rejected</th>
+                <th scope="col">Substituted</th>
+                <th scope="col">Agreement Rate</th>
+                <th scope="col">Avg. Confidence</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div class="font-600">Dr. Michael Chen</div><div class="text-xs text-muted">Primary Care</div></td>
+                <td class="text-sm">687</td>
+                <td class="text-sm" style="color:var(--color-success)">564</td>
+                <td class="text-sm" style="color:var(--color-critical)">78</td>
+                <td class="text-sm" style="color:var(--color-warning)">45</td>
+                <td><div class="confidence-bar-wrap"><div class="confidence-bar" role="progressbar" aria-valuenow="82" aria-valuemin="0" aria-valuemax="100"><div class="confidence-fill high" style="width:82%"></div></div><span class="confidence-pct" style="color:var(--color-confidence-high)">82%</span></div></td>
+                <td class="text-sm">86%</td>
+              </tr>
+              <tr>
+                <td><div class="font-600">Dr. Priya Patel</div><div class="text-xs text-muted">Dermatology</div></td>
+                <td class="text-sm">560</td>
+                <td class="text-sm" style="color:var(--color-success)">470</td>
+                <td class="text-sm" style="color:var(--color-critical)">60</td>
+                <td class="text-sm" style="color:var(--color-warning)">30</td>
+                <td><div class="confidence-bar-wrap"><div class="confidence-bar" role="progressbar" aria-valuenow="84" aria-valuemin="0" aria-valuemax="100"><div class="confidence-fill high" style="width:84%"></div></div><span class="confidence-pct" style="color:var(--color-confidence-high)">84%</span></div></td>
+                <td class="text-sm">82%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Low-confidence breakdown -->
+      <div class="card">
+        <h2 class="section-title">Most rejected ICD-10 codes (last 30 days)</h2>
+        <div class="table-wrap" style="box-shadow:none;border-radius:0">
+          <table class="data-table" aria-label="Most rejected ICD-10 codes">
+            <thead>
+              <tr>
+                <th scope="col">Code</th>
+                <th scope="col">Description</th>
+                <th scope="col">Suggested</th>
+                <th scope="col">Rejected</th>
+                <th scope="col">Rejection Rate</th>
+                <th scope="col">Avg. Confidence</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono font-600">G43.909</td>
+                <td class="text-sm">Migraine, unspecified</td>
+                <td class="text-sm">42</td>
+                <td class="text-sm" style="color:var(--color-critical)">18</td>
+                <td><span class="badge badge-high">43%</span></td>
+                <td><div class="confidence-bar-wrap"><div class="confidence-bar" role="progressbar" aria-valuenow="58" aria-valuemin="0" aria-valuemax="100"><div class="confidence-fill low" style="width:58%"></div></div><span class="confidence-pct" style="color:var(--color-confidence-low)">58%</span></div></td>
+              </tr>
+              <tr>
+                <td class="mono font-600">R53.83</td>
+                <td class="text-sm">Other fatigue</td>
+                <td class="text-sm">61</td>
+                <td class="text-sm" style="color:var(--color-critical)">22</td>
+                <td><span class="badge badge-medium">36%</span></td>
+                <td><div class="confidence-bar-wrap"><div class="confidence-bar" role="progressbar" aria-valuenow="63" aria-valuemin="0" aria-valuemax="100"><div class="confidence-fill medium" style="width:63%"></div></div><span class="confidence-pct" style="color:var(--color-confidence-medium)">63%</span></div></td>
+              </tr>
+              <tr>
+                <td class="mono font-600">F41.1</td>
+                <td class="text-sm">Generalized anxiety disorder</td>
+                <td class="text-sm">28</td>
+                <td class="text-sm" style="color:var(--color-critical)">9</td>
+                <td><span class="badge badge-medium">32%</span></td>
+                <td><div class="confidence-bar-wrap"><div class="confidence-bar" role="progressbar" aria-valuenow="67" aria-valuemin="0" aria-valuemax="100"><div class="confidence-fill medium" style="width:67%"></div></div><span class="confidence-pct" style="color:var(--color-confidence-medium)">67%</span></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-xs text-muted mt-4">Codes with high rejection rates are candidates for model retraining or confidence threshold adjustment.</p>
+      </div>
+
+    </main>
+  </div>
+</div>
+<!-- SCR-023 | UC-011 | UXR-402 | Priority: P2 (Admin) -->
+<!-- States: Default (shown) · Loading (skeleton) · Date-filtered · Empty -->
+<!-- Dead-end screen — no onward navigation from report items -->
+</body>
+</html>

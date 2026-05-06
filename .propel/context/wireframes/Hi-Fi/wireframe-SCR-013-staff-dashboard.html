@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCR-013 – Staff Dashboard | UPACI Platform</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+/* Desktop-primary: mobile shows read-only banner per UXR-302 */
+.mobile-warning{display:none;background:var(--color-warning-bg);border:1px solid var(--color-warning);border-radius:var(--radius-base);padding:var(--space-4);text-align:center;margin:var(--space-4)}
+@media(max-width:1023px){.mobile-warning{display:block}.staff-desktop-content{display:none}}
+.filter-chip-group{display:flex;gap:var(--space-2);flex-wrap:wrap;margin-bottom:var(--space-4)}
+.filter-chip{padding:4px 12px;border-radius:var(--radius-full);font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--color-neutral-300);background:white;transition:all var(--transition-micro)}
+.filter-chip.active{background:var(--color-brand-primary);color:white;border-color:var(--color-brand-primary)}
+.filter-chip:hover:not(.active){background:var(--color-neutral-100)}
+.filter-chip:focus{outline:2px solid var(--color-brand-primary-light);outline-offset:2px}
+</style>
+<!-- Navigation Map
+| Element               | Action | Target Screen              |
+|-----------------------|--------|----------------------------|
+| #nav-walkin           | click  | SCR-014 walkin-booking     |
+| #nav-queue            | click  | SCR-015 queue              |
+| .btn-view-patient     | click  | SCR-016 appointment-detail |
+| #btn-new-walkin       | click  | SCR-014 walkin-booking     |
+| .sidebar staff links  | click  | respective screens         |
+-->
+</head>
+<body>
+<div class="app-shell">
+  <nav class="sidebar" aria-label="Staff navigation">
+    <div class="sidebar-logo">Staff<span>Portal</span></div>
+    <div class="sidebar-nav">
+      <a href="wireframe-SCR-013-staff-dashboard.html" class="active" aria-current="page">⊞ Dashboard</a>
+      <a href="wireframe-SCR-014-walkin-booking.html" id="nav-walkin">➕ Walk-in Booking</a>
+      <a href="wireframe-SCR-015-queue.html" id="nav-queue">📋 Today's Queue</a>
+      <a href="wireframe-SCR-017-patient-360.html">🔬 Patient 360°</a>
+      <a href="wireframe-SCR-018-code-verification.html">✓ Code Verification</a>
+    </div>
+    <div class="sidebar-footer">Maria Garcia · <span style="font-size:11px;color:rgba(255,255,255,.5)">Front Desk</span><br><a href="wireframe-SCR-003-login.html" style="color:rgba(255,255,255,.5);font-size:12px">Sign out</a></div>
+  </nav>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div class="header-title">Staff Dashboard</div>
+      <div class="header-user">
+        <span class="role-badge">Staff</span>
+        <div class="user-avatar" aria-hidden="true">MG</div>
+      </div>
+    </header>
+
+    <!-- Mobile read-only warning (UXR-302) -->
+    <div class="mobile-warning" role="alert">
+      ⚠️ This view is optimised for desktop. Some actions may not be available on mobile.
+    </div>
+
+    <main class="page-body staff-desktop-content" role="main">
+
+      <!-- KPI cards -->
+      <div class="grid-4 mb-8">
+        <div class="card">
+          <div class="text-xs text-muted font-600" style="text-transform:uppercase;letter-spacing:.5px">Today's Appointments</div>
+          <div style="font-size:36px;font-weight:700;color:var(--color-brand-primary);margin:var(--space-2) 0">28</div>
+          <div class="text-sm text-muted">across 4 providers</div>
+        </div>
+        <div class="card">
+          <div class="text-xs text-muted font-600" style="text-transform:uppercase;letter-spacing:.5px">Arrived</div>
+          <div style="font-size:36px;font-weight:700;color:var(--color-success);margin:var(--space-2) 0">11</div>
+          <div class="text-sm text-muted">checked in</div>
+        </div>
+        <div class="card">
+          <div class="text-xs text-muted font-600" style="text-transform:uppercase;letter-spacing:.5px">High Risk</div>
+          <div style="font-size:36px;font-weight:700;color:var(--color-critical);margin:var(--space-2) 0">3</div>
+          <div class="text-sm text-muted">flagged patients</div>
+        </div>
+        <div class="card">
+          <div class="text-xs text-muted font-600" style="text-transform:uppercase;letter-spacing:.5px">Walk-ins</div>
+          <div style="font-size:36px;font-weight:700;color:var(--color-warning);margin:var(--space-2) 0">2</div>
+          <div class="text-sm text-muted">today</div>
+        </div>
+      </div>
+
+      <!-- Search + Filter -->
+      <div class="flex items-center gap-4 mb-4" style="flex-wrap:wrap">
+        <div style="flex:1;min-width:240px;position:relative">
+          <label for="search" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden">Search patients</label>
+          <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--color-neutral-500)" aria-hidden="true">🔍</span>
+          <input id="search" class="form-input" type="search" placeholder="Search patient name or booking ref…" style="padding-left:36px">
+        </div>
+        <a id="btn-new-walkin" href="wireframe-SCR-014-walkin-booking.html" class="btn btn-primary btn-md">+ Walk-in</a>
+      </div>
+
+      <!-- Filter chips (UXR-402) -->
+      <div class="filter-chip-group" role="group" aria-label="Filter by risk">
+        <button class="filter-chip active" aria-pressed="true">All</button>
+        <button class="filter-chip" aria-pressed="false">⚠ High Risk</button>
+        <button class="filter-chip" aria-pressed="false">● Medium</button>
+        <button class="filter-chip" aria-pressed="false">✓ Low Risk</button>
+        <button class="filter-chip" aria-pressed="false">⏳ Waiting</button>
+        <button class="filter-chip" aria-pressed="false">✅ Arrived</button>
+        <button class="filter-chip" aria-pressed="false">📋 Intake Pending</button>
+      </div>
+
+      <!-- Appointments DataTable (UXR-402) -->
+      <div class="table-wrap">
+        <table class="data-table" aria-label="Today's appointments">
+          <thead>
+            <tr>
+              <th scope="col">Time</th>
+              <th scope="col">Patient</th>
+              <th scope="col">Type</th>
+              <th scope="col">Provider</th>
+              <th scope="col">Risk</th>
+              <th scope="col">Status</th>
+              <th scope="col">Intake</th>
+              <th scope="col"><span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono text-sm">9:00 AM</td>
+              <td><div class="font-600">Sarah Johnson</div><div class="text-xs text-muted">PAT-0000123</div></td>
+              <td class="text-sm">General Check-up</td>
+              <td class="text-sm">Dr. M. Chen</td>
+              <td><span class="badge badge-low" aria-label="Risk: Low">✓ Low</span></td>
+              <td><span class="badge badge-status-confirmed">Confirmed</span></td>
+              <td><span class="badge badge-pending">Pending</span></td>
+              <td><a href="wireframe-SCR-016-appointment-detail.html" class="btn btn-secondary btn-sm btn-view-patient">View</a></td>
+            </tr>
+            <tr>
+              <td class="mono text-sm">9:30 AM</td>
+              <td><div class="font-600">Robert Kim</div><div class="text-xs text-muted">PAT-0000087</div></td>
+              <td class="text-sm">Cardiology Follow-up</td>
+              <td class="text-sm">Dr. P. Patel</td>
+              <td><span class="badge badge-high" aria-label="Risk: High">⚠ High</span></td>
+              <td><span class="badge badge-status-arrived">Arrived</span></td>
+              <td><span class="badge badge-confirmed">✓ Done</span></td>
+              <td><a href="wireframe-SCR-016-appointment-detail.html" class="btn btn-secondary btn-sm btn-view-patient">View</a></td>
+            </tr>
+            <tr>
+              <td class="mono text-sm">10:00 AM</td>
+              <td><div class="font-600">Elena Vasquez</div><div class="text-xs text-muted">PAT-0000201</div></td>
+              <td class="text-sm">Diabetes Management</td>
+              <td class="text-sm">Dr. M. Chen</td>
+              <td><span class="badge badge-medium" aria-label="Risk: Medium">● Medium</span></td>
+              <td><span class="badge badge-status-confirmed">Confirmed</span></td>
+              <td><span class="badge badge-confirmed">✓ Done</span></td>
+              <td><a href="wireframe-SCR-016-appointment-detail.html" class="btn btn-secondary btn-sm btn-view-patient">View</a></td>
+            </tr>
+            <tr>
+              <td class="mono text-sm">10:30 AM</td>
+              <td><div class="font-600">James Okonkwo</div><div class="text-xs text-muted">PAT-0000314</div></td>
+              <td class="text-sm">New Patient</td>
+              <td class="text-sm">Dr. P. Patel</td>
+              <td><span class="badge badge-high" aria-label="Risk: High">⚠ High</span></td>
+              <td><span class="badge badge-status-confirmed">Confirmed</span></td>
+              <td><span class="badge badge-pending">Pending</span></td>
+              <td><a href="wireframe-SCR-016-appointment-detail.html" class="btn btn-secondary btn-sm btn-view-patient">View</a></td>
+            </tr>
+            <tr>
+              <td class="mono text-sm">11:00 AM</td>
+              <td><div class="font-600">Amy Torres</div><div class="text-xs text-muted">PAT-0000445</div></td>
+              <td class="text-sm">Annual Physical</td>
+              <td class="text-sm">Dr. M. Chen</td>
+              <td><span class="badge badge-low" aria-label="Risk: Low">✓ Low</span></td>
+              <td><span class="badge badge-status-arrived">Arrived</span></td>
+              <td><span class="badge badge-confirmed">✓ Done</span></td>
+              <td><a href="wireframe-SCR-016-appointment-detail.html" class="btn btn-secondary btn-sm btn-view-patient">View</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </main>
+  </div>
+</div>
+<!-- SCR-013 | UC-007 | UXR-402, UXR-205 | Priority: P0 (Staff) -->
+<!-- States: Default (shown) · Filtered · Empty · Loading (skeleton) -->
+</body>
+</html>

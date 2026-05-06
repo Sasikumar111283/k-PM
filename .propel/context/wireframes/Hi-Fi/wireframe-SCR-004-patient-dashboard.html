@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCR-004 – Patient Dashboard | UPACI Platform</title>
+<link rel="stylesheet" href="shared.css">
+<!-- Navigation Map
+| Element                   | Action | Target Screen               |
+|---------------------------|--------|-----------------------------|
+| #nav-book                 | click  | SCR-005 slot-search         |
+| #nav-appointments         | click  | SCR-007 my-appointments     |
+| #nav-intake               | click  | SCR-008 intake-ai-chat      |
+| #nav-documents            | click  | SCR-010 document-upload     |
+| #nav-profile              | click  | SCR-011 profile             |
+| #btn-book-now             | click  | SCR-005 slot-search         |
+| .appt-reschedule          | click  | SCR-005 slot-search         |
+| .appt-cancel              | click  | (Cancel Modal → SCR-007)    |
+| #banner-swap-dismiss      | click  | (dismiss slot swap banner)  |
+-->
+</head>
+<body>
+<div class="app-shell">
+  <!-- Sidebar -->
+  <nav class="sidebar" aria-label="Patient navigation">
+    <div class="sidebar-logo">Patient<span>Access</span></div>
+    <div class="sidebar-nav">
+      <a href="wireframe-SCR-004-patient-dashboard.html" class="active" id="nav-home" aria-current="page">
+        <span class="sidebar-icon" aria-hidden="true">⊞</span> Dashboard
+      </a>
+      <a href="wireframe-SCR-005-slot-search.html" id="nav-book">
+        <span class="sidebar-icon" aria-hidden="true">📅</span> Book Appointment
+      </a>
+      <a href="wireframe-SCR-007-my-appointments.html" id="nav-appointments">
+        <span class="sidebar-icon" aria-hidden="true">🗂</span> My Appointments
+      </a>
+      <a href="wireframe-SCR-008-intake-ai-chat.html" id="nav-intake">
+        <span class="sidebar-icon" aria-hidden="true">💬</span> Health Intake
+      </a>
+      <a href="wireframe-SCR-010-document-upload.html" id="nav-documents">
+        <span class="sidebar-icon" aria-hidden="true">📎</span> Documents
+      </a>
+      <a href="wireframe-SCR-011-profile.html" id="nav-profile">
+        <span class="sidebar-icon" aria-hidden="true">👤</span> My Profile
+      </a>
+      <a href="wireframe-SCR-012-waitlist.html">
+        <span class="sidebar-icon" aria-hidden="true">⏳</span> Waitlist
+      </a>
+    </div>
+    <div class="sidebar-footer">
+      <div>Sarah Johnson</div>
+      <div style="margin-top:4px"><a href="wireframe-SCR-003-login.html" style="color:rgba(255,255,255,.5);font-size:12px">Sign out</a></div>
+    </div>
+  </nav>
+
+  <div class="main-content">
+    <!-- Session timeout warning (hidden; triggers at 13 min) -->
+    <div id="session-timeout-modal" role="dialog" aria-modal="true" aria-label="Session expiring" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;display:none">
+      <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:white;border-radius:var(--radius-lg);padding:var(--space-8);max-width:420px;width:90%;box-shadow:var(--shadow-lg)">
+        <h2 style="font-size:20px;font-weight:700;margin-bottom:var(--space-3)">Session expiring</h2>
+        <p style="color:var(--color-neutral-500);font-size:14px;margin-bottom:var(--space-6)">Your session will expire in <strong>2 minutes</strong> due to inactivity. Do you want to stay signed in?</p>
+        <div class="flex gap-3">
+          <button class="btn btn-primary btn-md" style="flex:1">Stay signed in</button>
+          <a href="wireframe-SCR-003-login.html" class="btn btn-secondary btn-md" style="flex:1">Sign out</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top header -->
+    <header class="top-header">
+      <div class="header-title">Dashboard</div>
+      <div class="header-user">
+        <span class="role-badge">Patient</span>
+        <div class="user-avatar" aria-hidden="true">SJ</div>
+      </div>
+    </header>
+
+    <!-- Slot swap notification banner (UXR-505) -->
+    <div class="alert alert-warning" id="banner-swap" role="alert" aria-live="polite" style="margin:0;border-radius:0;border-left:none;border-bottom:4px solid var(--color-warning)">
+      <span aria-hidden="true">🔔</span>
+      <div class="alert-text">
+        <strong>Appointment rescheduled.</strong> Your Jan 15 appointment has been moved to Jan 22 at 2:00 PM due to a provider change.
+        <a href="wireframe-SCR-007-my-appointments.html" style="margin-left:8px;font-weight:600">View details</a>
+      </div>
+      <button id="banner-swap-dismiss" class="alert-dismiss" aria-label="Dismiss notification">×</button>
+    </div>
+
+    <main class="page-body" role="main">
+      <div class="flex justify-between items-center mb-6">
+        <div>
+          <h1 class="page-title">Good morning, Sarah</h1>
+          <p class="page-subtitle">Here's your health summary for today.</p>
+        </div>
+        <a id="btn-book-now" href="wireframe-SCR-005-slot-search.html" class="btn btn-primary btn-md">+ Book Appointment</a>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="grid-3 mb-8">
+        <div class="card">
+          <div class="text-xs text-muted font-600" style="text-transform:uppercase;letter-spacing:.5px">Upcoming</div>
+          <div style="font-size:32px;font-weight:700;color:var(--color-brand-primary);margin:var(--space-2) 0">2</div>
+          <div class="text-sm text-muted">appointments</div>
+        </div>
+        <div class="card">
+          <div class="text-xs text-muted font-600" style="text-transform:uppercase;letter-spacing:.5px">Intake</div>
+          <div style="font-size:32px;font-weight:700;color:var(--color-warning);margin:var(--space-2) 0">1</div>
+          <div class="text-sm text-muted">form pending</div>
+        </div>
+        <div class="card">
+          <div class="text-xs text-muted font-600" style="text-transform:uppercase;letter-spacing:.5px">Documents</div>
+          <div style="font-size:32px;font-weight:700;color:var(--color-success);margin:var(--space-2) 0">3</div>
+          <div class="text-sm text-muted">uploaded</div>
+        </div>
+      </div>
+
+      <!-- Upcoming Appointments -->
+      <h2 class="section-title">Upcoming appointments</h2>
+      <div style="display:flex;flex-direction:column;gap:var(--space-4);margin-bottom:var(--space-8)">
+
+        <div class="appt-card" role="article">
+          <div class="appt-date-block" aria-label="January 22">
+            <div class="appt-date-day">22</div>
+            <div class="appt-date-month">Jan</div>
+          </div>
+          <div class="appt-body">
+            <div class="appt-type">General Check-up</div>
+            <div class="appt-meta">2:00 PM · Dr. Michael Chen · Primary Care · In-person</div>
+            <div class="appt-actions">
+              <span class="badge badge-status-confirmed">Confirmed</span>
+              <a href="wireframe-SCR-007-my-appointments.html" class="btn btn-secondary btn-sm">View</a>
+              <a href="wireframe-SCR-005-slot-search.html" class="appt-reschedule btn btn-ghost btn-sm">Reschedule</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="appt-card" role="article">
+          <div class="appt-date-block" aria-label="February 3">
+            <div class="appt-date-day">03</div>
+            <div class="appt-date-month">Feb</div>
+          </div>
+          <div class="appt-body">
+            <div class="appt-type">Dermatology Follow-up</div>
+            <div class="appt-meta">10:30 AM · Dr. Priya Patel · Dermatology · Telehealth</div>
+            <div class="appt-actions">
+              <span class="badge badge-status-confirmed">Confirmed</span>
+              <a href="wireframe-SCR-008-intake-ai-chat.html" class="btn btn-primary btn-sm">Complete intake</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Quick Actions -->
+      <h2 class="section-title">Quick actions</h2>
+      <div class="grid-3">
+        <a href="wireframe-SCR-008-intake-ai-chat.html" class="card" style="text-decoration:none;color:inherit;cursor:pointer;transition:box-shadow var(--transition-micro)" tabindex="0">
+          <div style="font-size:28px;margin-bottom:var(--space-3)" aria-hidden="true">💬</div>
+          <div class="font-600">Health Intake</div>
+          <div class="text-sm text-muted mt-2">Complete AI-assisted pre-visit intake</div>
+          <div class="badge badge-ai mt-4">1 pending</div>
+        </a>
+        <a href="wireframe-SCR-010-document-upload.html" class="card" style="text-decoration:none;color:inherit;cursor:pointer;transition:box-shadow var(--transition-micro)" tabindex="0">
+          <div style="font-size:28px;margin-bottom:var(--space-3)" aria-hidden="true">📎</div>
+          <div class="font-600">Upload Documents</div>
+          <div class="text-sm text-muted mt-2">Share referrals, IDs, and prior records</div>
+        </a>
+        <a href="wireframe-SCR-012-waitlist.html" class="card" style="text-decoration:none;color:inherit;cursor:pointer;transition:box-shadow var(--transition-micro)" tabindex="0">
+          <div style="font-size:28px;margin-bottom:var(--space-3)" aria-hidden="true">⏳</div>
+          <div class="font-600">Waitlist Status</div>
+          <div class="text-sm text-muted mt-2">Check your position for earlier slots</div>
+        </a>
+      </div>
+
+    </main>
+  </div>
+</div>
+<!-- SCR-004 | UC-003, UC-004 | UXR-505, UXR-504 | Priority: P0 -->
+<!-- States: Default (shown) · Empty (no appts) · Loading (skeleton) · Swap notification (shown) -->
+</body>
+</html>

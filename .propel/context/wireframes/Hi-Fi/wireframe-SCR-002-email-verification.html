@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCR-002 – Email Verification | UPACI Platform</title>
+<link rel="stylesheet" href="shared.css">
+<!-- Navigation Map
+| Element             | Action | Target Screen        |
+|---------------------|--------|----------------------|
+| #link-continue      | click  | SCR-003 login        |
+| #link-resend        | click  | SCR-002 (self reload)|
+| #link-back          | click  | SCR-001 registration |
+-->
+</head>
+<body>
+<div class="public-layout">
+  <header class="public-header">
+    <div class="logo">Patient<span>Access</span></div>
+  </header>
+  <main class="public-center" role="main">
+    <div class="auth-card" style="text-align:center">
+      <!-- Icon -->
+      <div style="width:72px;height:72px;background:var(--color-info-bg);border-radius:var(--radius-full);margin:0 auto var(--space-6);display:flex;align-items:center;justify-content:center;font-size:32px;" aria-hidden="true">✉️</div>
+
+      <h1>Check your email</h1>
+      <p class="subtitle">We sent a verification link to <strong id="user-email">sarah@example.com</strong></p>
+
+      <div class="alert alert-info mt-4" role="status" aria-live="polite">
+        <span aria-hidden="true">ℹ️</span>
+        <div class="alert-text">The link expires in <strong>24 hours</strong>. Check your spam folder if you don't see it.</div>
+      </div>
+
+      <p class="text-sm text-muted mt-6">Once you verify your email, you can sign in to your account.</p>
+
+      <div class="mt-6">
+        <a id="link-continue" href="wireframe-SCR-003-login.html" class="btn btn-primary btn-md btn-full">Go to sign in</a>
+      </div>
+
+      <div class="divider"></div>
+      <p class="text-sm text-muted">Didn't receive the email? <a id="link-resend" href="wireframe-SCR-002-email-verification.html">Resend verification link</a></p>
+      <p class="text-sm text-muted mt-2"><a id="link-back" href="wireframe-SCR-001-registration.html">← Back to registration</a></p>
+    </div>
+  </main>
+  <footer style="text-align:center;padding:var(--space-4);font-size:12px;color:var(--color-neutral-500)">
+    © 2026 UPACI Platform · HIPAA Compliant
+  </footer>
+</div>
+<!-- SCR-002 | UC-001 | UXR-201 | Priority: P0 -->
+<!-- States: Pending (shown) · Resent · Expired (show critical alert) -->
+<!-- Dead-end screen — no inbound nav from other screens -->
+</body>
+</html>

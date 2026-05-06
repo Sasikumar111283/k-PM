@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCR-020 – User Account | UPACI Platform</title>
+<link rel="stylesheet" href="shared.css">
+<!-- Navigation Map
+| Element                  | Action | Target Screen              |
+|--------------------------|--------|----------------------------|
+| #btn-save                | click  | SCR-019 admin-dashboard    |
+| #btn-cancel              | click  | SCR-019 admin-dashboard    |
+| #btn-deactivate          | click  | #modal-deactivate (open)   |
+| #modal-deactivate-confirm| click  | SCR-019 admin-dashboard    |
+| #modal-deactivate-dismiss| click  | #modal-deactivate (close)  |
+-->
+</head>
+<body>
+<div class="app-shell">
+  <nav class="sidebar" aria-label="Admin navigation">
+    <div class="sidebar-logo">Admin<span>Console</span></div>
+    <div class="sidebar-nav">
+      <a href="wireframe-SCR-019-admin-dashboard.html" class="active" aria-current="page">⊞ User Management</a>
+      <a href="wireframe-SCR-021-reminder-config.html">🔔 Reminder Config</a>
+      <a href="wireframe-SCR-022-audit-log.html">📋 Audit Log</a>
+      <a href="wireframe-SCR-023-ai-report.html">📊 AI Report</a>
+    </div>
+    <div class="sidebar-footer">Admin User<br><a href="wireframe-SCR-003-login.html" style="color:rgba(255,255,255,.5);font-size:12px">Sign out</a></div>
+  </nav>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div style="display:flex;align-items:center;gap:var(--space-4)">
+        <a id="btn-cancel" href="wireframe-SCR-019-admin-dashboard.html" class="btn btn-ghost btn-sm">← Back</a>
+        <div class="header-title">Edit User Account</div>
+      </div>
+      <div class="header-user">
+        <span class="role-badge">Admin</span>
+        <div class="user-avatar" aria-hidden="true">AD</div>
+      </div>
+    </header>
+
+    <!-- Deactivate confirmation modal -->
+    <div id="modal-deactivate" role="dialog" aria-modal="true" aria-labelledby="modal-deactivate-title" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200">
+      <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:white;border-radius:var(--radius-lg);padding:var(--space-8);max-width:480px;width:90%;box-shadow:var(--shadow-lg)">
+        <h2 id="modal-deactivate-title" style="font-size:20px;font-weight:700;margin-bottom:var(--space-4)">Deactivate account?</h2>
+        <p style="color:var(--color-neutral-700);font-size:14px;margin-bottom:var(--space-2)"><strong>Maria Garcia</strong> — Staff · Front Desk</p>
+        <p style="color:var(--color-neutral-500);font-size:13px;margin-bottom:var(--space-6)">Deactivating this account will revoke all access immediately. The user will be unable to log in. This action is logged in the audit trail.</p>
+        <div class="flex gap-4">
+          <a id="modal-deactivate-confirm" href="wireframe-SCR-019-admin-dashboard.html" class="btn btn-danger btn-md" style="flex:1">Deactivate</a>
+          <button id="modal-deactivate-dismiss" class="btn btn-secondary btn-md" style="flex:1" onclick="document.getElementById('modal-deactivate').style.display='none'">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <main class="page-body" role="main" style="max-width:700px">
+      <h1 class="page-title">Edit User Account</h1>
+      <p class="page-subtitle">Update user information, role assignment, and access status.</p>
+
+      <form id="user-form" novalidate>
+
+        <div class="card mb-6">
+          <h2 class="card-header">Personal information</h2>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="first-name">First name *</label>
+              <input class="form-input" id="first-name" type="text" value="Maria" required aria-required="true">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="last-name">Last name *</label>
+              <input class="form-input" id="last-name" type="text" value="Garcia" required aria-required="true">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="email">Email address *</label>
+            <input class="form-input" id="email" type="email" value="m.garcia@clinic.org" required aria-required="true">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="phone">Phone</label>
+            <input class="form-input" id="phone" type="tel" value="555-0201">
+          </div>
+        </div>
+
+        <div class="card mb-6">
+          <h2 class="card-header">Role &amp; access</h2>
+          <div class="form-group">
+            <label class="form-label" for="role">Role *</label>
+            <select class="form-select" id="role" required aria-required="true">
+              <option>Staff — Front Desk</option>
+              <option>Staff — Call Center</option>
+              <option>Provider</option>
+              <option>Admin</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="department">Department</label>
+            <input class="form-input" id="department" type="text" value="Front Desk">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Account status</label>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:var(--space-4);border:1px solid var(--color-neutral-300);border-radius:var(--radius-base)">
+              <div>
+                <div class="font-600 text-sm">Active</div>
+                <div class="text-xs text-muted">User can sign in and perform role actions</div>
+              </div>
+              <div style="position:relative;width:44px;height:24px;background:var(--color-brand-primary);border-radius:var(--radius-full);cursor:pointer" role="switch" aria-checked="true" tabindex="0" aria-label="Account active">
+                <div style="position:absolute;width:20px;height:20px;background:white;border-radius:var(--radius-full);top:2px;right:2px;box-shadow:var(--shadow-sm)"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mb-6">
+          <h2 class="card-header">Audit trail</h2>
+          <div style="display:grid;grid-template-columns:max-content 1fr;gap:var(--space-2) var(--space-6);font-size:13px">
+            <span class="text-muted font-600">Created</span><span>Jan 5, 2025 by Admin</span>
+            <span class="text-muted font-600">Last login</span><span>Jan 10, 2026 · 8:47 AM</span>
+            <span class="text-muted font-600">Last modified</span><span>Jan 10, 2026 by Admin</span>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex justify-between items-center">
+          <button type="button" id="btn-deactivate" class="btn btn-danger btn-md" onclick="document.getElementById('modal-deactivate').style.display='block'">Deactivate account</button>
+          <div class="flex gap-3">
+            <a href="wireframe-SCR-019-admin-dashboard.html" class="btn btn-secondary btn-md">Cancel</a>
+            <a id="btn-save" href="wireframe-SCR-019-admin-dashboard.html" class="btn btn-primary btn-md">Save changes</a>
+          </div>
+        </div>
+
+      </form>
+    </main>
+  </div>
+</div>
+<!-- SCR-020 | UC-012 | UXR-202, UXR-601 | Priority: P1 (Admin) -->
+<!-- States: Default/edit (shown) · Create (new user) · Deactivate modal · Saved toast -->
+</body>
+</html>

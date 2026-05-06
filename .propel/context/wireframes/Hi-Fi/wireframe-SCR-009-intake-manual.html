@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCR-009 – Health Intake (Manual Form) | UPACI Platform</title>
+<link rel="stylesheet" href="shared.css">
+<!-- Navigation Map
+| Element              | Action | Target Screen            |
+|----------------------|--------|--------------------------|
+| #toggle-ai           | click  | SCR-008 intake-ai-chat   |
+| #btn-save-intake     | click  | SCR-007 my-appointments  |
+| #btn-cancel          | click  | SCR-007 my-appointments  |
+| .sidebar links       | click  | respective screens       |
+-->
+</head>
+<body>
+<div class="app-shell">
+  <nav class="sidebar" aria-label="Patient navigation">
+    <div class="sidebar-logo">Patient<span>Access</span></div>
+    <div class="sidebar-nav">
+      <a href="wireframe-SCR-004-patient-dashboard.html">⊞ Dashboard</a>
+      <a href="wireframe-SCR-005-slot-search.html">📅 Book Appointment</a>
+      <a href="wireframe-SCR-007-my-appointments.html">🗂 My Appointments</a>
+      <a href="wireframe-SCR-009-intake-manual.html" class="active" aria-current="page">💬 Health Intake</a>
+      <a href="wireframe-SCR-010-document-upload.html">📎 Documents</a>
+      <a href="wireframe-SCR-011-profile.html">👤 My Profile</a>
+    </div>
+    <div class="sidebar-footer">Sarah Johnson · <a href="wireframe-SCR-003-login.html" style="color:rgba(255,255,255,.5)">Sign out</a></div>
+  </nav>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div>
+        <div class="header-title">Health Intake</div>
+        <div class="text-xs text-muted">General Check-up · Jan 22, 2026</div>
+      </div>
+      <div class="flex items-center gap-4">
+        <!-- AI / Manual Toggle (UXR-102) -->
+        <div style="display:flex;background:var(--color-neutral-100);border-radius:var(--radius-full);padding:2px;gap:2px" role="group" aria-label="Intake method">
+          <a id="toggle-ai" href="wireframe-SCR-008-intake-ai-chat.html" class="btn btn-ghost btn-sm" style="border-radius:var(--radius-full)" aria-pressed="false">🤖 AI Chat</a>
+          <button class="btn btn-primary btn-sm" style="border-radius:var(--radius-full)" aria-pressed="true">📝 Manual Form</button>
+        </div>
+        <span class="role-badge">Patient</span>
+        <div class="user-avatar" aria-hidden="true">SJ</div>
+      </div>
+    </header>
+
+    <main class="page-body" role="main" style="max-width:800px">
+      <h1 class="page-title">Health Intake Form</h1>
+      <p class="page-subtitle">General Check-up on January 22, 2026. All fields marked * are required.</p>
+
+      <form id="intake-form" novalidate>
+
+        <!-- Section 1: Chief Complaint -->
+        <div class="card mb-6">
+          <h2 class="card-header">Chief complaint</h2>
+          <div class="form-group">
+            <label class="form-label" for="chief-complaint">Primary reason for visit *</label>
+            <textarea class="form-textarea" id="chief-complaint" placeholder="Describe your main symptoms or concern…" required aria-required="true">Fatigue and occasional headaches for the past 2 weeks.</textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="symptom-duration">Duration</label>
+            <select class="form-select" id="symptom-duration">
+              <option>Less than 1 week</option>
+              <option selected>1–2 weeks</option>
+              <option>2–4 weeks</option>
+              <option>More than 1 month</option>
+              <option>Chronic / ongoing</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="severity">Severity (1 = mild, 10 = severe)</label>
+            <input class="form-input" type="range" id="severity" min="1" max="10" value="6" style="padding:0">
+            <div class="flex justify-between text-xs text-muted mt-2"><span>1 (Mild)</span><span>Current: 6</span><span>10 (Severe)</span></div>
+          </div>
+        </div>
+
+        <!-- Section 2: Medications -->
+        <div class="card mb-6">
+          <h2 class="card-header">Current medications</h2>
+          <div class="form-group">
+            <label class="form-label" for="medications">List any medications, vitamins, or supplements</label>
+            <textarea class="form-textarea" id="medications" placeholder="e.g. Lisinopril 10mg daily, Vitamin D 1000 IU"></textarea>
+            <p class="form-helper">Include dosage and frequency if known.</p>
+          </div>
+        </div>
+
+        <!-- Section 3: Allergies -->
+        <div class="card mb-6">
+          <h2 class="card-header">Allergies</h2>
+          <div class="form-group">
+            <label class="form-label">Do you have any known allergies? *</label>
+            <div style="display:flex;flex-direction:column;gap:var(--space-3)" role="group" aria-label="Allergy selection">
+              <label style="display:flex;align-items:center;gap:var(--space-3);cursor:pointer">
+                <input type="checkbox" checked> <span>Penicillin</span>
+              </label>
+              <label style="display:flex;align-items:center;gap:var(--space-3);cursor:pointer">
+                <input type="checkbox"> <span>Sulfa drugs</span>
+              </label>
+              <label style="display:flex;align-items:center;gap:var(--space-3);cursor:pointer">
+                <input type="checkbox"> <span>NSAIDs (e.g. ibuprofen)</span>
+              </label>
+              <label style="display:flex;align-items:center;gap:var(--space-3);cursor:pointer">
+                <input type="checkbox"> <span>No known allergies</span>
+              </label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="allergy-other">Other allergies (describe reaction)</label>
+            <textarea class="form-textarea" id="allergy-other" placeholder="e.g. Latex – hives and swelling" style="min-height:60px"></textarea>
+          </div>
+        </div>
+
+        <!-- Section 4: Medical History -->
+        <div class="card mb-6">
+          <h2 class="card-header">Medical history</h2>
+          <div class="form-group">
+            <label class="form-label">Check any conditions that apply:</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)" role="group">
+              <label style="display:flex;align-items:center;gap:var(--space-3);cursor:pointer"><input type="checkbox"> Hypertension</label>
+              <label style="display:flex;align-items:center;gap:var(--space-3);cursor:pointer"><input type="checkbox"> Diabetes</label>
+              <label style="display:flex;align-items:center;gap:var(--space-3);cursor:pointer"><input type="checkbox"> Heart disease</label>
+              <label style="display:flex;align-items:center;gap:var(--space-3);cursor:pointer"><input type="checkbox"> Asthma</label>
+              <label style="display:flex;align-items:center;gap:var(--space-3);cursor:pointer"><input type="checkbox"> Depression / Anxiety</label>
+              <label style="display:flex;align-items:center;gap:var(--space-3);cursor:pointer"><input type="checkbox"> None of the above</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Validation error summary (hidden by default) -->
+        <div class="alert alert-critical" id="form-error-summary" style="display:none" role="alert" aria-live="assertive">
+          <span>⛔</span>
+          <div class="alert-text">
+            <strong>Please complete required fields:</strong>
+            <ul style="margin-top:var(--space-2);font-size:13px">
+              <li>Chief complaint is required</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Footer actions -->
+        <div class="flex justify-between items-center mt-8">
+          <a id="btn-cancel" href="wireframe-SCR-007-my-appointments.html" class="btn btn-ghost btn-md">Cancel</a>
+          <div class="flex gap-3">
+            <button type="button" class="btn btn-secondary btn-md">Save draft</button>
+            <a id="btn-save-intake" href="wireframe-SCR-007-my-appointments.html" class="btn btn-primary btn-md">Submit intake</a>
+          </div>
+        </div>
+
+      </form>
+    </main>
+  </div>
+</div>
+<!-- SCR-009 | UC-005 | UXR-102, UXR-202, UXR-601 | Priority: P1 -->
+<!-- States: Default (shown) · Partial (save draft) · Validation error · Submitted -->
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCR-005 – Slot Search | UPACI Platform</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-base);font-size:14px;font-weight:500;cursor:pointer;min-height:44px;min-width:44px;border:2px solid transparent;transition:all var(--transition-micro)}
+.cal-cell.available{background:var(--color-success-bg);color:var(--color-success);border-color:var(--color-success)}
+.cal-cell.booked{background:var(--color-neutral-100);color:var(--color-neutral-500);cursor:not-allowed}
+.cal-cell.selected{background:var(--color-brand-primary);color:white;border-color:var(--color-brand-primary)}
+.cal-cell.today{font-weight:700;border-color:var(--color-brand-primary-light)}
+.cal-cell:hover.available{background:var(--color-brand-primary);color:white}
+.cal-cell:focus{outline:2px solid var(--color-brand-primary-light);outline-offset:2px}
+.time-slot{display:flex;align-items:center;justify-content:space-between;padding:var(--space-4);border:1px solid var(--color-neutral-300);border-radius:var(--radius-base);cursor:pointer;transition:all var(--transition-micro);margin-bottom:var(--space-3)}
+.time-slot:hover,.time-slot.selected{border-color:var(--color-brand-primary);background:var(--color-info-bg)}
+.time-slot:focus{outline:2px solid var(--color-brand-primary-light);outline-offset:2px}
+</style>
+<!-- Navigation Map
+| Element            | Action | Target Screen             |
+|--------------------|--------|---------------------------|
+| #btn-next          | click  | SCR-006 booking-confirmation |
+| #nav-back          | click  | SCR-004 patient-dashboard |
+| .sidebar links     | click  | respective screens        |
+-->
+</head>
+<body>
+<div class="app-shell">
+  <nav class="sidebar" aria-label="Patient navigation">
+    <div class="sidebar-logo">Patient<span>Access</span></div>
+    <div class="sidebar-nav">
+      <a href="wireframe-SCR-004-patient-dashboard.html">⊞ Dashboard</a>
+      <a href="wireframe-SCR-005-slot-search.html" class="active" aria-current="page">📅 Book Appointment</a>
+      <a href="wireframe-SCR-007-my-appointments.html">🗂 My Appointments</a>
+      <a href="wireframe-SCR-008-intake-ai-chat.html">💬 Health Intake</a>
+      <a href="wireframe-SCR-010-document-upload.html">📎 Documents</a>
+      <a href="wireframe-SCR-011-profile.html">👤 My Profile</a>
+    </div>
+    <div class="sidebar-footer">Sarah Johnson · <a href="wireframe-SCR-003-login.html" style="color:rgba(255,255,255,.5)">Sign out</a></div>
+  </nav>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div class="header-title">Book an Appointment</div>
+      <div class="header-user">
+        <span class="role-badge">Patient</span>
+        <div class="user-avatar" aria-hidden="true">SJ</div>
+      </div>
+    </header>
+
+    <main class="page-body" role="main">
+      <!-- Step Indicator (Step 1 of 5) -->
+      <nav class="step-indicator" aria-label="Booking progress">
+        <div class="step">
+          <div class="step-circle active" aria-current="step">1</div>
+          <span class="step-label active">Select Type</span>
+          <div class="step-line"></div>
+        </div>
+        <div class="step">
+          <div class="step-circle upcoming">2</div>
+          <span class="step-label">Pick Slot</span>
+          <div class="step-line"></div>
+        </div>
+        <div class="step">
+          <div class="step-circle upcoming">3</div>
+          <span class="step-label">Insurance</span>
+          <div class="step-line"></div>
+        </div>
+        <div class="step">
+          <div class="step-circle upcoming">4</div>
+          <span class="step-label">Review</span>
+          <div class="step-line"></div>
+        </div>
+        <div class="step">
+          <div class="step-circle upcoming">5</div>
+          <span class="step-label">Confirm</span>
+        </div>
+      </nav>
+
+      <div class="grid-2" style="gap:var(--space-8);align-items:start">
+        <!-- Left: Search Filters -->
+        <div>
+          <div class="card mb-6">
+            <h2 class="card-header">Appointment details</h2>
+            <div class="form-group">
+              <label class="form-label" for="appt-type">Appointment type</label>
+              <select class="form-select" id="appt-type" required aria-required="true">
+                <option value="">Select type…</option>
+                <option selected>General Check-up</option>
+                <option>Follow-up</option>
+                <option>Dermatology</option>
+                <option>Cardiology</option>
+                <option>Telehealth</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="provider">Preferred provider (optional)</label>
+              <select class="form-select" id="provider">
+                <option>Any available provider</option>
+                <option>Dr. Michael Chen</option>
+                <option>Dr. Priya Patel</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="appt-date">Preferred date</label>
+              <input class="form-input" type="date" id="appt-date" value="2026-01-22">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="insurance-id">Insurance ID</label>
+              <input class="form-input" type="text" id="insurance-id" placeholder="e.g. BCB123456789">
+              <div class="flex items-center gap-2 mt-2">
+                <span class="badge badge-status-arrived" aria-label="Insurance verified">✓ Verified</span>
+                <span class="text-sm text-muted">Blue Cross Blue Shield</span>
+              </div>
+            </div>
+
+            <!-- No slots error state (hidden by default) -->
+            <div class="alert alert-warning" id="alert-no-slots" style="display:none" role="alert">
+              <span>⚠️</span>
+              <div class="alert-text"><strong>No slots available</strong> for this date. Try a different date or <a href="#waitlist">join the waitlist</a>.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Calendar + Slots -->
+        <div>
+          <div class="card mb-6">
+            <h2 class="card-header" id="cal-heading">January 2026</h2>
+            <div class="cal-grid" role="grid" aria-labelledby="cal-heading">
+              <!-- Day headers -->
+              <div style="text-align:center;font-size:12px;color:var(--color-neutral-500);font-weight:600;padding:var(--space-2)">Su</div>
+              <div style="text-align:center;font-size:12px;color:var(--color-neutral-500);font-weight:600;padding:var(--space-2)">Mo</div>
+              <div style="text-align:center;font-size:12px;color:var(--color-neutral-500);font-weight:600;padding:var(--space-2)">Tu</div>
+              <div style="text-align:center;font-size:12px;color:var(--color-neutral-500);font-weight:600;padding:var(--space-2)">We</div>
+              <div style="text-align:center;font-size:12px;color:var(--color-neutral-500);font-weight:600;padding:var(--space-2)">Th</div>
+              <div style="text-align:center;font-size:12px;color:var(--color-neutral-500);font-weight:600;padding:var(--space-2)">Fr</div>
+              <div style="text-align:center;font-size:12px;color:var(--color-neutral-500);font-weight:600;padding:var(--space-2)">Sa</div>
+              <!-- Days -->
+              <div class="cal-cell booked" aria-label="January 1, unavailable" role="gridcell" aria-disabled="true">1</div>
+              <div class="cal-cell booked" aria-label="January 2" role="gridcell" aria-disabled="true">2</div>
+              <div class="cal-cell available" aria-label="January 3, available" role="gridcell" tabindex="0">3</div>
+              <div class="cal-cell available" role="gridcell" tabindex="0">4</div>
+              <div class="cal-cell booked" role="gridcell" aria-disabled="true">5</div>
+              <div class="cal-cell available" role="gridcell" tabindex="0">6</div>
+              <div class="cal-cell booked" role="gridcell" aria-disabled="true">7</div>
+              <div class="cal-cell available" role="gridcell" tabindex="0">8</div>
+              <div class="cal-cell available" role="gridcell" tabindex="0">9</div>
+              <div class="cal-cell today" aria-label="January 10, today" role="gridcell" tabindex="0">10</div>
+              <div class="cal-cell available" role="gridcell" tabindex="0">11</div>
+              <div class="cal-cell booked" role="gridcell" aria-disabled="true">12</div>
+              <div class="cal-cell booked" role="gridcell" aria-disabled="true">13</div>
+              <div class="cal-cell available" role="gridcell" tabindex="0">14</div>
+              <div class="cal-cell booked" role="gridcell" aria-disabled="true">15</div>
+              <div class="cal-cell available" role="gridcell" tabindex="0">16</div>
+              <div class="cal-cell available" role="gridcell" tabindex="0">17</div>
+              <div class="cal-cell available" role="gridcell" tabindex="0">18</div>
+              <div class="cal-cell booked" role="gridcell" aria-disabled="true">19</div>
+              <div class="cal-cell booked" role="gridcell" aria-disabled="true">20</div>
+              <div class="cal-cell booked" role="gridcell" aria-disabled="true">21</div>
+              <div class="cal-cell selected" aria-label="January 22, selected" role="gridcell" aria-pressed="true" tabindex="0">22</div>
+              <div class="cal-cell available" role="gridcell" tabindex="0">23</div>
+            </div>
+            <div class="flex gap-4 mt-4" style="font-size:12px">
+              <span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:12px;border-radius:2px;background:var(--color-success-bg);border:1px solid var(--color-success);display:inline-block"></span> Available</span>
+              <span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:12px;border-radius:2px;background:var(--color-brand-primary);display:inline-block"></span> Selected</span>
+              <span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:12px;border-radius:2px;background:var(--color-neutral-100);border:1px solid var(--color-neutral-300);display:inline-block"></span> Booked</span>
+            </div>
+          </div>
+
+          <!-- Time slots for selected date -->
+          <div class="card">
+            <h2 class="card-header">Available times — Jan 22</h2>
+            <div role="listbox" aria-label="Available appointment times">
+              <div class="time-slot selected" role="option" aria-selected="true" tabindex="0">
+                <div>
+                  <div class="font-600">9:00 AM</div>
+                  <div class="text-sm text-muted">45 min · Dr. Michael Chen</div>
+                </div>
+                <span class="badge badge-status-confirmed">Selected</span>
+              </div>
+              <div class="time-slot" role="option" aria-selected="false" tabindex="0">
+                <div>
+                  <div class="font-600">2:00 PM</div>
+                  <div class="text-sm text-muted">30 min · Dr. Michael Chen</div>
+                </div>
+                <span class="badge" style="background:var(--color-neutral-100);color:var(--color-neutral-700)">Available</span>
+              </div>
+              <div class="time-slot" role="option" aria-selected="false" tabindex="0">
+                <div>
+                  <div class="font-600">4:15 PM</div>
+                  <div class="text-sm text-muted">30 min · Dr. Priya Patel</div>
+                </div>
+                <span class="badge" style="background:var(--color-neutral-100);color:var(--color-neutral-700)">Available</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer actions -->
+      <div class="flex justify-between items-center mt-8">
+        <a href="wireframe-SCR-004-patient-dashboard.html" id="nav-back" class="btn btn-ghost btn-md">← Cancel</a>
+        <a href="wireframe-SCR-006-booking-confirmation.html" id="btn-next" class="btn btn-primary btn-md">Continue to Review →</a>
+      </div>
+
+    </main>
+  </div>
+</div>
+<!-- SCR-005 | UC-002, UC-003 | UXR-101, UXR-502, UXR-602 | Priority: P0 -->
+<!-- States: Default (shown, step 1) · Loading (skeleton on slot refresh) · No Slots (alert) · Selected slot -->
+</body>
+</html>

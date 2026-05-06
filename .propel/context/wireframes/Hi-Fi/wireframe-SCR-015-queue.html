@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCR-015 – Today's Queue | UPACI Platform</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+/* Desktop-primary (UXR-302) */
+.mobile-warning{display:none;background:var(--color-warning-bg);border:1px solid var(--color-warning);border-radius:var(--radius-base);padding:var(--space-4);text-align:center;margin:var(--space-4)}
+@media(max-width:1023px){.mobile-warning{display:block}.staff-desktop-content{display:none}}
+.queue-item{display:flex;align-items:center;gap:var(--space-4);padding:var(--space-4);background:white;border:1px solid var(--color-neutral-300);border-radius:var(--radius-base);margin-bottom:var(--space-3);cursor:grab;transition:box-shadow var(--transition-micro)}
+.queue-item:hover{box-shadow:var(--shadow-base)}
+.queue-item[aria-grabbed="true"]{opacity:.5;box-shadow:var(--shadow-lg)}
+.drag-handle{color:var(--color-neutral-500);font-size:20px;cursor:grab;flex-shrink:0;display:flex;flex-direction:column;gap:2px}
+.drag-handle span{display:block;width:16px;height:2px;background:var(--color-neutral-300);border-radius:1px}
+.position-number{width:40px;height:40px;background:var(--color-neutral-100);border-radius:var(--radius-full);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;color:var(--color-neutral-700);flex-shrink:0}
+.position-number.arrived{background:var(--color-success-bg);color:var(--color-success)}
+.queue-patient-info{flex:1}
+.queue-name{font-size:15px;font-weight:600}
+.queue-meta{font-size:13px;color:var(--color-neutral-500);margin-top:2px}
+.queue-actions{display:flex;align-items:center;gap:var(--space-2);flex-shrink:0}
+</style>
+<!-- Navigation Map
+| Element              | Action | Target Screen               |
+|----------------------|--------|-----------------------------|
+| .btn-view-detail     | click  | SCR-016 appointment-detail  |
+| .btn-360             | click  | SCR-017 patient-360         |
+| #btn-walkin          | click  | SCR-014 walkin-booking      |
+| #modal-remove-confirm| click  | SCR-015 (self, removed)     |
+| .sidebar links       | click  | respective screens          |
+-->
+</head>
+<body>
+<div class="app-shell">
+  <nav class="sidebar" aria-label="Staff navigation">
+    <div class="sidebar-logo">Staff<span>Portal</span></div>
+    <div class="sidebar-nav">
+      <a href="wireframe-SCR-013-staff-dashboard.html">⊞ Dashboard</a>
+      <a href="wireframe-SCR-014-walkin-booking.html">➕ Walk-in Booking</a>
+      <a href="wireframe-SCR-015-queue.html" class="active" aria-current="page">📋 Today's Queue</a>
+      <a href="wireframe-SCR-017-patient-360.html">🔬 Patient 360°</a>
+      <a href="wireframe-SCR-018-code-verification.html">✓ Code Verification</a>
+    </div>
+    <div class="sidebar-footer">Maria Garcia · Front Desk<br><a href="wireframe-SCR-003-login.html" style="color:rgba(255,255,255,.5);font-size:12px">Sign out</a></div>
+  </nav>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div class="header-title">Today's Queue</div>
+      <div class="header-user">
+        <span class="role-badge">Staff</span>
+        <div class="user-avatar" aria-hidden="true">MG</div>
+      </div>
+    </header>
+
+    <div class="mobile-warning" role="alert">
+      ⚠️ Queue management requires a desktop browser. View-only on mobile.
+    </div>
+
+    <!-- Remove confirmation modal (UXR-104) -->
+    <div id="modal-remove" role="dialog" aria-modal="true" aria-labelledby="modal-remove-title" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200">
+      <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:white;border-radius:var(--radius-lg);padding:var(--space-8);max-width:480px;width:90%;box-shadow:var(--shadow-lg)">
+        <h2 id="modal-remove-title" style="font-size:20px;font-weight:700;margin-bottom:var(--space-4)">Remove from queue?</h2>
+        <p style="color:var(--color-neutral-700);font-size:14px;margin-bottom:var(--space-2)"><strong>Robert Kim</strong> · Cardiology Follow-up · 9:30 AM</p>
+        <p style="color:var(--color-neutral-500);font-size:13px;margin-bottom:var(--space-6)">The patient will not be automatically notified. This action cannot be undone.</p>
+        <div class="flex gap-4">
+          <button id="modal-remove-confirm" class="btn btn-danger btn-md" style="flex:1">Remove</button>
+          <button id="modal-remove-dismiss" class="btn btn-secondary btn-md" style="flex:1" onclick="document.getElementById('modal-remove').style.display='none'">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <main class="page-body staff-desktop-content" role="main">
+      <div class="flex justify-between items-center mb-6">
+        <div>
+          <h1 class="page-title">Today's Queue</h1>
+          <p class="page-subtitle">Drag to reorder or use ↑↓ keyboard arrows. Click a patient to view details.</p>
+        </div>
+        <a id="btn-walkin" href="wireframe-SCR-014-walkin-booking.html" class="btn btn-primary btn-md">+ Walk-in</a>
+      </div>
+
+      <div class="alert alert-info mb-6" role="status">
+        <span aria-hidden="true">ℹ️</span>
+        <div class="alert-text">Drag queue items to reorder priority. Keyboard: select a row, use <kbd>↑</kbd><kbd>↓</kbd> to move.</div>
+      </div>
+
+      <!-- Queue List -->
+      <div role="list" aria-label="Today's queue" id="queue-list">
+
+        <!-- Position 1: Arrived -->
+        <div class="queue-item" role="listitem" draggable="true" aria-grabbed="false" aria-label="Queue position 1: Amy Torres">
+          <div class="drag-handle" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="position-number arrived" aria-label="Position 1">1</div>
+          <div class="queue-patient-info">
+            <div class="queue-name">Amy Torres</div>
+            <div class="queue-meta">Annual Physical · 11:00 AM · Dr. M. Chen · <span class="badge badge-low" style="font-size:11px">✓ Low</span></div>
+          </div>
+          <div class="queue-actions">
+            <span class="badge badge-status-arrived">✅ Arrived</span>
+            <a href="wireframe-SCR-016-appointment-detail.html" class="btn btn-secondary btn-sm btn-view-detail">Detail</a>
+            <a href="wireframe-SCR-017-patient-360.html" class="btn btn-ghost btn-sm btn-360">360°</a>
+            <button class="btn btn-ghost btn-sm" style="color:var(--color-critical)" onclick="document.getElementById('modal-remove').style.display='block'" aria-label="Remove Amy Torres from queue">✕</button>
+          </div>
+        </div>
+
+        <!-- Position 2: High Risk -->
+        <div class="queue-item" role="listitem" draggable="true" aria-grabbed="false" aria-label="Queue position 2: Robert Kim — high risk" style="border-color:var(--color-critical)">
+          <div class="drag-handle" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="position-number" aria-label="Position 2">2</div>
+          <div class="queue-patient-info">
+            <div class="queue-name">Robert Kim</div>
+            <div class="queue-meta">Cardiology Follow-up · 9:30 AM · Dr. P. Patel · <span class="badge badge-high" style="font-size:11px">⚠ High</span></div>
+          </div>
+          <div class="queue-actions">
+            <span class="badge badge-status-confirmed">Confirmed</span>
+            <a href="wireframe-SCR-016-appointment-detail.html" class="btn btn-secondary btn-sm btn-view-detail">Detail</a>
+            <a href="wireframe-SCR-017-patient-360.html" class="btn btn-ghost btn-sm btn-360">360°</a>
+            <button class="btn btn-ghost btn-sm" style="color:var(--color-critical)" onclick="document.getElementById('modal-remove').style.display='block'" aria-label="Remove Robert Kim from queue">✕</button>
+          </div>
+        </div>
+
+        <!-- Position 3: Medium Risk -->
+        <div class="queue-item" role="listitem" draggable="true" aria-grabbed="false" aria-label="Queue position 3: Elena Vasquez">
+          <div class="drag-handle" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="position-number" aria-label="Position 3">3</div>
+          <div class="queue-patient-info">
+            <div class="queue-name">Elena Vasquez</div>
+            <div class="queue-meta">Diabetes Management · 10:00 AM · Dr. M. Chen · <span class="badge badge-medium" style="font-size:11px">● Medium</span></div>
+          </div>
+          <div class="queue-actions">
+            <span class="badge badge-status-confirmed">Confirmed</span>
+            <a href="wireframe-SCR-016-appointment-detail.html" class="btn btn-secondary btn-sm btn-view-detail">Detail</a>
+            <a href="wireframe-SCR-017-patient-360.html" class="btn btn-ghost btn-sm btn-360">360°</a>
+            <button class="btn btn-ghost btn-sm" style="color:var(--color-critical)" onclick="document.getElementById('modal-remove').style.display='block'" aria-label="Remove Elena Vasquez from queue">✕</button>
+          </div>
+        </div>
+
+        <!-- Position 4: High Risk, Intake Pending -->
+        <div class="queue-item" role="listitem" draggable="true" aria-grabbed="false" aria-label="Queue position 4: James Okonkwo — high risk, intake pending" style="border-color:var(--color-critical)">
+          <div class="drag-handle" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="position-number" aria-label="Position 4">4</div>
+          <div class="queue-patient-info">
+            <div class="queue-name">James Okonkwo</div>
+            <div class="queue-meta">New Patient · 10:30 AM · Dr. P. Patel · <span class="badge badge-high" style="font-size:11px">⚠ High</span> <span class="badge badge-pending" style="font-size:11px;margin-left:4px">Intake pending</span></div>
+          </div>
+          <div class="queue-actions">
+            <span class="badge badge-status-confirmed">Confirmed</span>
+            <a href="wireframe-SCR-016-appointment-detail.html" class="btn btn-secondary btn-sm btn-view-detail">Detail</a>
+            <a href="wireframe-SCR-017-patient-360.html" class="btn btn-ghost btn-sm btn-360">360°</a>
+            <button class="btn btn-ghost btn-sm" style="color:var(--color-critical)" onclick="document.getElementById('modal-remove').style.display='block'" aria-label="Remove James Okonkwo from queue">✕</button>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+<!-- SCR-015 | UC-007, UC-008 | UXR-104, UXR-402 | Priority: P1 (Staff) -->
+<!-- States: Default (shown) · Dragging · Removed (modal confirm) · Empty -->
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCR-021 – Reminder Configuration | UPACI Platform</title>
+<link rel="stylesheet" href="shared.css">
+<!-- Navigation Map
+| Element           | Action | Target Screen            |
+|-------------------|--------|--------------------------|
+| #btn-save         | click  | SCR-021 (self, saved)    |
+| #btn-cancel       | click  | SCR-019 admin-dashboard  |
+| .sidebar links    | click  | respective screens       |
+-->
+</head>
+<body>
+<div class="app-shell">
+  <nav class="sidebar" aria-label="Admin navigation">
+    <div class="sidebar-logo">Admin<span>Console</span></div>
+    <div class="sidebar-nav">
+      <a href="wireframe-SCR-019-admin-dashboard.html">⊞ User Management</a>
+      <a href="wireframe-SCR-021-reminder-config.html" class="active" aria-current="page">🔔 Reminder Config</a>
+      <a href="wireframe-SCR-022-audit-log.html">📋 Audit Log</a>
+      <a href="wireframe-SCR-023-ai-report.html">📊 AI Report</a>
+    </div>
+    <div class="sidebar-footer">Admin User<br><a href="wireframe-SCR-003-login.html" style="color:rgba(255,255,255,.5);font-size:12px">Sign out</a></div>
+  </nav>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div class="header-title">Reminder Configuration</div>
+      <div class="header-user">
+        <span class="role-badge">Admin</span>
+        <div class="user-avatar" aria-hidden="true">AD</div>
+      </div>
+    </header>
+
+    <!-- Save toast -->
+    <div id="toast-saved" role="status" aria-live="polite" style="display:none;position:fixed;bottom:var(--space-6);right:var(--space-6);background:var(--color-success);color:white;border-radius:var(--radius-base);padding:var(--space-4) var(--space-6);box-shadow:var(--shadow-lg)">
+      ✓ Reminder settings saved
+    </div>
+
+    <main class="page-body" role="main" style="max-width:800px">
+      <h1 class="page-title">Reminder Configuration</h1>
+      <p class="page-subtitle">Configure automated appointment reminders by type, timing, and message template.</p>
+
+      <form id="reminder-form" novalidate>
+
+        <!-- Global Reminder Settings -->
+        <div class="card mb-6">
+          <h2 class="card-header">Global reminder settings</h2>
+
+          <div style="display:flex;flex-direction:column;gap:var(--space-5)">
+
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:var(--space-4);border:1px solid var(--color-neutral-300);border-radius:var(--radius-base)">
+              <div>
+                <div class="font-600">Email reminders</div>
+                <div class="text-sm text-muted">Send automated email reminders to patients</div>
+              </div>
+              <div style="position:relative;width:44px;height:24px;background:var(--color-brand-primary);border-radius:var(--radius-full);cursor:pointer" role="switch" aria-checked="true" tabindex="0" aria-label="Enable email reminders">
+                <div style="position:absolute;width:20px;height:20px;background:white;border-radius:var(--radius-full);top:2px;right:2px;box-shadow:var(--shadow-sm)"></div>
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:var(--space-4);border:1px solid var(--color-neutral-300);border-radius:var(--radius-base)">
+              <div>
+                <div class="font-600">SMS reminders</div>
+                <div class="text-sm text-muted">Send day-of SMS text message reminders</div>
+              </div>
+              <div style="position:relative;width:44px;height:24px;background:var(--color-neutral-300);border-radius:var(--radius-full);cursor:pointer" role="switch" aria-checked="false" tabindex="0" aria-label="Enable SMS reminders">
+                <div style="position:absolute;width:20px;height:20px;background:white;border-radius:var(--radius-full);top:2px;left:2px;box-shadow:var(--shadow-sm)"></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Per-Type Reminder Rules -->
+        <div class="card mb-6">
+          <h2 class="card-header">Reminder timing by appointment type</h2>
+
+          <div class="form-group">
+            <label class="form-label" for="appt-type">Appointment type</label>
+            <select class="form-select" id="appt-type">
+              <option>General Check-up</option>
+              <option>Cardiology Follow-up</option>
+              <option>Dermatology</option>
+              <option>New Patient</option>
+              <option>Telehealth</option>
+              <option>All types (default)</option>
+            </select>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="reminder-1">First reminder (email)</label>
+              <select class="form-select" id="reminder-1">
+                <option>7 days before</option>
+                <option selected>48 hours before</option>
+                <option>24 hours before</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="reminder-2">Second reminder (email)</label>
+              <select class="form-select" id="reminder-2">
+                <option>48 hours before</option>
+                <option selected>24 hours before</option>
+                <option>12 hours before</option>
+                <option>Disabled</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="sms-timing">SMS reminder timing</label>
+            <select class="form-select" id="sms-timing">
+              <option>Morning of appointment (8 AM)</option>
+              <option selected>2 hours before</option>
+              <option>Disabled</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Message Template -->
+        <div class="card mb-6">
+          <h2 class="card-header">Email message template</h2>
+          <div class="form-group">
+            <label class="form-label" for="subject">Subject line</label>
+            <input class="form-input" id="subject" type="text" value="Reminder: Your appointment is coming up">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="body-template">Message body</label>
+            <textarea class="form-textarea" id="body-template" style="min-height:160px;font-family:var(--font-sans)">Hi {{patient.first_name}},
+
+This is a reminder that you have an upcoming appointment:
+
+Appointment type: {{appointment.type}}
+Date & time: {{appointment.datetime}}
+Provider: {{appointment.provider}}
+Location: {{appointment.location}}
+
+Please complete your health intake form if you haven't already: {{intake.link}}
+
+If you need to reschedule or cancel, please visit your patient portal or call us at least 24 hours in advance.
+
+— UPACI Clinic Team</textarea>
+            <p class="form-helper">Available variables: <code class="mono" style="font-size:12px">{{patient.first_name}}</code>, <code class="mono" style="font-size:12px">{{appointment.type}}</code>, <code class="mono" style="font-size:12px">{{appointment.datetime}}</code>, <code class="mono" style="font-size:12px">{{appointment.provider}}</code>, <code class="mono" style="font-size:12px">{{intake.link}}</code></p>
+          </div>
+        </div>
+
+        <!-- SMS Template -->
+        <div class="card mb-6">
+          <h2 class="card-header">SMS message template</h2>
+          <div class="form-group">
+            <label class="form-label" for="sms-template">SMS text (160 chars max)</label>
+            <textarea class="form-textarea" id="sms-template" style="min-height:80px;font-family:var(--font-mono);font-size:14px" maxlength="160">UPACI: Reminder - {{appointment.type}} with {{appointment.provider}} at {{appointment.time}} today. Reply STOP to unsubscribe.</textarea>
+            <p class="form-helper" id="sms-chars"><span id="sms-count">138</span>/160 characters</p>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="flex justify-between">
+          <a id="btn-cancel" href="wireframe-SCR-019-admin-dashboard.html" class="btn btn-ghost btn-md">Cancel</a>
+          <a id="btn-save" href="wireframe-SCR-021-reminder-config.html" class="btn btn-primary btn-md">Save configuration</a>
+        </div>
+
+      </form>
+    </main>
+  </div>
+</div>
+<!-- SCR-021 | UC-012 | UXR-202 | Priority: P2 (Admin) -->
+<!-- States: Default (shown) · Saved (toast) · Validation error -->
+</body>
+</html>

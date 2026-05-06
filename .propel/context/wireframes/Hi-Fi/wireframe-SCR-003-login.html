@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCR-003 – Login | UPACI Platform</title>
+<link rel="stylesheet" href="shared.css">
+<!-- Navigation Map
+| Element              | Action | Target Screen             |
+|----------------------|--------|---------------------------|
+| #btn-login-patient   | submit | SCR-004 patient-dashboard |
+| #btn-login-staff     | submit | SCR-013 staff-dashboard   |
+| #btn-login-admin     | submit | SCR-019 admin-dashboard   |
+| #link-register       | click  | SCR-001 registration      |
+| #link-forgot         | click  | (Forgot Password — out of scope P1) |
+-->
+</head>
+<body>
+<div class="public-layout">
+  <header class="public-header">
+    <div class="logo">Patient<span>Access</span></div>
+  </header>
+  <main class="public-center" role="main">
+    <div class="auth-card">
+      <h1>Sign in</h1>
+      <p class="subtitle">Use your registered credentials to access your portal.</p>
+
+      <!-- Locked account state (hidden by default) -->
+      <div class="alert alert-critical mb-6" id="alert-locked" style="display:none" role="alert" aria-live="assertive">
+        <span>⛔</span>
+        <div class="alert-text">
+          <strong>Account locked.</strong> Too many failed attempts. Try again in <strong>15 minutes</strong> or contact support.
+        </div>
+      </div>
+
+      <!-- Failed credentials (hidden by default) -->
+      <div class="alert alert-critical mb-6" id="alert-failed" role="alert" aria-live="assertive">
+        <span>⚠️</span>
+        <div class="alert-text"><strong>Invalid email or password.</strong> Please try again.</div>
+      </div>
+
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="email">Email address</label>
+          <input class="form-input error" id="email" type="email" autocomplete="email" value="sarah@example.com" aria-invalid="true" aria-describedby="email-error">
+          <span class="form-error" id="email-error">⛔ Please enter a valid email address</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <div style="position:relative">
+            <input class="form-input" id="password" type="password" autocomplete="current-password">
+            <button type="button" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--color-neutral-500);font-size:14px" aria-label="Show password">Show</button>
+          </div>
+        </div>
+        <div class="flex justify-between items-center mb-6" style="font-size:14px">
+          <label style="display:flex;align-items:center;gap:var(--space-2);cursor:pointer">
+            <input type="checkbox"> Remember me
+          </label>
+          <a id="link-forgot" href="#" style="color:var(--color-brand-primary-light)">Forgot password?</a>
+        </div>
+
+        <!-- Role-gated: role is server-determined; shown here as demo selector -->
+        <div class="form-group">
+          <label class="form-label" for="portal">Portal (demo only)</label>
+          <select class="form-select" id="portal">
+            <option value="patient">Patient Portal</option>
+            <option value="staff">Staff Portal</option>
+            <option value="admin">Admin Portal</option>
+          </select>
+          <p class="form-helper">In production, the portal is determined automatically by your assigned role.</p>
+        </div>
+
+        <a id="btn-login-patient" href="wireframe-SCR-004-patient-dashboard.html" class="btn btn-primary btn-md btn-full">Sign in</a>
+      </form>
+
+      <div class="divider"></div>
+      <p class="text-sm text-muted" style="text-align:center">
+        Don't have an account? <a id="link-register" href="wireframe-SCR-001-registration.html">Create one</a>
+      </p>
+    </div>
+  </main>
+  <footer style="text-align:center;padding:var(--space-4);font-size:12px;color:var(--color-neutral-500)">
+    © 2026 UPACI Platform · HIPAA Compliant
+  </footer>
+</div>
+<!-- SCR-003 | UC-001 | UXR-001, UXR-202, UXR-604 | Priority: P0 -->
+<!-- States: Default · Error/invalid (shown) · Locked · Loading · Success → role-gated redirect -->
+</body>
+</html>

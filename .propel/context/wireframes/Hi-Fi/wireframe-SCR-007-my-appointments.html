@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCR-007 – My Appointments | UPACI Platform</title>
+<link rel="stylesheet" href="shared.css">
+<!-- Navigation Map
+| Element              | Action | Target Screen             |
+|----------------------|--------|---------------------------|
+| #btn-book            | click  | SCR-005 slot-search       |
+| .appt-reschedule     | click  | SCR-005 slot-search       |
+| .appt-intake         | click  | SCR-008 intake-ai-chat    |
+| .appt-cancel         | click  | #modal-cancel (open)      |
+| #modal-cancel-confirm| click  | SCR-007 (self, cancelled) |
+| #modal-cancel-dismiss| click  | #modal-cancel (close)     |
+-->
+</head>
+<body>
+<div class="app-shell">
+  <nav class="sidebar" aria-label="Patient navigation">
+    <div class="sidebar-logo">Patient<span>Access</span></div>
+    <div class="sidebar-nav">
+      <a href="wireframe-SCR-004-patient-dashboard.html">⊞ Dashboard</a>
+      <a href="wireframe-SCR-005-slot-search.html">📅 Book Appointment</a>
+      <a href="wireframe-SCR-007-my-appointments.html" class="active" aria-current="page">🗂 My Appointments</a>
+      <a href="wireframe-SCR-008-intake-ai-chat.html">💬 Health Intake</a>
+      <a href="wireframe-SCR-010-document-upload.html">📎 Documents</a>
+      <a href="wireframe-SCR-011-profile.html">👤 My Profile</a>
+    </div>
+    <div class="sidebar-footer">Sarah Johnson · <a href="wireframe-SCR-003-login.html" style="color:rgba(255,255,255,.5)">Sign out</a></div>
+  </nav>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div class="header-title">My Appointments</div>
+      <div class="header-user">
+        <span class="role-badge">Patient</span>
+        <div class="user-avatar" aria-hidden="true">SJ</div>
+      </div>
+    </header>
+
+    <!-- Cancel Confirmation Modal (hidden by default) -->
+    <div id="modal-cancel" role="dialog" aria-modal="true" aria-labelledby="modal-cancel-title" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200">
+      <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:white;border-radius:var(--radius-lg);padding:var(--space-8);max-width:480px;width:90%;box-shadow:var(--shadow-lg)">
+        <h2 id="modal-cancel-title" style="font-size:20px;font-weight:700;margin-bottom:var(--space-4)">Cancel appointment?</h2>
+        <p style="color:var(--color-neutral-700);font-size:14px;margin-bottom:var(--space-2)"><strong>General Check-up</strong> · Jan 22, 2026 at 9:00 AM</p>
+        <p style="color:var(--color-neutral-500);font-size:13px;margin-bottom:var(--space-6)">This action cannot be undone. You can rebook a new appointment afterwards. Cancellations within 24 hours may incur a fee.</p>
+        <div class="flex gap-4">
+          <button id="modal-cancel-confirm" class="btn btn-danger btn-md" style="flex:1">Yes, cancel</button>
+          <button id="modal-cancel-dismiss" class="btn btn-secondary btn-md" style="flex:1">Keep appointment</button>
+        </div>
+      </div>
+    </div>
+
+    <main class="page-body" role="main">
+      <div class="flex justify-between items-center mb-6">
+        <div>
+          <h1 class="page-title">My Appointments</h1>
+          <p class="page-subtitle">Manage your upcoming and past visits.</p>
+        </div>
+        <a id="btn-book" href="wireframe-SCR-005-slot-search.html" class="btn btn-primary btn-md">+ Book New</a>
+      </div>
+
+      <!-- Filter tabs -->
+      <div role="tablist" aria-label="Appointment filter" style="display:flex;gap:var(--space-2);margin-bottom:var(--space-6)">
+        <button role="tab" aria-selected="true" class="btn btn-primary btn-sm">Upcoming</button>
+        <button role="tab" aria-selected="false" class="btn btn-ghost btn-sm">Past</button>
+        <button role="tab" aria-selected="false" class="btn btn-ghost btn-sm">Cancelled</button>
+      </div>
+
+      <!-- Upcoming list -->
+      <div style="display:flex;flex-direction:column;gap:var(--space-4)" role="list">
+
+        <div class="appt-card" role="listitem">
+          <div class="appt-date-block" aria-label="January 22">
+            <div class="appt-date-day">22</div>
+            <div class="appt-date-month">Jan</div>
+          </div>
+          <div class="appt-body">
+            <div class="appt-type">General Check-up</div>
+            <div class="appt-meta">9:00 AM · Dr. Michael Chen · Primary Care · In-person</div>
+            <div class="appt-meta">Ref: <span class="mono">BK-2026-0047</span></div>
+            <div class="appt-actions">
+              <span class="badge badge-status-confirmed">Confirmed</span>
+              <a href="wireframe-SCR-008-intake-ai-chat.html" class="appt-intake btn btn-primary btn-sm">Complete Intake</a>
+              <a href="wireframe-SCR-005-slot-search.html" class="appt-reschedule btn btn-secondary btn-sm">Reschedule</a>
+              <button class="appt-cancel btn btn-ghost btn-sm" style="color:var(--color-critical)" onclick="document.getElementById('modal-cancel').style.display='block'">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="appt-card" role="listitem">
+          <div class="appt-date-block" aria-label="February 3" style="background:var(--color-brand-primary-light)">
+            <div class="appt-date-day">03</div>
+            <div class="appt-date-month">Feb</div>
+          </div>
+          <div class="appt-body">
+            <div class="appt-type">Dermatology Follow-up (Telehealth)</div>
+            <div class="appt-meta">10:30 AM · Dr. Priya Patel · Dermatology</div>
+            <div class="appt-meta">Ref: <span class="mono">BK-2026-0062</span></div>
+            <div class="appt-actions">
+              <span class="badge badge-status-confirmed">Confirmed</span>
+              <span class="badge badge-ai">🤖 Intake pending</span>
+              <a href="wireframe-SCR-005-slot-search.html" class="appt-reschedule btn btn-secondary btn-sm">Reschedule</a>
+              <button class="appt-cancel btn btn-ghost btn-sm" style="color:var(--color-critical)" onclick="document.getElementById('modal-cancel').style.display='block'">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Success toast (hidden; shown after cancel) -->
+      <div id="toast-cancelled" role="status" aria-live="polite" style="display:none;position:fixed;bottom:var(--space-6);right:var(--space-6);background:var(--color-neutral-900);color:white;border-radius:var(--radius-base);padding:var(--space-4) var(--space-6);box-shadow:var(--shadow-lg);font-size:14px">
+        Appointment cancelled successfully.
+      </div>
+
+    </main>
+  </div>
+</div>
+<!-- SCR-007 | UC-004 | UXR-504 | Priority: P1 -->
+<!-- States: Default (upcoming shown) · Past tab · Cancelled tab · Empty · Modal open (cancel confirm) -->
+</body>
+</html>

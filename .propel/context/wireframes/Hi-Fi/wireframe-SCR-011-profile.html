@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCR-011 – My Profile | UPACI Platform</title>
+<link rel="stylesheet" href="shared.css">
+<!-- Navigation Map
+| Element            | Action | Target Screen               |
+|--------------------|--------|-----------------------------|
+| #btn-save          | click  | SCR-011 (self, saved toast) |
+| #btn-cancel        | click  | SCR-004 patient-dashboard   |
+| .sidebar links     | click  | respective screens          |
+-->
+</head>
+<body>
+<div class="app-shell">
+  <nav class="sidebar" aria-label="Patient navigation">
+    <div class="sidebar-logo">Patient<span>Access</span></div>
+    <div class="sidebar-nav">
+      <a href="wireframe-SCR-004-patient-dashboard.html">⊞ Dashboard</a>
+      <a href="wireframe-SCR-005-slot-search.html">📅 Book Appointment</a>
+      <a href="wireframe-SCR-007-my-appointments.html">🗂 My Appointments</a>
+      <a href="wireframe-SCR-008-intake-ai-chat.html">💬 Health Intake</a>
+      <a href="wireframe-SCR-010-document-upload.html">📎 Documents</a>
+      <a href="wireframe-SCR-011-profile.html" class="active" aria-current="page">👤 My Profile</a>
+    </div>
+    <div class="sidebar-footer">Sarah Johnson · <a href="wireframe-SCR-003-login.html" style="color:rgba(255,255,255,.5)">Sign out</a></div>
+  </nav>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div class="header-title">My Profile</div>
+      <div class="header-user">
+        <span class="role-badge">Patient</span>
+        <div class="user-avatar" aria-hidden="true">SJ</div>
+      </div>
+    </header>
+
+    <!-- Save success toast -->
+    <div id="toast-saved" role="status" aria-live="polite" style="display:none;position:fixed;bottom:var(--space-6);right:var(--space-6);background:var(--color-success);color:white;border-radius:var(--radius-base);padding:var(--space-4) var(--space-6);box-shadow:var(--shadow-lg);font-size:14px">
+      ✓ Profile saved successfully
+    </div>
+
+    <main class="page-body" role="main" style="max-width:800px">
+      <h1 class="page-title">My Profile</h1>
+      <p class="page-subtitle">Update your personal information, contact details, and insurance.</p>
+
+      <form id="profile-form" novalidate>
+
+        <!-- Personal Info -->
+        <div class="card mb-6">
+          <div class="flex items-center gap-6 mb-6">
+            <div style="width:80px;height:80px;background:var(--color-brand-primary-light);border-radius:var(--radius-full);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;color:white" aria-label="Profile initials">SJ</div>
+            <div>
+              <h2 style="font-size:20px;font-weight:700">Sarah Johnson</h2>
+              <div class="text-sm text-muted">Patient ID: <span class="mono">PAT-0000123</span></div>
+              <div class="text-sm text-muted">Member since Jan 2025</div>
+            </div>
+          </div>
+
+          <h3 class="card-header">Personal information</h3>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="first-name">First name *</label>
+              <input class="form-input" id="first-name" type="text" value="Sarah" autocomplete="given-name" required aria-required="true">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="last-name">Last name *</label>
+              <input class="form-input" id="last-name" type="text" value="Johnson" autocomplete="family-name" required aria-required="true">
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="dob">Date of birth</label>
+              <input class="form-input" id="dob" type="date" value="1990-04-15" autocomplete="bday">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="sex">Biological sex</label>
+              <select class="form-select" id="sex">
+                <option>Female</option>
+                <option>Male</option>
+                <option>Other / Prefer not to say</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contact -->
+        <div class="card mb-6">
+          <h3 class="card-header">Contact information</h3>
+          <div class="form-group">
+            <label class="form-label" for="email">Email address *</label>
+            <input class="form-input" id="email" type="email" value="sarah@example.com" autocomplete="email" required aria-required="true">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="phone">Phone number</label>
+            <input class="form-input" id="phone" type="tel" value="555-0100" autocomplete="tel">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="address">Address</label>
+            <input class="form-input" id="address" type="text" value="42 Oak Street, Springfield, IL 62701" autocomplete="street-address">
+          </div>
+        </div>
+
+        <!-- Insurance -->
+        <div class="card mb-6">
+          <h3 class="card-header">Insurance information</h3>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="insurance-provider">Insurance provider</label>
+              <select class="form-select" id="insurance-provider">
+                <option selected>Blue Cross Blue Shield</option>
+                <option>Aetna</option>
+                <option>United Healthcare</option>
+                <option>Cigna</option>
+                <option>Self-pay</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="insurance-id">Member ID</label>
+              <input class="form-input" id="insurance-id" type="text" value="BCB123456789">
+            </div>
+          </div>
+          <div class="alert alert-success">
+            <span>✅</span>
+            <div class="alert-text">Insurance verified — Blue Cross Blue Shield · Group: BSGRP-4521</div>
+          </div>
+        </div>
+
+        <!-- Notification preferences -->
+        <div class="card mb-6">
+          <h3 class="card-header">Notification preferences</h3>
+          <div style="display:flex;flex-direction:column;gap:var(--space-4)">
+            <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer">
+              <div>
+                <div class="font-600 text-sm">Email reminders</div>
+                <div class="text-xs text-muted">48h and 24h before appointments</div>
+              </div>
+              <div style="position:relative;width:44px;height:24px;background:var(--color-brand-primary);border-radius:var(--radius-full)" role="switch" aria-checked="true" tabindex="0" aria-label="Email reminders">
+                <div style="position:absolute;width:20px;height:20px;background:white;border-radius:var(--radius-full);top:2px;right:2px;box-shadow:var(--shadow-sm)"></div>
+              </div>
+            </label>
+            <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer">
+              <div>
+                <div class="font-600 text-sm">SMS reminders</div>
+                <div class="text-xs text-muted">Day-of appointment reminder</div>
+              </div>
+              <div style="position:relative;width:44px;height:24px;background:var(--color-neutral-300);border-radius:var(--radius-full)" role="switch" aria-checked="false" tabindex="0" aria-label="SMS reminders">
+                <div style="position:absolute;width:20px;height:20px;background:white;border-radius:var(--radius-full);top:2px;left:2px;box-shadow:var(--shadow-sm)"></div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="flex justify-between">
+          <a id="btn-cancel" href="wireframe-SCR-004-patient-dashboard.html" class="btn btn-ghost btn-md">Cancel</a>
+          <a id="btn-save" href="wireframe-SCR-011-profile.html" class="btn btn-primary btn-md">Save changes</a>
+        </div>
+
+      </form>
+    </main>
+  </div>
+</div>
+<!-- SCR-011 | UC-001 | UXR-202, UXR-601 | Priority: P1 -->
+<!-- States: Default (shown) · Editing · Saved (toast) · Error (validation) -->
+</body>
+</html>
