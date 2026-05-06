@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCR-016 – Appointment Detail | UPACI Platform</title>
+<link rel="stylesheet" href="shared.css">
+<!-- Navigation Map
+| Element                | Action | Target Screen              |
+|------------------------|--------|----------------------------|
+| #btn-360               | click  | SCR-017 patient-360        |
+| #btn-back              | click  | SCR-013 staff-dashboard    |
+| #btn-checkin           | click  | #modal-checkin (open)      |
+| #modal-checkin-confirm | click  | SCR-013 staff-dashboard    |
+| #modal-checkin-dismiss | click  | #modal-checkin (close)     |
+| .sidebar links         | click  | respective screens         |
+-->
+</head>
+<body>
+<div class="app-shell">
+  <nav class="sidebar" aria-label="Staff navigation">
+    <div class="sidebar-logo">Staff<span>Portal</span></div>
+    <div class="sidebar-nav">
+      <a href="wireframe-SCR-013-staff-dashboard.html">⊞ Dashboard</a>
+      <a href="wireframe-SCR-014-walkin-booking.html">➕ Walk-in Booking</a>
+      <a href="wireframe-SCR-015-queue.html">📋 Today's Queue</a>
+      <a href="wireframe-SCR-017-patient-360.html">🔬 Patient 360°</a>
+      <a href="wireframe-SCR-018-code-verification.html">✓ Code Verification</a>
+    </div>
+    <div class="sidebar-footer">Maria Garcia · Front Desk<br><a href="wireframe-SCR-003-login.html" style="color:rgba(255,255,255,.5);font-size:12px">Sign out</a></div>
+  </nav>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div style="display:flex;align-items:center;gap:var(--space-4)">
+        <a id="btn-back" href="wireframe-SCR-013-staff-dashboard.html" class="btn btn-ghost btn-sm" aria-label="Back to staff dashboard">← Back</a>
+        <div class="header-title">Appointment Detail</div>
+      </div>
+      <div class="header-user">
+        <span class="role-badge">Staff</span>
+        <div class="user-avatar" aria-hidden="true">MG</div>
+      </div>
+    </header>
+
+    <!-- Check-in confirmation modal -->
+    <div id="modal-checkin" role="dialog" aria-modal="true" aria-labelledby="modal-checkin-title" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200">
+      <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:white;border-radius:var(--radius-lg);padding:var(--space-8);max-width:480px;width:90%;box-shadow:var(--shadow-lg)">
+        <h2 id="modal-checkin-title" style="font-size:20px;font-weight:700;margin-bottom:var(--space-4)">Confirm check-in</h2>
+        <p style="color:var(--color-neutral-700);font-size:14px;margin-bottom:var(--space-2)"><strong>Sarah Johnson</strong> — General Check-up · Jan 22 at 9:00 AM</p>
+        <p style="color:var(--color-neutral-500);font-size:13px;margin-bottom:var(--space-6)">Marking this patient as arrived will notify the provider. This action is logged.</p>
+        <div class="flex gap-4">
+          <a id="modal-checkin-confirm" href="wireframe-SCR-013-staff-dashboard.html" class="btn btn-primary btn-md" style="flex:1">✅ Confirm Check-in</a>
+          <button id="modal-checkin-dismiss" class="btn btn-secondary btn-md" style="flex:1" onclick="document.getElementById('modal-checkin').style.display='none'">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <main class="page-body" role="main">
+      <!-- Header strip -->
+      <div class="flex justify-between items-start mb-6">
+        <div>
+          <h1 class="page-title" style="margin-bottom:var(--space-2)">Sarah Johnson</h1>
+          <div class="flex items-center gap-3">
+            <span class="badge badge-low">✓ Low Risk</span>
+            <span class="badge badge-status-confirmed">Confirmed</span>
+            <span class="badge badge-pending">Intake pending</span>
+          </div>
+        </div>
+        <div class="flex gap-3">
+          <a id="btn-360" href="wireframe-SCR-017-patient-360.html" class="btn btn-secondary btn-md">🔬 360° View</a>
+          <button id="btn-checkin" class="btn btn-primary btn-md" onclick="document.getElementById('modal-checkin').style.display='block'">✅ Check In</button>
+        </div>
+      </div>
+
+      <div class="grid-2" style="gap:var(--space-8);align-items:start">
+
+        <!-- Left: Appointment summary -->
+        <div>
+          <div class="card mb-6">
+            <h2 class="card-header">Appointment summary</h2>
+            <dl style="display:grid;grid-template-columns:max-content 1fr;gap:var(--space-3) var(--space-6)">
+              <dt class="text-sm font-600 text-muted">Booking ref</dt>
+              <dd class="text-sm mono">BK-2026-0047</dd>
+              <dt class="text-sm font-600 text-muted">Type</dt>
+              <dd class="text-sm">General Check-up</dd>
+              <dt class="text-sm font-600 text-muted">Date/Time</dt>
+              <dd class="text-sm">Jan 22, 2026 · 9:00 AM (45 min)</dd>
+              <dt class="text-sm font-600 text-muted">Provider</dt>
+              <dd class="text-sm">Dr. Michael Chen, MD</dd>
+              <dt class="text-sm font-600 text-muted">Location</dt>
+              <dd class="text-sm">Main Clinic · Room 204</dd>
+              <dt class="text-sm font-600 text-muted">Insurance</dt>
+              <dd class="text-sm">BCBS <span class="badge badge-status-arrived" style="font-size:11px;margin-left:4px">✓ Verified</span></dd>
+              <dt class="text-sm font-600 text-muted">Insurance ID</dt>
+              <dd class="text-sm mono">BCB123456789</dd>
+            </dl>
+          </div>
+
+          <div class="card">
+            <h2 class="card-header">Patient information</h2>
+            <dl style="display:grid;grid-template-columns:max-content 1fr;gap:var(--space-3) var(--space-6)">
+              <dt class="text-sm font-600 text-muted">Patient ID</dt>
+              <dd class="text-sm mono">PAT-0000123</dd>
+              <dt class="text-sm font-600 text-muted">DOB</dt>
+              <dd class="text-sm">April 15, 1990 (35 years)</dd>
+              <dt class="text-sm font-600 text-muted">Phone</dt>
+              <dd class="text-sm">555-0100</dd>
+              <dt class="text-sm font-600 text-muted">Email</dt>
+              <dd class="text-sm">sarah@example.com</dd>
+              <dt class="text-sm font-600 text-muted">Allergies</dt>
+              <dd class="text-sm">Penicillin (hives)</dd>
+            </dl>
+          </div>
+        </div>
+
+        <!-- Right: Intake + Risk -->
+        <div>
+          <div class="alert alert-warning mb-6" role="alert">
+            <span>⚠️</span>
+            <div class="alert-text">
+              <strong>Intake incomplete.</strong> Patient has not yet submitted the health intake form. Consider calling to complete before arrival.
+            </div>
+          </div>
+
+          <div class="card mb-6">
+            <h2 class="card-header">Risk summary</h2>
+            <div class="flex items-center gap-3 mb-4">
+              <span class="badge badge-low" style="font-size:14px;padding:4px 12px">✓ Low Risk</span>
+              <span class="text-sm text-muted">AI Assessment · Jan 8</span>
+              <span class="badge badge-ai">🤖 AI</span>
+            </div>
+            <div class="text-sm text-muted">No acute risk indicators identified. Chief complaint: fatigue, headaches. No flagged interactions.</div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-header">Staff notes</h2>
+            <textarea class="form-textarea" placeholder="Add a note for this appointment…" style="min-height:100px"></textarea>
+            <div class="mt-3 flex justify-end">
+              <button class="btn btn-secondary btn-sm">Save note</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+<!-- SCR-016 | UC-007, UC-008 | UXR-205, UXR-402 | Priority: P1 (Staff) -->
+<!-- States: Default (shown) · Check-in modal · Arrived (after confirm) -->
+</body>
+</html>

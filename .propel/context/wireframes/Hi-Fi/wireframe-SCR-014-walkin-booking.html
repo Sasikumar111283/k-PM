@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCR-014 – Walk-in Booking | UPACI Platform</title>
+<link rel="stylesheet" href="shared.css">
+<!-- Navigation Map
+| Element              | Action | Target Screen               |
+|----------------------|--------|-----------------------------|
+| #btn-confirm         | click  | SCR-013 staff-dashboard     |
+| #btn-cancel          | click  | SCR-013 staff-dashboard     |
+| #toggle-new-account  | change | (show/hide new patient form) |
+| .sidebar links       | click  | respective screens          |
+-->
+</head>
+<body>
+<div class="app-shell">
+  <nav class="sidebar" aria-label="Staff navigation">
+    <div class="sidebar-logo">Staff<span>Portal</span></div>
+    <div class="sidebar-nav">
+      <a href="wireframe-SCR-013-staff-dashboard.html">⊞ Dashboard</a>
+      <a href="wireframe-SCR-014-walkin-booking.html" class="active" aria-current="page">➕ Walk-in Booking</a>
+      <a href="wireframe-SCR-015-queue.html">📋 Today's Queue</a>
+      <a href="wireframe-SCR-017-patient-360.html">🔬 Patient 360°</a>
+      <a href="wireframe-SCR-018-code-verification.html">✓ Code Verification</a>
+    </div>
+    <div class="sidebar-footer">Maria Garcia · Front Desk<br><a href="wireframe-SCR-003-login.html" style="color:rgba(255,255,255,.5);font-size:12px">Sign out</a></div>
+  </nav>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div class="header-title">Walk-in Booking</div>
+      <div class="header-user">
+        <span class="role-badge">Staff</span>
+        <div class="user-avatar" aria-hidden="true">MG</div>
+      </div>
+    </header>
+
+    <main class="page-body" role="main" style="max-width:800px">
+      <h1 class="page-title">New Walk-in Appointment</h1>
+      <p class="page-subtitle">Register a patient and book a same-day slot.</p>
+
+      <form id="walkin-form" novalidate>
+
+        <!-- Patient Lookup or Create -->
+        <div class="card mb-6">
+          <h2 class="card-header">Patient lookup</h2>
+          <div class="form-group">
+            <label class="form-label" for="patient-search">Search existing patient</label>
+            <input class="form-input" type="search" id="patient-search" placeholder="Name, DOB, or Patient ID…" autocomplete="off">
+            <p class="form-helper">Leave blank to create a new patient record.</p>
+          </div>
+
+          <!-- Search result (shown) -->
+          <div style="border:1px solid var(--color-success);border-radius:var(--radius-base);padding:var(--space-4);background:var(--color-success-bg);margin-bottom:var(--space-4)" role="status">
+            <div class="flex justify-between items-center">
+              <div>
+                <div class="font-600">Sarah Johnson</div>
+                <div class="text-sm text-muted">PAT-0000123 · DOB Apr 15, 1990 · BCBS BCB123456789</div>
+              </div>
+              <span class="badge badge-status-arrived">✓ Found</span>
+            </div>
+          </div>
+
+          <!-- New patient toggle (UXR) -->
+          <label style="display:flex;align-items:center;gap:var(--space-3);cursor:pointer;font-size:14px;color:var(--color-neutral-700)">
+            <div id="toggle-new-account" style="position:relative;width:44px;height:24px;background:var(--color-neutral-300);border-radius:var(--radius-full);cursor:pointer;flex-shrink:0" role="switch" aria-checked="false" tabindex="0" aria-label="Create new patient account">
+              <div style="position:absolute;width:20px;height:20px;background:white;border-radius:var(--radius-full);top:2px;left:2px;box-shadow:var(--shadow-sm)"></div>
+            </div>
+            Create a new patient account for this walk-in
+          </label>
+
+          <!-- New patient fields (hidden by default) -->
+          <div id="new-patient-fields" style="display:none;margin-top:var(--space-6)">
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="new-first">First name *</label>
+                <input class="form-input" type="text" id="new-first">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="new-last">Last name *</label>
+                <input class="form-input" type="text" id="new-last">
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="new-dob">Date of birth *</label>
+                <input class="form-input" type="date" id="new-dob">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="new-phone">Phone</label>
+                <input class="form-input" type="tel" id="new-phone">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="new-email">Email (optional — for account access)</label>
+              <input class="form-input" type="email" id="new-email">
+            </div>
+          </div>
+        </div>
+
+        <!-- Appointment Details -->
+        <div class="card mb-6">
+          <h2 class="card-header">Appointment details</h2>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="appt-type">Appointment type *</label>
+              <select class="form-select" id="appt-type" required aria-required="true">
+                <option value="">Select…</option>
+                <option>General Check-up</option>
+                <option>Urgent Care</option>
+                <option>Follow-up</option>
+                <option>New Patient</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="provider">Provider *</label>
+              <select class="form-select" id="provider" required aria-required="true">
+                <option value="">Select…</option>
+                <option>Dr. Michael Chen</option>
+                <option>Dr. Priya Patel</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="appt-date">Date *</label>
+              <input class="form-input" type="date" id="appt-date" value="2026-01-10" required aria-required="true">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="appt-time">Time slot *</label>
+              <select class="form-select" id="appt-time" required aria-required="true">
+                <option>2:30 PM (30 min)</option>
+                <option>3:00 PM (30 min)</option>
+                <option>3:30 PM (45 min)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="walkin-notes">Staff notes</label>
+            <textarea class="form-textarea" id="walkin-notes" placeholder="Reason for walk-in, urgency, etc." style="min-height:72px"></textarea>
+          </div>
+        </div>
+
+        <!-- Insurance -->
+        <div class="card mb-6">
+          <h2 class="card-header">Insurance (optional)</h2>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="ins-provider">Insurance provider</label>
+              <select class="form-select" id="ins-provider">
+                <option>Blue Cross Blue Shield</option>
+                <option>Aetna</option>
+                <option>Self-pay</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="ins-id">Member ID</label>
+              <input class="form-input" type="text" id="ins-id" placeholder="BCB123456789">
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="flex justify-between">
+          <a id="btn-cancel" href="wireframe-SCR-013-staff-dashboard.html" class="btn btn-ghost btn-md">Cancel</a>
+          <a id="btn-confirm" href="wireframe-SCR-013-staff-dashboard.html" class="btn btn-primary btn-md">Confirm walk-in</a>
+        </div>
+
+      </form>
+    </main>
+  </div>
+</div>
+<!-- SCR-014 | UC-008 | UXR-202 | Priority: P1 (Staff) -->
+<!-- States: Default (shown) · New patient expanded · Submitted/success → SCR-013 -->
+</body>
+</html>

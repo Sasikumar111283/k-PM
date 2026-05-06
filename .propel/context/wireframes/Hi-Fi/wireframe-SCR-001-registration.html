@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCR-001 – Registration | UPACI Platform</title>
+<link rel="stylesheet" href="shared.css">
+<!-- Navigation Map
+| Element          | Action | Target Screen              |
+|------------------|--------|----------------------------|
+| #btn-register    | submit | SCR-002 email-verification |
+| #link-login      | click  | SCR-003 login              |
+-->
+</head>
+<body>
+<div class="public-layout">
+  <header class="public-header">
+    <div class="logo">Patient<span>Access</span></div>
+  </header>
+  <main class="public-center" role="main">
+    <div class="auth-card">
+      <h1>Create your account</h1>
+      <p class="subtitle">Join the platform to book appointments and manage your health records.</p>
+
+      <form id="register-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="full-name">Full name</label>
+          <input class="form-input" id="full-name" type="text" autocomplete="name" placeholder="e.g. Sarah Johnson" required aria-required="true">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="email">Email address</label>
+          <input class="form-input" id="email" type="email" autocomplete="email" placeholder="e.g. sarah@example.com" required aria-required="true">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="dob">Date of birth</label>
+          <input class="form-input" id="dob" type="date" autocomplete="bday" required aria-required="true">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="phone">Phone number</label>
+          <input class="form-input" id="phone" type="tel" autocomplete="tel" placeholder="e.g. 555-0100">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input class="form-input" id="password" type="password" autocomplete="new-password" required aria-required="true">
+          <p class="form-helper">Min. 8 characters with at least one number and one uppercase letter</p>
+        </div>
+
+        <!-- Validation state example -->
+        <div class="form-group" style="display:none" id="error-email-taken" role="alert">
+          <div class="alert alert-critical" aria-live="assertive">
+            <span>⛔</span>
+            <div class="alert-text"><strong>Email already registered.</strong> <a href="wireframe-SCR-003-login.html">Sign in</a> or use a different email.</div>
+          </div>
+        </div>
+
+        <div class="mt-6">
+          <a id="btn-register" href="wireframe-SCR-002-email-verification.html" class="btn btn-primary btn-md btn-full" role="button">Create account</a>
+        </div>
+      </form>
+
+      <div class="divider"></div>
+      <p class="text-sm text-muted" style="text-align:center">
+        Already have an account? <a id="link-login" href="wireframe-SCR-003-login.html">Sign in</a>
+      </p>
+    </div>
+  </main>
+  <footer style="text-align:center;padding:var(--space-4);font-size:12px;color:var(--color-neutral-500)">
+    © 2026 UPACI Platform · HIPAA Compliant · <a href="#">Privacy Policy</a>
+  </footer>
+</div>
+<!-- SCR-001 | UC-001 | UXR-201, UXR-202, UXR-601 | Priority: P0 -->
+<!-- States: Default (shown) · Loading · Error · Validation · Success → SCR-002 -->
+</body>
+</html>

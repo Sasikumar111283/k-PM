@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCR-012 – Waitlist | UPACI Platform</title>
+<link rel="stylesheet" href="shared.css">
+<!-- Navigation Map
+| Element           | Action | Target Screen            |
+|-------------------|--------|--------------------------|
+| #btn-book         | click  | SCR-005 slot-search      |
+| .sidebar links    | click  | respective screens       |
+-->
+<!-- Dead-end screen — no outbound flow from waitlist items except to SCR-005 -->
+</head>
+<body>
+<div class="app-shell">
+  <nav class="sidebar" aria-label="Patient navigation">
+    <div class="sidebar-logo">Patient<span>Access</span></div>
+    <div class="sidebar-nav">
+      <a href="wireframe-SCR-004-patient-dashboard.html">⊞ Dashboard</a>
+      <a href="wireframe-SCR-005-slot-search.html">📅 Book Appointment</a>
+      <a href="wireframe-SCR-007-my-appointments.html">🗂 My Appointments</a>
+      <a href="wireframe-SCR-008-intake-ai-chat.html">💬 Health Intake</a>
+      <a href="wireframe-SCR-010-document-upload.html">📎 Documents</a>
+      <a href="wireframe-SCR-012-waitlist.html" class="active" aria-current="page">⏳ Waitlist</a>
+    </div>
+    <div class="sidebar-footer">Sarah Johnson · <a href="wireframe-SCR-003-login.html" style="color:rgba(255,255,255,.5)">Sign out</a></div>
+  </nav>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div class="header-title">Waitlist</div>
+      <div class="header-user">
+        <span class="role-badge">Patient</span>
+        <div class="user-avatar" aria-hidden="true">SJ</div>
+      </div>
+    </header>
+
+    <main class="page-body" role="main">
+      <div class="flex justify-between items-center mb-6">
+        <div>
+          <h1 class="page-title">Waitlist Status</h1>
+          <p class="page-subtitle">You'll be notified when an earlier slot becomes available.</p>
+        </div>
+        <a id="btn-book" href="wireframe-SCR-005-slot-search.html" class="btn btn-primary btn-md">Book without waitlist</a>
+      </div>
+
+      <!-- Active waitlist entries -->
+      <div role="list" style="display:flex;flex-direction:column;gap:var(--space-4);max-width:680px">
+
+        <!-- Waitlist Card 1 — Active, position 2 -->
+        <div class="card" role="listitem">
+          <div class="flex justify-between items-start mb-4">
+            <div>
+              <div class="font-600" style="font-size:18px">Dermatology Follow-up</div>
+              <div class="text-sm text-muted mt-1">Dr. Priya Patel · Telehealth</div>
+            </div>
+            <!-- Position badge -->
+            <div style="text-align:center;background:var(--color-brand-primary);color:white;border-radius:var(--radius-base);padding:var(--space-3) var(--space-4);min-width:72px">
+              <div style="font-size:28px;font-weight:700;line-height:1">#2</div>
+              <div style="font-size:11px;text-transform:uppercase;letter-spacing:.5px;margin-top:2px">in queue</div>
+            </div>
+          </div>
+          <dl style="display:grid;grid-template-columns:max-content 1fr;gap:var(--space-2) var(--space-6);margin-bottom:var(--space-4)">
+            <dt class="text-sm font-600 text-muted">Booked date</dt>
+            <dd class="text-sm">February 3, 2026 at 10:30 AM</dd>
+            <dt class="text-sm font-600 text-muted">Waitlist joined</dt>
+            <dd class="text-sm">January 8, 2026</dd>
+            <dt class="text-sm font-600 text-muted">Earliest available</dt>
+            <dd class="text-sm">January 28–31</dd>
+          </dl>
+          <div class="alert alert-info" style="margin-bottom:var(--space-4)" role="note">
+            <span>🔔</span>
+            <div class="alert-text text-sm">You'll receive an email and SMS notification when a slot opens. You have 2 hours to accept before it goes to the next person.</div>
+          </div>
+          <div class="flex gap-3">
+            <span class="badge badge-status-confirmed">Active</span>
+            <button class="btn btn-ghost btn-sm" style="color:var(--color-critical)">Remove from waitlist</button>
+          </div>
+        </div>
+
+        <!-- Waitlist Card 2 — Fulfilled -->
+        <div class="card" role="listitem" style="opacity:.65">
+          <div class="flex justify-between items-start mb-4">
+            <div>
+              <div class="font-600" style="font-size:18px">General Check-up</div>
+              <div class="text-sm text-muted mt-1">Dr. Michael Chen · In-person</div>
+            </div>
+            <span class="badge badge-status-arrived" style="font-size:13px;padding:var(--space-2) var(--space-3)">✓ Fulfilled</span>
+          </div>
+          <dl style="display:grid;grid-template-columns:max-content 1fr;gap:var(--space-2) var(--space-6)">
+            <dt class="text-sm font-600 text-muted">Booked date</dt>
+            <dd class="text-sm">January 22, 2026 at 9:00 AM</dd>
+            <dt class="text-sm font-600 text-muted">Earlier slot found</dt>
+            <dd class="text-sm">Moved from Jan 29 → Jan 22</dd>
+          </dl>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+<!-- SCR-012 | UC-003 | UXR-504, UXR-505 | Priority: P2 -->
+<!-- States: Active entries (shown) · Empty (no waitlist) · Fulfilled · Slot offered (modal) -->
+<!-- Dead-end screen — patients passively wait; no step forward except book without waitlist -->
+</body>
+</html>

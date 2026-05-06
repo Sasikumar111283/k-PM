@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCR-017 – Patient 360° | UPACI Platform</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+/* Desktop-primary (UXR-302) */
+.mobile-warning{display:none;background:var(--color-warning-bg);border:1px solid var(--color-warning);border-radius:var(--radius-base);padding:var(--space-4);text-align:center;margin:var(--space-4)}
+@media(max-width:1023px){.mobile-warning{display:block}.staff-desktop-content{display:none}}
+.tab-bar{display:flex;border-bottom:2px solid var(--color-neutral-300);margin-bottom:var(--space-6)}
+.tab-btn{padding:var(--space-3) var(--space-5);font-size:14px;font-weight:500;border:none;background:none;cursor:pointer;color:var(--color-neutral-500);border-bottom:2px solid transparent;margin-bottom:-2px;transition:all var(--transition-micro)}
+.tab-btn.active{color:var(--color-brand-primary);border-bottom-color:var(--color-brand-primary)}
+.tab-btn:hover{color:var(--color-brand-primary-light)}
+.tab-btn:focus{outline:2px solid var(--color-brand-primary-light);outline-offset:2px}
+.data-point{display:flex;justify-content:space-between;align-items:flex-start;padding:var(--space-4);border:1px solid var(--color-neutral-300);border-radius:var(--radius-base);background:white;margin-bottom:var(--space-3)}
+.data-point.conflict{border-color:var(--color-critical);background:var(--color-critical-bg)}
+</style>
+<!-- Navigation Map
+| Element               | Action | Target Screen               |
+|-----------------------|--------|-----------------------------|
+| #btn-back             | click  | SCR-016 appointment-detail  |
+| #btn-code-verify      | click  | SCR-018 code-verification   |
+| .sidebar links        | click  | respective screens          |
+-->
+</head>
+<body>
+<div class="app-shell">
+  <nav class="sidebar" aria-label="Staff navigation">
+    <div class="sidebar-logo">Staff<span>Portal</span></div>
+    <div class="sidebar-nav">
+      <a href="wireframe-SCR-013-staff-dashboard.html">⊞ Dashboard</a>
+      <a href="wireframe-SCR-014-walkin-booking.html">➕ Walk-in Booking</a>
+      <a href="wireframe-SCR-015-queue.html">📋 Today's Queue</a>
+      <a href="wireframe-SCR-017-patient-360.html" class="active" aria-current="page">🔬 Patient 360°</a>
+      <a href="wireframe-SCR-018-code-verification.html">✓ Code Verification</a>
+    </div>
+    <div class="sidebar-footer">Dr. Michael Chen<br><a href="wireframe-SCR-003-login.html" style="color:rgba(255,255,255,.5);font-size:12px">Sign out</a></div>
+  </nav>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div style="display:flex;align-items:center;gap:var(--space-4)">
+        <a id="btn-back" href="wireframe-SCR-016-appointment-detail.html" class="btn btn-ghost btn-sm">← Back</a>
+        <div class="header-title">Patient 360° — Sarah Johnson</div>
+      </div>
+      <div class="flex items-center gap-3">
+        <a id="btn-code-verify" href="wireframe-SCR-018-code-verification.html" class="btn btn-primary btn-sm">✓ Code Verification</a>
+        <span class="role-badge">Provider</span>
+        <div class="user-avatar" aria-hidden="true">MC</div>
+      </div>
+    </header>
+
+    <div class="mobile-warning" role="alert">
+      ⚠️ Patient 360° requires desktop for full functionality. Read-only on mobile.
+    </div>
+
+    <main class="page-body staff-desktop-content" role="main">
+      <!-- Patient header strip -->
+      <div class="card mb-6">
+        <div class="flex justify-between items-center">
+          <div class="flex items-center gap-6">
+            <div style="width:64px;height:64px;background:var(--color-brand-primary-light);border-radius:var(--radius-full);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:white" aria-label="Initials">SJ</div>
+            <div>
+              <h1 style="font-size:22px;font-weight:700">Sarah Johnson</h1>
+              <div class="text-sm text-muted">PAT-0000123 · DOB Apr 15, 1990 (35 yrs) · Female</div>
+              <div class="text-sm text-muted">BCBS BCB123456789</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="badge badge-low" style="font-size:13px;padding:4px 12px">✓ Low Risk</span>
+            <span class="badge badge-ai">🤖 AI Assessed</span>
+            <span class="badge badge-status-confirmed">Confirmed · Jan 22</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Conflict alert (UXR-403) -->
+      <div class="alert alert-critical mb-6" role="alert" aria-live="assertive">
+        <span>⚠️</span>
+        <div class="alert-text">
+          <strong>Drug interaction flagged:</strong> Lisinopril + Potassium supplement — potential hyperkalaemia risk.
+          <span class="badge badge-ai" style="margin-left:8px">🤖 AI Detected</span>
+        </div>
+      </div>
+
+      <!-- Tabs (Vitals / Medications / Diagnoses / Allergies) -->
+      <div class="tab-bar" role="tablist" aria-label="Patient data sections">
+        <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-vitals" id="btn-vitals">Vitals</button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-meds" id="btn-meds">Medications</button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-diagnoses" id="btn-diagnoses">Diagnoses</button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-allergies" id="btn-allergies">Allergies</button>
+      </div>
+
+      <!-- Tab Content: Vitals -->
+      <div id="tab-vitals" role="tabpanel" aria-labelledby="btn-vitals">
+        <div class="grid-3">
+
+          <div class="data-point">
+            <div>
+              <div class="text-xs text-muted font-600" style="text-transform:uppercase;letter-spacing:.5px">Blood Pressure</div>
+              <div style="font-size:24px;font-weight:700;margin-top:4px">118/76</div>
+              <div class="text-xs text-muted">mmHg · Jan 8, 2026</div>
+            </div>
+            <div class="flex flex-col items-center gap-2">
+              <span class="badge badge-confirmed">✓ Confirmed</span>
+              <span class="badge badge-confirmed">🧑 Staff</span>
+            </div>
+          </div>
+
+          <div class="data-point">
+            <div>
+              <div class="text-xs text-muted font-600" style="text-transform:uppercase;letter-spacing:.5px">Weight</div>
+              <div style="font-size:24px;font-weight:700;margin-top:4px">68.2 kg</div>
+              <div class="text-xs text-muted">Jan 8, 2026</div>
+            </div>
+            <span class="badge badge-ai">🤖 AI Extracted</span>
+          </div>
+
+          <div class="data-point">
+            <div>
+              <div class="text-xs text-muted font-600" style="text-transform:uppercase;letter-spacing:.5px">Heart Rate</div>
+              <div style="font-size:24px;font-weight:700;margin-top:4px">72 bpm</div>
+              <div class="text-xs text-muted">Jan 8, 2026</div>
+            </div>
+            <span class="badge badge-confirmed">✓ Confirmed</span>
+          </div>
+
+          <div class="data-point">
+            <div>
+              <div class="text-xs text-muted font-600" style="text-transform:uppercase;letter-spacing:.5px">Temperature</div>
+              <div style="font-size:24px;font-weight:700;margin-top:4px">36.8°C</div>
+              <div class="text-xs text-muted">Jan 8, 2026</div>
+            </div>
+            <span class="badge badge-ai">🤖 AI Extracted</span>
+          </div>
+
+          <div class="data-point">
+            <div>
+              <div class="text-xs text-muted font-600" style="text-transform:uppercase;letter-spacing:.5px">SpO₂</div>
+              <div style="font-size:24px;font-weight:700;margin-top:4px">98%</div>
+              <div class="text-xs text-muted">Jan 8, 2026</div>
+            </div>
+            <span class="badge badge-confirmed">✓ Confirmed</span>
+          </div>
+
+          <div class="data-point">
+            <div>
+              <div class="text-xs text-muted font-600" style="text-transform:uppercase;letter-spacing:.5px">BMI</div>
+              <div style="font-size:24px;font-weight:700;margin-top:4px">23.4</div>
+              <div class="text-xs text-muted">Normal range</div>
+            </div>
+            <span class="badge badge-pending">⏳ Pending</span>
+          </div>
+
+        </div>
+
+        <p class="text-xs text-muted mt-4" style="font-style:italic">
+          🤖 = AI-extracted from documents · ✓ = Staff-confirmed · ⏳ = Pending review
+        </p>
+      </div>
+      <!-- Other tabs hidden in default state; shown via JS toggle in production -->
+
+    </main>
+  </div>
+</div>
+<!-- SCR-017 | UC-009, UC-010 | UXR-403 | Priority: P0 (Staff/Provider) -->
+<!-- States: Default (Vitals tab shown) · Medications tab · Diagnoses tab · Allergies tab · Conflict alert -->
+</body>
+</html>

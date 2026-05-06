@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCR-018 – Code Verification | UPACI Platform</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+/* Desktop-primary */
+.mobile-warning{display:none;background:var(--color-warning-bg);border:1px solid var(--color-warning);border-radius:var(--radius-base);padding:var(--space-4);text-align:center;margin:var(--space-4)}
+@media(max-width:1023px){.mobile-warning{display:block}.staff-desktop-content{display:none}}
+
+/* Code suggestion card (UXR-103: citation BEFORE action buttons) */
+.code-card{border:1px solid var(--color-neutral-300);border-radius:var(--radius-base);background:white;overflow:hidden;margin-bottom:var(--space-4)}
+.code-card-header{padding:var(--space-4) var(--space-5);border-bottom:1px solid var(--color-neutral-100);display:flex;justify-content:space-between;align-items:center}
+.code-card-body{padding:var(--space-5)}
+/* Source citation MUST appear before action buttons per UXR-103 */
+.source-citation{background:var(--color-neutral-100);border-left:3px solid var(--color-brand-primary);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:var(--space-3) var(--space-4);margin-bottom:var(--space-4);font-size:13px}
+.source-citation .source-meta{font-weight:600;color:var(--color-brand-primary);margin-bottom:var(--space-2);font-size:12px}
+.source-citation .source-snippet{color:var(--color-neutral-700);font-style:italic;line-height:1.5}
+.code-card-actions{display:flex;gap:var(--space-3);flex-wrap:wrap}
+.meter-wrap{text-align:center}
+.meter-value{font-size:48px;font-weight:700;color:var(--color-brand-primary)}
+.meter-label{font-size:13px;color:var(--color-neutral-500)}
+</style>
+<!-- Navigation Map
+| Element               | Action | Target Screen               |
+|-----------------------|--------|-----------------------------|
+| #btn-back             | click  | SCR-017 patient-360         |
+| .btn-accept           | click  | SCR-018 (self, accepted)    |
+| .btn-reject           | click  | SCR-018 (self, rejected)    |
+| .btn-substitute       | click  | SCR-018 (self, substitute)  |
+| .sidebar links        | click  | respective screens          |
+-->
+</head>
+<body>
+<div class="app-shell">
+  <nav class="sidebar" aria-label="Staff navigation">
+    <div class="sidebar-logo">Staff<span>Portal</span></div>
+    <div class="sidebar-nav">
+      <a href="wireframe-SCR-013-staff-dashboard.html">⊞ Dashboard</a>
+      <a href="wireframe-SCR-014-walkin-booking.html">➕ Walk-in Booking</a>
+      <a href="wireframe-SCR-015-queue.html">📋 Today's Queue</a>
+      <a href="wireframe-SCR-017-patient-360.html">🔬 Patient 360°</a>
+      <a href="wireframe-SCR-018-code-verification.html" class="active" aria-current="page">✓ Code Verification</a>
+    </div>
+    <div class="sidebar-footer">Dr. Michael Chen<br><a href="wireframe-SCR-003-login.html" style="color:rgba(255,255,255,.5);font-size:12px">Sign out</a></div>
+  </nav>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div style="display:flex;align-items:center;gap:var(--space-4)">
+        <a id="btn-back" href="wireframe-SCR-017-patient-360.html" class="btn btn-ghost btn-sm">← Back to 360°</a>
+        <div class="header-title">Code Verification — Sarah Johnson</div>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="role-badge">Provider</span>
+        <div class="user-avatar" aria-hidden="true">MC</div>
+      </div>
+    </header>
+
+    <div class="mobile-warning" role="alert">
+      ⚠️ Code verification requires desktop for full functionality.
+    </div>
+
+    <main class="page-body staff-desktop-content" role="main">
+      <div class="grid-2" style="gap:var(--space-8);align-items:start">
+
+        <!-- Left: Code suggestions -->
+        <div>
+          <div class="flex justify-between items-center mb-4">
+            <h1 class="page-title" style="font-size:20px;margin-bottom:0">AI Code Suggestions</h1>
+            <div class="flex items-center gap-2">
+              <span class="badge badge-ai">🤖 ClinicalNLP</span>
+              <span class="text-xs text-muted">3 of 5 reviewed</span>
+            </div>
+          </div>
+
+          <!-- Code Card 1: Pending — UXR-103 Trust-First citation BEFORE buttons -->
+          <div class="code-card" role="article" aria-label="Code suggestion E11.9">
+            <div class="code-card-header">
+              <div>
+                <div class="flex items-center gap-2 mb-1">
+                  <code class="mono" style="font-size:16px;font-weight:700">E11.9</code>
+                  <span class="badge badge-pending">⏳ Pending Review</span>
+                </div>
+                <div class="text-sm text-muted">Type 2 diabetes mellitus without complications</div>
+              </div>
+              <div style="text-align:right">
+                <div class="confidence-bar-wrap" style="justify-content:flex-end">
+                  <div class="confidence-bar" style="width:80px" role="progressbar" aria-valuenow="91" aria-valuemin="0" aria-valuemax="100" aria-label="Confidence: 91%">
+                    <div class="confidence-fill high" style="width:91%"></div>
+                  </div>
+                  <span class="confidence-pct" style="color:var(--color-confidence-high)">91%</span>
+                </div>
+                <div class="text-xs text-muted mt-1">High confidence</div>
+              </div>
+            </div>
+            <div class="code-card-body">
+              <!-- SOURCE CITATION BEFORE ACTION BUTTONS — UXR-103 Trust-First -->
+              <blockquote class="source-citation" aria-label="Source evidence">
+                <div class="source-meta">📄 Source: prior_visit_summary.pdf · Page 2</div>
+                <div class="source-snippet">"Patient has a longstanding diagnosis of Type 2 diabetes, managed with Metformin 500mg twice daily. HbA1c 7.2% at last check (Q3 2025)."</div>
+              </blockquote>
+              <div class="code-card-actions">
+                <button class="btn btn-primary btn-sm btn-accept" aria-label="Accept code E11.9">✓ Accept</button>
+                <button class="btn btn-danger btn-sm btn-reject" aria-label="Reject code E11.9">✕ Reject</button>
+                <button class="btn btn-secondary btn-sm btn-substitute" aria-label="Suggest alternative for E11.9">⇄ Substitute</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Code Card 2: Accepted -->
+          <div class="code-card" role="article" aria-label="Code suggestion R51.9 — accepted" style="border-color:var(--color-success)">
+            <div class="code-card-header">
+              <div>
+                <div class="flex items-center gap-2 mb-1">
+                  <code class="mono" style="font-size:16px;font-weight:700">R51.9</code>
+                  <span class="badge badge-confirmed">✓ Accepted</span>
+                </div>
+                <div class="text-sm text-muted">Headache, unspecified</div>
+              </div>
+              <div style="text-align:right">
+                <div class="confidence-bar-wrap" style="justify-content:flex-end">
+                  <div class="confidence-bar" style="width:80px" role="progressbar" aria-valuenow="87" aria-valuemin="0" aria-valuemax="100" aria-label="Confidence: 87%">
+                    <div class="confidence-fill high" style="width:87%"></div>
+                  </div>
+                  <span class="confidence-pct" style="color:var(--color-confidence-high)">87%</span>
+                </div>
+              </div>
+            </div>
+            <div class="code-card-body">
+              <blockquote class="source-citation" aria-label="Source evidence">
+                <div class="source-meta">📝 Source: Intake form · Chief complaint</div>
+                <div class="source-snippet">"Patient reports occasional headaches for ~2 weeks, severity 6/10, worse in evenings."</div>
+              </blockquote>
+              <div class="code-card-actions">
+                <span class="text-sm text-muted" style="font-style:italic">Accepted by Dr. M. Chen · 9:12 AM</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Code Card 3: Low confidence warning -->
+          <div class="code-card" role="article" aria-label="Code suggestion R53.83 — low confidence" style="border-color:var(--color-warning)">
+            <div class="code-card-header">
+              <div>
+                <div class="flex items-center gap-2 mb-1">
+                  <code class="mono" style="font-size:16px;font-weight:700">R53.83</code>
+                  <span class="badge badge-pending">⏳ Pending</span>
+                </div>
+                <div class="text-sm text-muted">Other fatigue</div>
+              </div>
+              <div style="text-align:right">
+                <div class="confidence-bar-wrap" style="justify-content:flex-end">
+                  <div class="confidence-bar" style="width:80px" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100" aria-label="Confidence: 62%">
+                    <div class="confidence-fill low" style="width:62%"></div>
+                  </div>
+                  <span class="confidence-pct" style="color:var(--color-confidence-low)">62%</span>
+                </div>
+                <div class="text-xs" style="color:var(--color-critical)">⚠ Low confidence — review carefully</div>
+              </div>
+            </div>
+            <div class="code-card-body">
+              <blockquote class="source-citation" aria-label="Source evidence">
+                <div class="source-meta">📝 Source: Intake form · Symptom narrative</div>
+                <div class="source-snippet">"Patient describes persistent tiredness throughout the day, not relieved by rest."</div>
+              </blockquote>
+              <div class="code-card-actions">
+                <button class="btn btn-primary btn-sm btn-accept" aria-label="Accept code R53.83">✓ Accept</button>
+                <button class="btn btn-danger btn-sm btn-reject" aria-label="Reject code R53.83">✕ Reject</button>
+                <button class="btn btn-secondary btn-sm btn-substitute" aria-label="Suggest alternative for R53.83">⇄ Substitute</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right: Agreement rate + session stats -->
+        <div>
+          <div class="card mb-6">
+            <h2 class="card-header">Session agreement rate</h2>
+            <div class="meter-wrap">
+              <div class="meter-value">60%</div>
+              <div class="meter-label">Provider–AI agreement (this session)</div>
+            </div>
+            <div class="divider"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--space-4);text-align:center">
+              <div><div style="font-size:24px;font-weight:700;color:var(--color-success)">1</div><div class="text-xs text-muted">Accepted</div></div>
+              <div><div style="font-size:24px;font-weight:700;color:var(--color-critical)">0</div><div class="text-xs text-muted">Rejected</div></div>
+              <div><div style="font-size:24px;font-weight:700;color:var(--color-warning)">2</div><div class="text-xs text-muted">Pending</div></div>
+            </div>
+          </div>
+
+          <div class="card mb-6">
+            <h2 class="card-header">AI attribution</h2>
+            <div class="flex flex-col gap-3">
+              <div class="flex justify-between text-sm"><span>NLP Engine</span><span class="badge badge-ai">medspaCy + ClinicalBERT</span></div>
+              <div class="flex justify-between text-sm"><span>Model</span><span class="text-muted">en_core_sci_lg</span></div>
+              <div class="flex justify-between text-sm"><span>Run time</span><span class="text-muted">Jan 22, 2026 · 9:08 AM</span></div>
+              <div class="flex justify-between text-sm"><span>Document count</span><span class="text-muted">3 files processed</span></div>
+            </div>
+            <p class="text-xs text-muted mt-4" style="font-style:italic">
+              ⚕️ All AI suggestions are advisory only. Clinical judgment of the licensed provider takes precedence.
+            </p>
+          </div>
+
+          <div class="card">
+            <h2 class="card-header">CPT codes</h2>
+            <div class="text-sm text-muted mb-4">Procedure codes suggested based on appointment type.</div>
+            <div class="code-card" role="article" style="margin-bottom:0">
+              <div class="code-card-header">
+                <div>
+                  <code class="mono" style="font-size:15px;font-weight:700">99213</code>
+                  <span class="badge badge-confirmed" style="margin-left:8px">✓ Accepted</span>
+                  <div class="text-sm text-muted mt-1">Office/outpatient visit, established, moderate complexity</div>
+                </div>
+              </div>
+              <div class="code-card-body" style="padding-top:var(--space-3)">
+                <blockquote class="source-citation" style="margin-bottom:0" aria-label="CPT source">
+                  <div class="source-meta">Source: Appointment type — General Check-up, 45 min</div>
+                  <div class="source-snippet">"Moderate medical decision making; established patient."</div>
+                </blockquote>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+<!-- SCR-018 | UC-010, UC-011 | UXR-103, UXR-403, UXR-404 | Priority: P0 (Provider) -->
+<!-- States: Default pending (shown) · Accepted · Rejected · Substitute input -->
+<!-- UXR-103: Source citations rendered ABOVE action buttons on every code card -->
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCR-019 – Admin Dashboard | UPACI Platform</title>
+<link rel="stylesheet" href="shared.css">
+<!-- Navigation Map
+| Element              | Action | Target Screen            |
+|----------------------|--------|--------------------------|
+| #btn-add-user        | click  | SCR-020 user-account     |
+| .btn-edit-user       | click  | SCR-020 user-account     |
+| #nav-reminder        | click  | SCR-021 reminder-config  |
+| #nav-audit           | click  | SCR-022 audit-log        |
+| #nav-ai-report       | click  | SCR-023 ai-report        |
+| .sidebar links       | click  | respective screens       |
+-->
+</head>
+<body>
+<div class="app-shell">
+  <nav class="sidebar" aria-label="Admin navigation">
+    <div class="sidebar-logo">Admin<span>Console</span></div>
+    <div class="sidebar-nav">
+      <a href="wireframe-SCR-019-admin-dashboard.html" class="active" aria-current="page">⊞ User Management</a>
+      <a href="wireframe-SCR-021-reminder-config.html" id="nav-reminder">🔔 Reminder Config</a>
+      <a href="wireframe-SCR-022-audit-log.html" id="nav-audit">📋 Audit Log</a>
+      <a href="wireframe-SCR-023-ai-report.html" id="nav-ai-report">📊 AI Report</a>
+    </div>
+    <div class="sidebar-footer">Admin User<br><a href="wireframe-SCR-003-login.html" style="color:rgba(255,255,255,.5);font-size:12px">Sign out</a></div>
+  </nav>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div class="header-title">User Management</div>
+      <div class="header-user">
+        <span class="role-badge">Admin</span>
+        <div class="user-avatar" aria-hidden="true">AD</div>
+      </div>
+    </header>
+
+    <main class="page-body" role="main">
+      <div class="flex justify-between items-center mb-6">
+        <div>
+          <h1 class="page-title">User Accounts</h1>
+          <p class="page-subtitle">Manage staff and provider accounts, roles, and access.</p>
+        </div>
+        <a id="btn-add-user" href="wireframe-SCR-020-user-account.html" class="btn btn-primary btn-md">+ Add User</a>
+      </div>
+
+      <!-- Search + Filters -->
+      <div class="flex items-center gap-4 mb-4" style="flex-wrap:wrap">
+        <div style="flex:1;min-width:240px;position:relative">
+          <label for="search" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden">Search users</label>
+          <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--color-neutral-500)" aria-hidden="true">🔍</span>
+          <input id="search" class="form-input" type="search" placeholder="Search name or email…" style="padding-left:36px">
+        </div>
+      </div>
+
+      <div style="display:flex;gap:var(--space-2);flex-wrap:wrap;margin-bottom:var(--space-4)" role="group" aria-label="Filter by role">
+        <button class="filter-chip active" style="padding:4px 12px;border-radius:var(--radius-full);font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--color-brand-primary);background:var(--color-brand-primary);color:white" aria-pressed="true">All</button>
+        <button class="filter-chip" style="padding:4px 12px;border-radius:var(--radius-full);font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--color-neutral-300);background:white" aria-pressed="false">Provider</button>
+        <button class="filter-chip" style="padding:4px 12px;border-radius:var(--radius-full);font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--color-neutral-300);background:white" aria-pressed="false">Staff</button>
+        <button class="filter-chip" style="padding:4px 12px;border-radius:var(--radius-full);font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--color-neutral-300);background:white" aria-pressed="false">Admin</button>
+        <button class="filter-chip" style="padding:4px 12px;border-radius:var(--radius-full);font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--color-neutral-300);background:white" aria-pressed="false">Active</button>
+        <button class="filter-chip" style="padding:4px 12px;border-radius:var(--radius-full);font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--color-neutral-300);background:white" aria-pressed="false">Inactive</button>
+      </div>
+
+      <!-- User DataTable -->
+      <div class="table-wrap">
+        <table class="data-table" aria-label="User accounts">
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Email</th>
+              <th scope="col">Role</th>
+              <th scope="col">Last login</th>
+              <th scope="col">Status</th>
+              <th scope="col"><span style="position:absolute;width:1px;height:1px;overflow:hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><div class="font-600">Dr. Michael Chen</div><div class="text-xs text-muted">Primary Care</div></td>
+              <td class="text-sm">m.chen@clinic.org</td>
+              <td><span class="badge badge-ai" style="font-size:12px">Provider</span></td>
+              <td class="text-sm text-muted">Jan 10, 2026</td>
+              <td><span class="badge badge-status-arrived">✓ Active</span></td>
+              <td><a href="wireframe-SCR-020-user-account.html" class="btn btn-secondary btn-sm btn-edit-user">Edit</a></td>
+            </tr>
+            <tr>
+              <td><div class="font-600">Dr. Priya Patel</div><div class="text-xs text-muted">Dermatology</div></td>
+              <td class="text-sm">p.patel@clinic.org</td>
+              <td><span class="badge badge-ai" style="font-size:12px">Provider</span></td>
+              <td class="text-sm text-muted">Jan 9, 2026</td>
+              <td><span class="badge badge-status-arrived">✓ Active</span></td>
+              <td><a href="wireframe-SCR-020-user-account.html" class="btn btn-secondary btn-sm btn-edit-user">Edit</a></td>
+            </tr>
+            <tr>
+              <td><div class="font-600">Maria Garcia</div><div class="text-xs text-muted">Front Desk</div></td>
+              <td class="text-sm">m.garcia@clinic.org</td>
+              <td><span class="badge badge-confirmed" style="font-size:12px">Staff</span></td>
+              <td class="text-sm text-muted">Jan 10, 2026</td>
+              <td><span class="badge badge-status-arrived">✓ Active</span></td>
+              <td><a href="wireframe-SCR-020-user-account.html" class="btn btn-secondary btn-sm btn-edit-user">Edit</a></td>
+            </tr>
+            <tr>
+              <td><div class="font-600">Thomas Wang</div><div class="text-xs text-muted">Call Center</div></td>
+              <td class="text-sm">t.wang@clinic.org</td>
+              <td><span class="badge badge-confirmed" style="font-size:12px">Staff</span></td>
+              <td class="text-sm text-muted">Jan 7, 2026</td>
+              <td><span class="badge badge-status-cancelled">Inactive</span></td>
+              <td><a href="wireframe-SCR-020-user-account.html" class="btn btn-secondary btn-sm btn-edit-user">Edit</a></td>
+            </tr>
+            <tr>
+              <td><div class="font-600">Admin User</div></td>
+              <td class="text-sm">admin@clinic.org</td>
+              <td><span class="badge badge-pending" style="font-size:12px">Admin</span></td>
+              <td class="text-sm text-muted">Jan 10, 2026</td>
+              <td><span class="badge badge-status-arrived">✓ Active</span></td>
+              <td><a href="wireframe-SCR-020-user-account.html" class="btn btn-secondary btn-sm btn-edit-user">Edit</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="flex justify-between items-center mt-4 text-sm text-muted">
+        <span>Showing 5 of 5 users</span>
+      </div>
+
+    </main>
+  </div>
+</div>
+<!-- SCR-019 | UC-012 | UXR-202 | Priority: P1 (Admin) -->
+<!-- States: Default (shown) · Filtered · Empty · Loading -->
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCR-006 – Booking Confirmation | UPACI Platform</title>
+<link rel="stylesheet" href="shared.css">
+<!-- Navigation Map
+| Element              | Action | Target Screen             |
+|----------------------|--------|---------------------------|
+| #btn-dashboard       | click  | SCR-004 patient-dashboard |
+| #btn-intake          | click  | SCR-008 intake-ai-chat    |
+| #btn-download-pdf    | click  | (download PDF — UXR-504)  |
+-->
+</head>
+<body>
+<div class="app-shell">
+  <nav class="sidebar" aria-label="Patient navigation">
+    <div class="sidebar-logo">Patient<span>Access</span></div>
+    <div class="sidebar-nav">
+      <a href="wireframe-SCR-004-patient-dashboard.html">⊞ Dashboard</a>
+      <a href="wireframe-SCR-005-slot-search.html" class="active" aria-current="page">📅 Book Appointment</a>
+      <a href="wireframe-SCR-007-my-appointments.html">🗂 My Appointments</a>
+      <a href="wireframe-SCR-008-intake-ai-chat.html">💬 Health Intake</a>
+      <a href="wireframe-SCR-010-document-upload.html">📎 Documents</a>
+      <a href="wireframe-SCR-011-profile.html">👤 My Profile</a>
+    </div>
+    <div class="sidebar-footer">Sarah Johnson · <a href="wireframe-SCR-003-login.html" style="color:rgba(255,255,255,.5)">Sign out</a></div>
+  </nav>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div class="header-title">Booking Confirmation</div>
+      <div class="header-user">
+        <span class="role-badge">Patient</span>
+        <div class="user-avatar" aria-hidden="true">SJ</div>
+      </div>
+    </header>
+
+    <main class="page-body" role="main" style="max-width:640px;margin:0 auto">
+
+      <!-- Success Banner -->
+      <div class="alert alert-success mb-8" role="status" aria-live="polite">
+        <span aria-hidden="true">✅</span>
+        <div class="alert-text">
+          <strong>Appointment booked successfully!</strong> A confirmation has been sent to sarah@example.com.
+        </div>
+      </div>
+
+      <!-- Confirmation Card -->
+      <div class="card card-lg mb-6">
+        <div style="text-align:center;margin-bottom:var(--space-6)">
+          <div style="width:80px;height:80px;background:var(--color-success-bg);border-radius:var(--radius-full);margin:0 auto var(--space-4);display:flex;align-items:center;justify-content:center;font-size:40px" aria-hidden="true">📅</div>
+          <h1 style="font-size:22px;font-weight:700;color:var(--color-neutral-900)">You're all set!</h1>
+          <p style="color:var(--color-neutral-500);font-size:14px;margin-top:var(--space-2)">Booking reference: <strong class="mono">BK-2026-0047</strong></p>
+        </div>
+
+        <dl style="display:grid;grid-template-columns:max-content 1fr;gap:var(--space-3) var(--space-6)">
+          <dt class="text-sm font-600 text-muted">Type</dt>
+          <dd class="text-sm">General Check-up</dd>
+          <dt class="text-sm font-600 text-muted">Provider</dt>
+          <dd class="text-sm">Dr. Michael Chen, MD · Primary Care</dd>
+          <dt class="text-sm font-600 text-muted">Date</dt>
+          <dd class="text-sm">Wednesday, January 22, 2026</dd>
+          <dt class="text-sm font-600 text-muted">Time</dt>
+          <dd class="text-sm">9:00 AM – 9:45 AM (45 min)</dd>
+          <dt class="text-sm font-600 text-muted">Location</dt>
+          <dd class="text-sm">Main Clinic – Room 204, 123 Medical Drive</dd>
+          <dt class="text-sm font-600 text-muted">Insurance</dt>
+          <dd class="text-sm">Blue Cross Blue Shield <span class="badge badge-status-arrived">✓ Verified</span></dd>
+          <dt class="text-sm font-600 text-muted">Status</dt>
+          <dd class="text-sm"><span class="badge badge-status-confirmed">Confirmed</span></dd>
+        </dl>
+
+        <div class="divider"></div>
+        <div class="alert alert-info" role="note">
+          <span aria-hidden="true">ℹ️</span>
+          <div class="alert-text">
+            <strong>Reminder:</strong> Complete your health intake at least 24 hours before your appointment to help your provider prepare.
+          </div>
+        </div>
+      </div>
+
+      <!-- PDF Download (UXR-504) -->
+      <div class="card mb-6">
+        <div class="flex justify-between items-center">
+          <div>
+            <div class="font-600">Confirmation letter (PDF)</div>
+            <div class="text-sm text-muted mt-2">BK-2026-0047_confirmation.pdf</div>
+          </div>
+          <a id="btn-download-pdf" href="#" class="btn btn-secondary btn-md" download aria-label="Download PDF confirmation">⬇ Download PDF</a>
+        </div>
+      </div>
+
+      <!-- CTAs -->
+      <div class="flex gap-4">
+        <a id="btn-intake" href="wireframe-SCR-008-intake-ai-chat.html" class="btn btn-primary btn-md" style="flex:1">Complete health intake</a>
+        <a id="btn-dashboard" href="wireframe-SCR-004-patient-dashboard.html" class="btn btn-secondary btn-md" style="flex:1">Back to dashboard</a>
+      </div>
+
+    </main>
+  </div>
+</div>
+<!-- SCR-006 | UC-003 | UXR-504 | Priority: P0 -->
+<!-- States: Success (shown) · Loading (booking in progress) · Error (booking failed) -->
+<!-- Dead-end screen — no inbound nav from other screens except SCR-005 -->
+</body>
+</html>
