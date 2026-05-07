@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_006"
 epic: "EP-TECH"
 layer: "Backend"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 5
 created: "2026-05-06"
 ---
@@ -530,15 +530,53 @@ dotnet run --project src/PropelIQ.Api
 - [ ] No SMTP or Twilio credentials in committed `appsettings.json` (all empty placeholders)
 
 ## Implementation Checklist
-- [ ] Run `dotnet add package MailKit --version 4.*`
-- [ ] Run `dotnet add package Twilio --version 7.*`
-- [ ] Create `IEmailAdapter.cs` with `SendAsync` + `NotificationResult` record (`channel`, `recipient`, `status`, `attemptCount`, `error`)
-- [ ] Create `MailKitEmailAdapter.cs` with `IsEnabled` flag, SMTP send via MailKit, structured result log
-- [ ] Create `ISmsAdapter.cs` with `SendAsync`
-- [ ] Create `TwilioSmsAdapter.cs` using `MessageResource.CreateAsync`
-- [ ] Create `TextBeltSmsAdapter.cs` using `IHttpClientFactory` POST to TextBelt endpoint
-- [ ] Create `NotificationRetryPolicy.cs` — 3-attempt loop with 1s/2s delays; `onRetry` DEBUG log; `onExhausted` WARN log
-- [ ] Create `SmtpConfigValidator.cs` — checks 4 required SMTP keys; returns `bool`; logs ERROR on failure
-- [ ] Create `NotificationServiceExtensions.cs` — `AddNotificationAdapters()` registering adapters based on `Notifications:SmsProvider` config
-- [ ] Call `builder.Services.AddNotificationAdapters(builder.Configuration)` in `Program.cs`
-- [ ] Add `Notifications` config section to `appsettings.json` (empty placeholders); add SMTP + TextBelt placeholders to `appsettings.Development.json`
+- [x] Run `dotnet add package MailKit --version 4.*`
+- [x] Run `dotnet add package Twilio --version 7.*`
+- [x] Create `IEmailAdapter.cs` with `SendAsync` + `NotificationResult` record (`channel`, `recipient`, `status`, `attemptCount`, `error`)
+- [x] Create `MailKitEmailAdapter.cs` with `IsEnabled` flag, SMTP send via MailKit, structured result log
+- [x] Create `ISmsAdapter.cs` with `SendAsync`
+- [x] Create `TwilioSmsAdapter.cs` using `MessageResource.CreateAsync`
+- [x] Create `TextBeltSmsAdapter.cs` using `IHttpClientFactory` POST to TextBelt endpoint
+- [x] Create `NotificationRetryPolicy.cs` — 3-attempt loop with 1s/2s delays; `onRetry` DEBUG log; `onExhausted` WARN log
+- [x] Create `SmtpConfigValidator.cs` — checks 4 required SMTP keys; returns `bool`; logs ERROR on failure
+- [x] Create `NotificationServiceExtensions.cs` — `AddNotificationAdapters()` registering adapters based on `Notifications:SmsProvider` config
+- [x] Call `builder.Services.AddNotificationAdapters(builder.Configuration)` in `Program.cs`
+- [x] Add `Notifications` config section to `appsettings.json` (empty placeholders); add SMTP + TextBelt placeholders to `appsettings.Development.json`
+
+## Evaluation Report
+
+**Date:** 2026-05-07
+**Build Result:** ✅ `dotnet build` — 0 Errors, 0 Warnings (verified after fixing CS8604 nullable warnings with null-forgiving operators)
+**Packages Installed:**
+- MailKit 4.16.0
+- Twilio 7.14.8
+
+**Files Created:**
+- `Modules/Notifications/Adapters/IEmailAdapter.cs` — interface + `NotificationResult` record
+- `Modules/Notifications/Adapters/MailKitEmailAdapter.cs` — MailKit SMTP impl; `IsEnabled` gated by `SmtpConfigValidator`; retry-wrapped
+- `Modules/Notifications/Adapters/ISmsAdapter.cs` — SMS interface
+- `Modules/Notifications/Adapters/TwilioSmsAdapter.cs` — Twilio SDK impl; retry-wrapped
+- `Modules/Notifications/Adapters/TextBeltSmsAdapter.cs` — TextBelt HTTP impl via `IHttpClientFactory`; retry-wrapped
+- `Modules/Notifications/Policies/NotificationRetryPolicy.cs` — 3-attempt loop; 1s/2s delays; DEBUG per attempt; WARN on exhaust
+- `Modules/Notifications/Validators/SmtpConfigValidator.cs` — validates 4 required SMTP keys; ERROR + returns false on failure
+- `Modules/Notifications/NotificationServiceExtensions.cs` — `AddNotificationAdapters()` DI extension
+
+**Files Modified:**
+- `PropelIQ.Api.csproj` — MailKit 4.x + Twilio 7.x refs added
+- `Program.cs` — `builder.Services.AddNotificationAdapters(builder.Configuration)` + `using PropelIQ.Api.Modules.Notifications`
+- `appsettings.json` — `Notifications` section with empty placeholders (SMTP, Twilio, TextBelt)
+- `appsettings.Development.json` — SMTP Gmail placeholders + TextBelt free key
+
+**Acceptance Criteria Assessment:**
+| Criterion | Status | Notes |
+|-----------|--------|-------|
+| AC-1: Structured log with channel/recipient/status/attemptCount | ✅ Code complete | `NotificationResult` record maps to all four fields; logged via Serilog `{@Result}` |
+| AC-2: SMS provider swappable via config | ✅ Complete | `Notifications:SmsProvider = "Twilio"` or `"TextBelt"` controls which adapter is DI-registered |
+| AC-4: 3-retry exponential backoff; DEBUG per attempt; WARN on exhaust | ✅ Complete | `NotificationRetryPolicy` loops 3x with 1s/2s delays |
+| Edge case: Missing SMTP config → ERROR log + continue | ✅ Complete | `SmtpConfigValidator.Validate()` returns false; `IsEnabled = false`; application starts normally |
+| Edge case: SMS quota exhausted → WARN + graceful degrade | ✅ Complete | `onExhausted` callback emits WARN with result; email adapter still available |
+
+**Pending (requires live environment):**
+- End-to-end email send test with real SMTP credentials (AC-1)
+- Provider swap test: set `SmsProvider = "Twilio"`, restart, confirm `TwilioSmsAdapter` resolves from DI (AC-2)
+- Retry behaviour confirmed via deliberate SMTP failure (AC-4)

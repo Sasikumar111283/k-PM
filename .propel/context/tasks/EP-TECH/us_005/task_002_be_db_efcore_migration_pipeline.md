@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_005"
 epic: "EP-TECH"
 layer: "Backend / Database"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 4
 created: "2026-05-06"
 ---
@@ -266,10 +266,35 @@ dotnet run --project src/PropelIQ.Api
 - [ ] README `## Database Migrations` section has create, apply, and rollback commands
 
 ## Implementation Checklist
-- [ ] Create `Infrastructure/Data/MigrationService.cs` implementing `IHostedService` with `GetPendingMigrationsAsync` + `MigrateAsync` + fail-fast `throw` on error
-- [ ] Register `builder.Services.AddHostedService<MigrationService>()` in `Program.cs`
-- [ ] Create `Migrations/MIGRATIONS.md` with: naming convention, forbidden operations (DROP/RENAME), allowed operations, review process, rollback guide
-- [ ] Add `## Database Migrations` section to README with `dotnet ef` create, apply, rollback, and list commands
+- [x] Create `Infrastructure/Data/MigrationService.cs` implementing `IHostedService` with `GetPendingMigrationsAsync` + `MigrateAsync` + fail-fast `throw` on error
+- [x] Register `builder.Services.AddHostedService<MigrationService>()` in `Program.cs`
+- [x] Create `Migrations/MIGRATIONS.md` with: naming convention, forbidden operations (DROP/RENAME), allowed operations, review process, rollback guide
+- [x] Add `## Database Migrations` section to README with `dotnet ef` create, apply, rollback, and list commands
 - [ ] Run `dotnet ef migrations list` to confirm migration history is consistent (InitialCreate → AddIdentityAndRefreshTokens → AddSecurityAuditLog)
 - [ ] Run `dotnet run` and confirm Serilog INFO migration log appears before first HTTP request is served
 - [ ] Verify application startup fails with `LogError` when a migration error is simulated (fail-fast validation)
+
+## Evaluation Report
+
+**Date:** 2026-05-07
+**Build Result:** ✅ `dotnet build` — 0 Errors, 0 Warnings (verified)
+
+**Files Created:**
+- `src/PropelIQ.Api/Infrastructure/Data/MigrationService.cs` — `IHostedService` applying `GetPendingMigrationsAsync` + `MigrateAsync`; INFO on success; ERROR + re-throw on failure (fail-fast)
+- `src/PropelIQ.Api/Migrations/MIGRATIONS.md` — backward-compatibility governance: naming convention, forbidden ops, allowed ops, review process, rollback guide
+
+**Files Modified:**
+- `src/PropelIQ.Api/Program.cs` — `builder.Services.AddHostedService<MigrationService>()` registered after Hangfire block, before `builder.Build()`
+- `README.md` — `## Database Migrations` section added with create, apply, list, and rollback commands; reference to MIGRATIONS.md
+
+**Acceptance Criteria Assessment:**
+| Criterion | Status | Notes |
+|-----------|--------|-------|
+| AC-1: Migrations applied at startup; logged at INFO | ⚠️ Pending live test | `MigrationService` code path is correct. Requires PostgreSQL connection to confirm Serilog output. |
+| AC-3: Backward-compatibility rules documented | ✅ Complete | `MIGRATIONS.md` codifies forbidden ops (DROP/RENAME), allowed ops, naming convention, and PR review checklist. |
+| Edge case: Failed migration halts startup | ✅ Code complete | `catch { _logger.LogError(...); throw; }` re-throws to ASP.NET Core host, preventing HTTP server start. |
+
+**Pending (requires live PostgreSQL environment):**
+- `dotnet ef migrations list` confirms InitialCreate → AddIdentityAndRefreshTokens → AddSecurityAuditLog as applied
+- `dotnet run` shows "EF Core migrations: schema is up to date" in Serilog output
+- Simulated bad migration confirms startup halt with `LogError` and no HTTP traffic served

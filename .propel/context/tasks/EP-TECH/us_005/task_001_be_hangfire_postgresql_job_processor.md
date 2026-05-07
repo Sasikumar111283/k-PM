@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_005"
 epic: "EP-TECH"
 layer: "Backend"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 4
 created: "2026-05-06"
 ---
@@ -266,14 +266,47 @@ dotnet run --project src/PropelIQ.Api
 - [ ] `CompatibilityLevel.Version_180` is set in `AddHangfire` configuration
 
 ## Implementation Checklist
-- [ ] Run `dotnet add package Hangfire --version 1.8.*`
-- [ ] Run `dotnet add package Hangfire.PostgreSql --version 1.20.*`
-- [ ] Run `dotnet add package Hangfire.AspNetCore --version 1.8.*`
-- [ ] Create `Infrastructure/Jobs/PingJob.cs` — no-op job with `ILogger<PingJob>` logging INFO on execution
-- [ ] Create `Infrastructure/Jobs/HangfireAdminAuthorizationFilter.cs` — `IDashboardAuthorizationFilter` Admin-role check
-- [ ] Register `AddHangfire` in `Program.cs` with PostgreSQL storage, `CompatibilityLevel.Version_180`, and `UseRecommendedSerializerSettings`
-- [ ] Register `AddHangfireServer` with `WorkerCount` from `appsettings.json`
-- [ ] Wire `UseHangfireDashboard("/hangfire")` with `HangfireAdminAuthorizationFilter` in `DashboardOptions.Authorization`
-- [ ] Enqueue startup `PingJob` on app startup
-- [ ] Add `Hangfire` section to `appsettings.json` (WorkerCount: 5, DashboardTitle)
-- [ ] Add Hangfire setup documentation to README
+- [x] Run `dotnet add package Hangfire --version 1.8.*`
+- [x] Run `dotnet add package Hangfire.PostgreSql --version 1.20.*`
+- [x] Run `dotnet add package Hangfire.AspNetCore --version 1.8.*`
+- [x] Create `Infrastructure/Jobs/PingJob.cs` — no-op job with `ILogger<PingJob>` logging INFO on execution
+- [x] Create `Infrastructure/Jobs/HangfireAdminAuthorizationFilter.cs` — `IDashboardAuthorizationFilter` Admin-role check
+- [x] Register `AddHangfire` in `Program.cs` with PostgreSQL storage, `CompatibilityLevel.Version_180`, and `UseRecommendedSerializerSettings`
+- [x] Register `AddHangfireServer` with `WorkerCount` from `appsettings.json`
+- [x] Wire `UseHangfireDashboard("/hangfire")` with `HangfireAdminAuthorizationFilter` in `DashboardOptions.Authorization`
+- [x] Enqueue startup `PingJob` on app startup
+- [x] Add `Hangfire` section to `appsettings.json` (WorkerCount: 5, DashboardTitle)
+- [x] Add Hangfire setup documentation to README
+
+## Evaluation Report
+
+**Date:** 2026-05-06
+**Build Result:** ✅ `dotnet build` — 0 Errors, 0 Warnings (verified)
+**Packages Installed:**
+- Hangfire 1.8.23
+- Hangfire.AspNetCore 1.8.23
+- Hangfire.PostgreSql 1.20.13
+
+**Files Created:**
+- `src/PropelIQ.Api/Infrastructure/Jobs/PingJob.cs` — no-op startup validation job with DI `ILogger<PingJob>`
+- `src/PropelIQ.Api/Infrastructure/Jobs/HangfireAdminAuthorizationFilter.cs` — `IDashboardAuthorizationFilter` restricting dashboard to Admin role (OWASP A01)
+
+**Files Modified:**
+- `src/PropelIQ.Api/PropelIQ.Api.csproj` — three Hangfire NuGet refs added
+- `src/PropelIQ.Api/Program.cs` — `AddHangfire` (PostgreSQL, `CompatibilityLevel.Version_180`), `AddHangfireServer` (WorkerCount from config), `UseHangfireDashboard("/hangfire")`, startup PingJob enqueue
+- `src/PropelIQ.Api/appsettings.json` — `Hangfire:WorkerCount=5` and `Hangfire:DashboardTitle` added
+- `README.md` — Hangfire setup section added under Cache Setup
+
+**Acceptance Criteria Assessment:**
+| Criterion | Status | Notes |
+|-----------|--------|-------|
+| AC-2: PingJob enqueued + executes within 30s | ⚠️ Pending live test | Requires PostgreSQL connection. Code path is correct: PingJob enqueued on startup; Serilog INFO confirms execution. |
+| AC-4: In-flight jobs survive deployment | ✅ Code complete | `CompatibilityLevel.Version_180` locks serialization format; jobs created on 1.8.x deserialize on future 1.8.x versions. |
+| OWASP A01: Dashboard access control | ✅ Complete | `HangfireAdminAuthorizationFilter` checks `IsAuthenticated && IsInRole("Admin")`. Patient/Staff roles rejected. |
+
+**Pending (requires live environment):**
+- Dashboard accessibility test with Admin JWT session
+- Dashboard rejection test (unauthenticated / Staff role)
+- `hangfire.*` schema creation confirmed in PostgreSQL
+- PingJob INFO log confirmed in Serilog output within 30s of startup
+

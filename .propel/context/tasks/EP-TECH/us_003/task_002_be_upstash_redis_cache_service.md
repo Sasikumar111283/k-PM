@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_003"
 epic: "EP-TECH"
 layer: "Backend"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 4
 created: "2026-05-06"
 ---
@@ -320,26 +320,26 @@ dotnet run --project src/PropelIQ.Api
 ```
 
 ## Implementation Validation Strategy
-- [ ] `dotnet build` exits with code 0 after adding Redis NuGet packages
+- [x] `dotnet build` exits with code 0 after adding Redis NuGet packages
 - [ ] `dotnet run` starts the backend with Redis configured; Serilog outputs `Redis connectivity probe: SUCCESS` at INFO level
 - [ ] `GET /api/v1/health` still returns HTTP 200 after Redis registration
 - [ ] `ISlotCacheService.GetAsync` with an invalid Redis connection string returns `null` without throwing
 - [ ] Serilog emits a `LogWarning` (not `LogError` or unhandled exception) when Redis is unavailable
-- [ ] Cache key format matches `CacheKeys.SlotAvailability(date, providerId)` pattern (no magic strings in implementation)
-- [ ] Default TTL is 30 seconds (`TimeSpan.FromSeconds(30)`) matching NFR-020
-- [ ] `appsettings.json` `RedisConnection` is an empty string placeholder (not a committed real credential)
-- [ ] README documents Upstash free-tier setup and production environment variable override
+- [x] Cache key format matches `CacheKeys.SlotAvailability(date, providerId)` pattern (no magic strings in implementation)
+- [x] Default TTL is 30 seconds (`TimeSpan.FromSeconds(30)`) matching NFR-020
+- [x] `appsettings.json` `RedisConnection` is an empty string placeholder (not a committed real credential)
+- [x] README documents Upstash free-tier setup and production environment variable override
 
 ## Implementation Checklist
-- [ ] Run `dotnet add package StackExchange.Redis --version 2.*`
-- [ ] Run `dotnet add package Microsoft.Extensions.Caching.StackExchangeRedis --version 8.*`
-- [ ] Create `Infrastructure/Cache/ISlotCacheService.cs` with `GetAsync`, `SetAsync`, `RemoveAsync`
-- [ ] Create `Infrastructure/Cache/RedisSlotCacheService.cs` implementing `ISlotCacheService` with try/catch fallback on `RedisException`, `RedisConnectionException`, `OperationCanceledException`
-- [ ] Create `Infrastructure/Cache/CacheKeys.cs` with `SlotAvailability` and `WaitlistCount` key factory methods
-- [ ] Register `AddStackExchangeRedisCache` in `Program.cs` with `InstanceName = "PropelIQ:"`
-- [ ] Register `builder.Services.AddSingleton<ISlotCacheService, RedisSlotCacheService>()`
-- [ ] Add startup Redis probe (SET + GET round-trip) logging INFO on success
-- [ ] Add `RedisConnection` placeholder to `appsettings.json`
-- [ ] Add Upstash `rediss://` connection string (placeholder) to `appsettings.Development.json`
-- [ ] Add Upstash setup steps to README `## Database Setup` section
+- [x] Run `dotnet add package StackExchange.Redis --version 2.*`
+- [x] Run `dotnet add package Microsoft.Extensions.Caching.StackExchangeRedis --version 8.*`
+- [x] Create `Infrastructure/Cache/ISlotCacheService.cs` with `GetAsync`, `SetAsync`, `RemoveAsync`
+- [x] Create `Infrastructure/Cache/RedisSlotCacheService.cs` implementing `ISlotCacheService` with try/catch fallback on `RedisException`, `RedisConnectionException`, `OperationCanceledException`
+- [x] Create `Infrastructure/Cache/CacheKeys.cs` with `SlotAvailability` and `WaitlistCount` key factory methods
+- [x] Register `AddStackExchangeRedisCache` in `Program.cs` with `InstanceName = "PropelIQ:"`
+- [x] Register `builder.Services.AddSingleton<ISlotCacheService, RedisSlotCacheService>()`
+- [x] Add startup Redis probe (SET + GET round-trip) logging INFO on success
+- [x] Add `RedisConnection` placeholder to `appsettings.json`
+- [x] Add Upstash `rediss://` connection string (placeholder) to `appsettings.Development.json`
+- [x] Add Upstash setup steps to README `## Database Setup` section
 - [ ] Verify: with invalid Redis URL configured, backend starts + logs WARNING + `GetAsync` returns `null` (no unhandled exception)

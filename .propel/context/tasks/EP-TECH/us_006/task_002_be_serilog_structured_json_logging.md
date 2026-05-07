@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_006"
 epic: "EP-TECH"
 layer: "Backend"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 3
 created: "2026-05-06"
 ---
@@ -291,14 +291,50 @@ dotnet run --project src/PropelIQ.Api
 - [ ] `Microsoft.AspNetCore` framework logs do NOT appear at `Information` level (suppressed to `Warning`)
 
 ## Implementation Checklist
-- [ ] Run `dotnet add package Serilog.AspNetCore --version 8.*`
-- [ ] Run `dotnet add package Serilog.Sinks.File --version 5.*`
-- [ ] Run `dotnet add package Serilog.Formatting.Compact --version 2.*`
-- [ ] Run `dotnet add package Serilog.Enrichers.Environment --version 3.*`
-- [ ] Run `dotnet add package Serilog.Enrichers.Thread --version 3.*`
-- [ ] Create `Infrastructure/Logging/UserIdEnricherMiddleware.cs` — pushes JWT `sub` as `UserId` property into `LogContext` per request
-- [ ] Complete `Program.cs` two-stage Serilog init: bootstrap logger + full logger via `builder.Host.UseSerilog`; `CompactJsonFormatter` stdout sink; rolling file sink (7-day retention); `WithMachineName`, `WithThreadId`, `WithEnvironmentName` enrichers
-- [ ] Wire `app.UseSerilogRequestLogging` with `EnrichDiagnosticContext` callback setting `UserId` from JWT claim
-- [ ] Register `app.UseMiddleware<UserIdEnricherMiddleware>()` after `UseAuthentication` in `Program.cs`
-- [ ] Add `Serilog` section to `appsettings.json` with `MinimumLevel.Override` for Microsoft, EF Core, Hangfire, System namespaces
+- [x] Run `dotnet add package Serilog.AspNetCore --version 8.*` (was already installed at 8.0.3)
+- [x] Run `dotnet add package Serilog.Sinks.File --version 5.*` (was already installed at 5.0.0)
+- [x] Run `dotnet add package Serilog.Formatting.Compact --version 2.*` (added: 2.0.0)
+- [x] Run `dotnet add package Serilog.Enrichers.Environment --version 3.*` (added: 3.0.1)
+- [x] Run `dotnet add package Serilog.Enrichers.Thread --version 3.*` (added: 3.1.0)
+- [x] Create `Infrastructure/Logging/UserIdEnricherMiddleware.cs` — pushes JWT `sub` as `UserId` property into `LogContext` per request
+- [x] Complete `Program.cs` two-stage Serilog init: bootstrap logger + full logger via `builder.Host.UseSerilog`; `CompactJsonFormatter` stdout sink; rolling file sink (7-day retention); `WithMachineName`, `WithThreadId`, `WithEnvironmentName` enrichers
+- [x] Wire `app.UseSerilogRequestLogging` with `EnrichDiagnosticContext` callback setting `UserId` from JWT claim
+- [x] Register `app.UseMiddleware<UserIdEnricherMiddleware>()` after `UseAuthentication` in `Program.cs`
+- [x] Add `Serilog` section to `appsettings.json` with `MinimumLevel.Override` for Microsoft, EF Core, Hangfire, System namespaces
 - [ ] Verify: `dotnet run` stdout shows only compact JSON lines; `@x` present on exception events; `UserId` present on authenticated requests
+
+## Evaluation Report
+
+**Date:** 2026-05-07
+**Build Result:** ✅ `dotnet build` — 0 Errors, 0 Warnings (verified)
+**Packages Installed:**
+- Serilog.Formatting.Compact 2.0.0 (new)
+- Serilog.Enrichers.Environment 3.0.1 (new)
+- Serilog.Enrichers.Thread 3.1.0 (new)
+- Serilog.AspNetCore 8.0.3 (pre-existing)
+- Serilog.Sinks.Console 5.0.1 (pre-existing)
+- Serilog.Sinks.File 5.0.0 (pre-existing)
+
+**Files Created:**
+- `src/PropelIQ.Api/Infrastructure/Logging/UserIdEnricherMiddleware.cs` — pushes `UserId` (JWT sub or "anonymous") into `LogContext` per request
+
+**Files Modified:**
+- `Program.cs`:
+  - Stage 1 bootstrap: now uses `CompactJsonFormatter` stdout sink + `LogEventLevel.Warning` Microsoft override
+  - Stage 2 full logger: `builder.Host.UseSerilog` now uses `ReadFrom.Services`, `WithMachineName`, `WithThreadId`, `WithEnvironmentName`, `CompactJsonFormatter` on both console and rolling file sinks (7-day retention)
+  - `app.UseSerilogRequestLogging` added with `EnrichDiagnosticContext` (RequestHost, UserId)
+  - `app.UseMiddleware<UserIdEnricherMiddleware>()` added after `UseAuthentication`
+  - `catch` block updated to `when (ex is not HostAbortedException)` to prevent false-positive fatal logs during `dotnet ef` tool runs
+- `appsettings.json`: Serilog section replaced with `MinimumLevel.Override` structure (Microsoft/EF Core/Hangfire/System all at Warning); no `WriteTo` in config (sinks are code-driven to guarantee `CompactJsonFormatter`)
+- `appsettings.Development.json`: Serilog section corrected to `MinimumLevel.Override` nested structure
+
+**Acceptance Criteria Assessment:**
+| Criterion | Status | Notes |
+|-----------|--------|-------|
+| AC-3: Single-line JSON with timestamp/level/message/requestId/userId/exception | ✅ Code complete | `CompactJsonFormatter` emits `@t`/`@l`/`@m`/`@x`; `UserId` via `UserIdEnricherMiddleware`; `RequestId` via `UseSerilogRequestLogging` |
+
+**Pending (requires live run):**
+- `dotnet run` confirms all stdout lines are valid JSON (no plain-text lines)
+- Authenticated request shows `UserId` = JWT sub value
+- Unauthenticated request shows `UserId` = `"anonymous"`
+- Exception event shows `@x` field with stack trace
