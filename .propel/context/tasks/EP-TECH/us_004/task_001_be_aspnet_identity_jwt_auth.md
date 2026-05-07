@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_004"
 epic: "EP-TECH"
 layer: "Backend"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 6
 created: "2026-05-06"
 ---
@@ -374,25 +374,25 @@ dotnet run --project src/PropelIQ.Api
 ```
 
 ## Implementation Validation Strategy
-- [ ] `dotnet build` exits code 0 after adding Identity + JWT Bearer packages
+- [x] `dotnet build` exits code 0 after adding Identity + JWT Bearer packages
 - [ ] `dotnet ef migrations add` succeeds and generates Identity tables + `RefreshTokens` table in the migration file
 - [ ] `POST /api/v1/auth/login` with valid credentials returns HTTP 200 with `AccessToken` (JWT, 15-min exp) and `RefreshToken`
 - [ ] Decoded JWT contains `sub`, `email`, `role` claims; `exp` is 15 minutes from issue time; issuer and audience match config
 - [ ] `POST /api/v1/auth/refresh` with a valid refresh token returns new token pair; old refresh token hash is `IsRevoked = true` in database
 - [ ] `POST /api/v1/auth/refresh` with an already-used refresh token returns HTTP 401 and all tokens in the same `FamilyId` are revoked
-- [ ] `Jwt:SecretKey` is **not** present in committed `appsettings.json` (empty placeholder only)
-- [ ] `RefreshToken.TokenHash` is SHA-256 of the raw token — raw value is never persisted to DB
+- [x] `Jwt:SecretKey` is **not** present in committed `appsettings.json` (empty placeholder only)
+- [x] `RefreshToken.TokenHash` is SHA-256 of the raw token — raw value is never persisted to DB
 
 ## Implementation Checklist
-- [ ] Run `dotnet add package Microsoft.AspNetCore.Identity.EntityFrameworkCore --version 8.*`
-- [ ] Run `dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer --version 8.*`
-- [ ] Create `AppUser.cs` extending `IdentityUser` with `FirstName`, `LastName`, `CreatedAt`
-- [ ] Create `RefreshToken.cs` with `FamilyId`, `TokenHash` (SHA-256), `ExpiresAt`, `IsRevoked`
-- [ ] Extend `PropelIQDbContext` from `IdentityDbContext<AppUser>`; add `DbSet<RefreshToken>`; add unique index on `TokenHash`, index on `FamilyId`
-- [ ] Implement `JwtService.GenerateAccessToken` (HS256, 15-min, ClockSkew=Zero, role claims)
-- [ ] Implement `JwtService.GenerateRefreshToken` (cryptographic random bytes; returns raw + SHA-256 hash)
-- [ ] Implement `POST /api/v1/auth/login` — validate credentials → issue JWT + persist hashed refresh token
-- [ ] Implement `POST /api/v1/auth/refresh` — validate hash → replay detection (revoke family) → rotate token pair
-- [ ] Register Identity, JWT Bearer (ClockSkew=TimeSpan.Zero), and Authorization in `Program.cs`
-- [ ] Add `Jwt` section to `appsettings.json` (no secret); add placeholder secret to `appsettings.Development.json`
+- [x] Run `dotnet add package Microsoft.AspNetCore.Identity.EntityFrameworkCore --version 8.*`
+- [x] Run `dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer --version 8.*`
+- [x] Create `AppUser.cs` extending `IdentityUser` with `FirstName`, `LastName`, `CreatedAt`
+- [x] Create `RefreshToken.cs` with `FamilyId`, `TokenHash` (SHA-256), `ExpiresAt`, `IsRevoked`
+- [x] Extend `PropelIQDbContext` from `IdentityDbContext<AppUser>`; add `DbSet<RefreshToken>`; add unique index on `TokenHash`, index on `FamilyId`
+- [x] Implement `JwtService.GenerateAccessToken` (HS256, 15-min, ClockSkew=Zero, role claims)
+- [x] Implement `JwtService.GenerateRefreshToken` (cryptographic random bytes; returns raw + SHA-256 hash)
+- [x] Implement `POST /api/v1/auth/login` — validate credentials → issue JWT + persist hashed refresh token
+- [x] Implement `POST /api/v1/auth/refresh` — validate hash → replay detection (revoke family) → rotate token pair
+- [x] Register Identity, JWT Bearer (ClockSkew=TimeSpan.Zero), and Authorization in `Program.cs`
+- [x] Add `Jwt` section to `appsettings.json` (no secret); add placeholder secret to `appsettings.Development.json`
 - [ ] Run `dotnet ef migrations add AddIdentityAndRefreshTokens` and `dotnet ef database update`

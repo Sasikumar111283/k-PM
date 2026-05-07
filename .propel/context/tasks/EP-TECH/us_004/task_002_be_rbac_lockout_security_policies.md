@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_004"
 epic: "EP-TECH"
 layer: "Backend"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 5
 created: "2026-05-06"
 ---
@@ -317,7 +317,7 @@ dotnet build src/PropelIQ.Api
 ```
 
 ## Implementation Validation Strategy
-- [ ] `dotnet build` exits code 0
+- [x] `dotnet build` exits code 0
 - [ ] On startup, Serilog logs `Role 'Patient' created.`, `Role 'Staff' created.`, `Role 'Admin' created.` (on first run) or silent on subsequent runs (idempotent)
 - [ ] `GET /api/v1/probe/authenticated` with a valid Patient JWT returns HTTP 200 (AC-2)
 - [ ] `GET /api/v1/probe/staff-only` with a Patient-role JWT returns HTTP 403 Forbidden (AC-3)
@@ -328,14 +328,14 @@ dotnet build src/PropelIQ.Api
 - [ ] Refresh token replay: second use of the same refresh token revokes all tokens in the family; Serilog emits WARN with `FamilyId`
 
 ## Implementation Checklist
-- [ ] Create `RoleSeeder.cs` with idempotent seeding of Patient, Staff, Admin roles
-- [ ] Create `SecurityAuditLog.cs` entity (INSERT-only; Guid PK, action, actorUserId, ip, details, occurredAt)
-- [ ] Add `DbSet<SecurityAuditLog>` to `PropelIQDbContext`
-- [ ] Create `LockoutResponseHandler.cs` implementing `IAuthorizationMiddlewareResultHandler` (JSON 401 on lockout, JSON 403 on forbidden)
-- [ ] Create `ProbeController.cs` with `GET /api/v1/probe/authenticated` ([Authorize]) and `GET /api/v1/probe/staff-only` ([Authorize(Roles = "Staff,Admin")])
-- [ ] Register `LockoutResponseHandler` as `IAuthorizationMiddlewareResultHandler` singleton in `Program.cs`
-- [ ] Wire `app.UseAuthentication()` → `app.UseAuthorization()` (correct order) in `Program.cs`
-- [ ] Wire startup `RoleSeeder.SeedAsync` call in `Program.cs` after `app.Build()`
-- [ ] Update `AuthController.Login` to detect `IsLockedOut` → return 401 `{"error":"Account locked."}` + WARN log + audit record
-- [ ] Update `AuthController.Refresh` to detect replay → revoke family → WARN log + audit record → return 401
+- [x] Create `RoleSeeder.cs` with idempotent seeding of Patient, Staff, Admin roles
+- [x] Create `SecurityAuditLog.cs` entity (INSERT-only; Guid PK, action, actorUserId, ip, details, occurredAt)
+- [x] Add `DbSet<SecurityAuditLog>` to `PropelIQDbContext`
+- [x] Create `LockoutResponseHandler.cs` implementing `IAuthorizationMiddlewareResultHandler` (JSON 401 on lockout, JSON 403 on forbidden)
+- [x] Create `ProbeController.cs` with `GET /api/v1/probe/authenticated` ([Authorize]) and `GET /api/v1/probe/staff-only` ([Authorize(Roles = "Staff,Admin")])
+- [x] Register `LockoutResponseHandler` as `IAuthorizationMiddlewareResultHandler` singleton in `Program.cs`
+- [x] Wire `app.UseAuthentication()` → `app.UseAuthorization()` (correct order) in `Program.cs`
+- [x] Wire startup `RoleSeeder.SeedAsync` call in `Program.cs` after `app.Build()`
+- [x] Update `AuthController.Login` to detect `IsLockedOut` → return 401 `{"error":"Account locked."}` + WARN log + audit record
+- [x] Update `AuthController.Refresh` to detect replay → revoke family → WARN log + audit record → return 401
 - [ ] Run `dotnet ef migrations add AddSecurityAuditLog` and `dotnet ef database update`

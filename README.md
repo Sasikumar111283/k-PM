@@ -564,6 +564,167 @@ Expected result:
 - `extversion` is `0.7.x` or later
 - cosine query returns one row with distance near `0.0`
 
+## Database Migrations
+
+EF Core 8 manages the PropelIQ schema via versioned migrations. Migrations are applied **automatically at startup** by `MigrationService` (before the HTTP server accepts requests) — no manual `dotnet ef` step is required in the IIS deployment process.
+
+### Creating a New Migration
+
+Follow the naming convention `<YYYYMMDD>_<PascalCaseDescription>`:
+
+```powershell
+dotnet ef migrations add 20260510_AddAppointmentTable --project src/PropelIQ.Api
+```
+
+After generation, review `Up()` and `Down()` against the backward-compatibility rules in [src/PropelIQ.Api/Migrations/MIGRATIONS.md](src/PropelIQ.Api/Migrations/MIGRATIONS.md) before committing.
+
+### Applying Migrations (Manual / Local Development)
+
+```powershell
+dotnet ef database update --project src/PropelIQ.Api
+```
+
+Migrations are also applied **automatically at application startup** by `MigrationService`. On success, Serilog logs at INFO:
+
+```
+EF Core migrations: schema is up to date. No pending migrations.
+```
+
+or if migrations were applied:
+
+```
+EF Core migrations: applying N pending migration(s): <names>
+EF Core migrations: all pending migrations applied successfully.
+```
+
+### Listing Applied Migrations
+
+```powershell
+dotnet ef migrations list --project src/PropelIQ.Api
+```
+
+Expected output (after initial setup):
+
+```
+20xxxxxx_InitialCreate                   (Applied)
+20xxxxxx_AddIdentityAndRefreshTokens     (Applied)
+20xxxxxx_AddSecurityAuditLog             (Applied)
+```
+
+### Rolling Back a Migration
+
+```powershell
+# Roll back to a specific migration
+dotnet ef database update <PreviousMigrationName> --project src/PropelIQ.Api
+
+# Remove the latest unapplied migration file
+dotnet ef migrations remove --project src/PropelIQ.Api
+```
+
+> Never remove a migration already applied to a shared environment. Use a revert migration instead.
+
+### Backward-Compatibility Rules
+
+See [src/PropelIQ.Api/Migrations/MIGRATIONS.md](src/PropelIQ.Api/Migrations/MIGRATIONS.md) for the full checklist (AC-3, NFR-021, DR-014).
+
+**Key rules:**
+- `DROP COLUMN` — forbidden until the prior version no longer references the column
+- `RENAME COLUMN` without alias — forbidden; use add-copy-drop pattern across releases
+- `ALTER COLUMN NOT NULL` on existing data — two-phase: add nullable, then backfill + constrain
+- `ADD COLUMN` (nullable or with `DEFAULT`) — always safe
+
+
+
+The backend uses [Upstash Redis](https://upstash.com) as the slot availability cache layer (NFR-002, NFR-020).
+
+**Create a free Upstash Redis instance:**
+
+1. Sign up at <https://upstash.com> and create a new Redis database
+2. Choose the region closest to your deployment target
+3. Copy the **Redis Connection String** (TLS — `rediss://` scheme) from the Upstash console
+
+**Configure the connection string locally:**
+
+Update `src/PropelIQ.Api/appsettings.Development.json`:
+
+```json
+{
+  "ConnectionStrings": {
+    "RedisConnection": "rediss://default:<TOKEN>@<HOST>:<PORT>"
+  }
+}
+```
+
+> Replace `<TOKEN>`, `<HOST>`, and `<PORT>` with values from your Upstash dashboard.
+> Never commit real tokens — use placeholder values in source control.
+
+**Production — environment variable override:**
+
+Set the connection string as a Windows or IIS environment variable (never in committed `appsettings.json`):
+
+```powershell
+# Windows environment variable (system-level)
+[System.Environment]::SetEnvironmentVariable(
+  "ConnectionStrings__RedisConnection",
+  "rediss://default:<TOKEN>@<HOST>:<PORT>",
+  "Machine"
+)
+```
+
+**Verify on startup:**
+
+When `RedisConnection` is correctly configured, the application logs at INFO level:
+
+```
+Redis connectivity probe: SUCCESS. Cache is operational.
+```
+
+If Redis is unavailable, the application still starts — cache operations fall back to the database with WARNING-level logs (AC-4).
+
+### Background Job Processor (Hangfire)
+
+The backend uses [Hangfire](https://www.hangfire.io/) 1.8+ for durable background job processing, backed by the same PostgreSQL 16 database (no additional infrastructure required).
+
+**How it works:**
+
+- Hangfire automatically creates its own `hangfire.*` schema tables on first startup — no EF Core migrations needed.
+- A `PingJob` is enqueued every time the application starts to validate queue connectivity. Expect it to execute within 30 seconds of startup.
+- The Hangfire dashboard is available at `/hangfire` — accessible only to users with the **Admin** role.
+
+**Configuration (`appsettings.json`):**
+
+```json
+{
+  "Hangfire": {
+    "WorkerCount": 5,
+    "DashboardTitle": "PropelIQ Background Jobs"
+  }
+}
+```
+
+| Key | Default | Purpose |
+|-----|---------|---------|
+| `WorkerCount` | `5` | Number of concurrent background workers |
+| `DashboardTitle` | `PropelIQ Background Jobs` | Title shown in the Hangfire dashboard UI |
+
+**Accessing the dashboard (local dev):**
+
+1. Start the API: `dotnet run --project src/PropelIQ.Api`
+2. Log in as an Admin-role user and obtain a JWT access token
+3. Navigate to `https://localhost:7214/hangfire` — use a browser session authenticated as Admin
+
+> The dashboard is restricted to Admin role (OWASP A01). Unauthenticated or non-Admin requests receive `401 Unauthorized`.
+
+**Verify on startup:**
+
+When Hangfire is correctly configured, the application logs:
+
+```
+Hangfire background job processor registered with PostgreSQL storage.
+Hangfire startup ping job enqueued. Expect execution within 30 seconds.
+Hangfire ping job executed. Background job processor is operational.
+```
+
 ---
 
 *For detailed prompt documentation, refer to individual prompt files in `.github/prompts/`. For comprehensive instructions details, see files in `.github/instructions/`. For template structures, see files in `.propel/templates/`.*

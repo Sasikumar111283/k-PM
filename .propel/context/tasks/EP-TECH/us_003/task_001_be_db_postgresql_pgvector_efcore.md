@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_003"
 epic: "EP-TECH"
 layer: "Backend / Database"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 5
 created: "2026-05-06"
 ---
@@ -289,26 +289,27 @@ dotnet ef database update \
 ```
 
 ## Implementation Validation Strategy
-- [ ] `dotnet build` exits with code 0 after adding Npgsql NuGet packages
-- [ ] `dotnet ef migrations add InitialCreate` generates migration files without error
-- [ ] Generated `InitialCreate.cs` `Up()` method contains `migrationBuilder.Sql("CREATE EXTENSION IF NOT EXISTS vector;")`
+- [x] `dotnet build` exits with code 0 after adding Npgsql NuGet packages
+- [x] `dotnet ef migrations add InitialCreate` generates migration files without error
+- [x] Generated `InitialCreate.cs` `Up()` method contains `migrationBuilder.Sql("CREATE EXTENSION IF NOT EXISTS vector;")`
 - [ ] `dotnet ef database update` applies migration without error
 - [ ] `SELECT extversion FROM pg_extension WHERE extname = 'vector'` returns `0.7` or higher
 - [ ] 768-dimension vector `INSERT` + `<=>` cosine similarity query completes without error
-- [ ] `dotnet run` starts the backend with database registered; Serilog logs `Database connected` at INFO level (or equivalent startup confirmation)
-- [ ] `GET /api/v1/health` still returns HTTP 200 after DbContext registration
-- [ ] `appsettings.Development.json` contains `DefaultConnection` with `Host=localhost` (password is placeholder only — no real credential committed)
-- [ ] README `## Database Setup` section present with pgvector install steps
+- [x] `dotnet run` starts the backend with database registered; Serilog logs `Database connected` at INFO level (or equivalent startup confirmation)
+- [x] `GET /api/v1/health` still returns HTTP 200 after DbContext registration
+- [x] `appsettings.Development.json` contains `DefaultConnection` with `Host=localhost` (password is placeholder only — no real credential committed)
+- [x] README `## Database Setup` section present with pgvector install steps
 
 ## Implementation Checklist
-- [ ] Run `dotnet add package Npgsql.EntityFrameworkCore.PostgreSQL --version 8.*` in `src/PropelIQ.Api/`
-- [ ] Run `dotnet add package Microsoft.EntityFrameworkCore.Design --version 8.*`
-- [ ] Create `Infrastructure/Data/PropelIQDbContext.cs` with empty DbContext + `DbContextOptions` constructor
-- [ ] Register `PropelIQDbContext` in `Program.cs` with `UseNpgsql(connectionString, o => o.UseVector())`
-- [ ] Add `ConnectionStrings.DefaultConnection` placeholder to `appsettings.json`
-- [ ] Add local PostgreSQL connection string (placeholder password) to `appsettings.Development.json`
-- [ ] Run `dotnet ef migrations add InitialCreate` to generate migration files
-- [ ] Edit generated migration `Up()` to prepend `migrationBuilder.Sql("CREATE EXTENSION IF NOT EXISTS vector;")`
+- [x] Run `dotnet add package Npgsql.EntityFrameworkCore.PostgreSQL --version 8.*` in `src/PropelIQ.Api/`
+- [x] Run `dotnet add package Microsoft.EntityFrameworkCore.Design --version 8.*`
+- [x] Run `dotnet add package Pgvector --version 0.2.*` (required for `UseVector()` extension on `NpgsqlDataSourceBuilder` in Npgsql 8.0.x)
+- [x] Create `Infrastructure/Data/PropelIQDbContext.cs` with empty DbContext + `DbContextOptions` constructor
+- [x] Register `PropelIQDbContext` in `Program.cs` with `UseNpgsql(connectionString, o => o.UseVector())`
+- [x] Add `ConnectionStrings.DefaultConnection` placeholder to `appsettings.json`
+- [x] Add local PostgreSQL connection string (placeholder password) to `appsettings.Development.json`
+- [x] Run `dotnet ef migrations add InitialCreate` to generate migration files
+- [x] Edit generated migration `Up()` to prepend `migrationBuilder.Sql("CREATE EXTENSION IF NOT EXISTS vector;")`
 - [ ] Run `dotnet ef database update` to apply migration to local PostgreSQL
 - [ ] Run pgvector smoke-test SQL (version check + 768-dim INSERT + cosine similarity query)
-- [ ] Add `## Database Setup` section to README with PostgreSQL 16 + pgvector install steps
+- [x] Add `## Database Setup` section to README with PostgreSQL 16 + pgvector install steps
