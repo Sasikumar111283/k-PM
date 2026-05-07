@@ -1,0 +1,23 @@
+# Backend .NET
+src/**/bin/
+src/**/obj/
+src/**/logs/
+src/**/*.user
+src/**/.vs/
+src/**/.vscode/
+
+# Frontend (app specific)
+app/node_modules/
+app/dist/
+app/.env
+app/.env.local
+
+# IDE
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db

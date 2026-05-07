@@ -1,4 +1,4 @@
-# PropelIQ-Copilot
+﻿# PropelIQ-Copilot
 
 ## Executive Summary
 
@@ -95,12 +95,12 @@ Agentic orchestrators automate multi-step workflows by sequentially invoking ind
 
 | Orchestrator | Description | Handoff | Usage Example |
 |--------------|-------------|---------|---------------|
-| `discovery-agent` | Orchestrates technical discovery: `create-spec` → `design-architecture` → `design-model` → `create-figma-spec` [if UI] → `create-test-plan` | `/backlog-agent` | `/discovery-agent Project_Scope.md` |
-| `backlog-agent` | Transforms specs into backlog: `create-epics` → `generate-wireframe` [optional] → `create-user-stories` | `/build-feature-agent` | `/backlog-agent --generate-wireframes` |
-| `build-feature-agent` | Orchestrates user story implementation: `plan-development-tasks` → implement → analyze → UX review [if UI] → code review → unit tests | /devops-agent | `/build-feature-agent us_001` |
-| `bug-fixing-agent` | Orchestrates bug resolution: `plan-bug-resolution` → identify test impact → implement → analyze → UX review [if UI] → code review → update tests [if needed] → run test suite | PR/Deploy | `/bug-fixing-agent bug_042` |
-| `devops-agent` | Orchestrates DevOps phase: `plan-cloud-infrastructure` → `create-iac` → `plan-cicd-pipeline` → `create-pipeline-scripts` → `review-devops-security` | Artifacts ready for deployment | `/devops-agent --scope full` |
-| `validation-agent` | Orchestrates test automation: `create-automation-test` → `generate-playwright-scripts` → test execution → validation report | `/pull-request` or `/devops-agent` | `/validation-agent --type both` |
+| `discovery-agent` | Orchestrates technical discovery: `create-spec` ΓåÆ `design-architecture` ΓåÆ `design-model` ΓåÆ `create-figma-spec` [if UI] ΓåÆ `create-test-plan` | `/backlog-agent` | `/discovery-agent Project_Scope.md` |
+| `backlog-agent` | Transforms specs into backlog: `create-epics` ΓåÆ `generate-wireframe` [optional] ΓåÆ `create-user-stories` | `/build-feature-agent` | `/backlog-agent --generate-wireframes` |
+| `build-feature-agent` | Orchestrates user story implementation: `plan-development-tasks` ΓåÆ implement ΓåÆ analyze ΓåÆ UX review [if UI] ΓåÆ code review ΓåÆ unit tests | /devops-agent | `/build-feature-agent us_001` |
+| `bug-fixing-agent` | Orchestrates bug resolution: `plan-bug-resolution` ΓåÆ identify test impact ΓåÆ implement ΓåÆ analyze ΓåÆ UX review [if UI] ΓåÆ code review ΓåÆ update tests [if needed] ΓåÆ run test suite | PR/Deploy | `/bug-fixing-agent bug_042` |
+| `devops-agent` | Orchestrates DevOps phase: `plan-cloud-infrastructure` ΓåÆ `create-iac` ΓåÆ `plan-cicd-pipeline` ΓåÆ `create-pipeline-scripts` ΓåÆ `review-devops-security` | Artifacts ready for deployment | `/devops-agent --scope full` |
+| `validation-agent` | Orchestrates test automation: `create-automation-test` ΓåÆ `generate-playwright-scripts` ΓåÆ test execution ΓåÆ validation report | `/pull-request` or `/devops-agent` | `/validation-agent --type both` |
 
 ## Instructions
 
@@ -182,82 +182,82 @@ Agentic orchestrators automate multi-step workflows by sequentially invoking ind
 
 ```
 /create-spec <project-scope.md>
-│   Output: spec.md (functional requirements, use cases)
-│
-├── /design-architecture
-│   │   Output: design.md (non-functional, technical, data requirements)
-│   │
-│   ├── /design-model
-│   │   │   Output: models.md (UML diagrams, sequences)
-│   │   │
-│   │   └── /create-epics
-│   │       │   Output: epics.md (epic decomposition, mappings) [includes EP-TECH]
-│   │       │
-│   │       └── /create-user-stories <EP-XXX>
-│   │           │   Output: us_XXX.md (stories, acceptance criteria)
-│   │           │
-│   │           ├── /plan-development-tasks <us_XXX.md>
-│   │           │   │   Output: task_XXX.md (implementation tasks)
-│   │           │   │
-│   │           │   └── /implement-tasks <task_XXX.md>
-│   │           │       │   Output: Source code (added/updated files)
-│   │           │       │
-│   │           │       ├── /analyze-implementation <task_XXX.md>
-│   │           │       │       Output: Console (gap analysis, verdict)
-│   │           │       │
-│   │           │       ├── /analyze-ux [IF UI impact]
-│   │           │       │       Output: ux-analysis.md (accessibility, compliance)
-│   │           │       │
-│   │           │       ├── /review-code
-│   │           │       │       Output: review_<timestamp>.md (findings, recommendations)
-│   │           │       │
-│   │           │       └── /pull-request
-│   │           │               Output: PR (GitHub/Azure DevOps)
-│   │           │
-│   │           └── /plan-unit-tests <us_XXX>
-│   │               │   Output: test_plan_XXX.md (test cases, coverage)
-│   │               │
-│   │               └── /implement-tasks <test_plan_XXX.md>
-│   │                       Output: Source code (added/updated files)
-│   │
-│   ├── /create-project-plan
-│   │   │   Output: project_plan.md (scope, milestones, cost baseline, risk register, team composition)
-│   │   │
-│   │   └── /create-sprint-plan [requires epics.md, us_*.md]
-│   │           Output: sprint_plan.md (dependency-ordered sprints, sprint goals, critical path)
-│   │
-│   ├── /plan-cloud-infrastructure
-│   │   │   Output: .propel/context/devops/infra-spec.md
-│   │   │
-│   │   └── /create-iac
-│   │           Output: .propel/context/iac/<provider>/terraform/
-│   │
-│   ├── /plan-cicd-pipeline
-│   │   │   Output: .propel/context/devops/cicd-spec.md
-│   │   │
-│   │   └── /create-pipeline-scripts
-│   │           Output: .propel/context/pipelines/github-actions/
-│   │
-│   └── /review-devops-security
-│           Output: .propel/context/devops/security-reviews/review_*.md
-│
-├── /create-figma-spec [IF UI impact]
-│   │   Output: figma_spec.md (UX requirements, screens)
-│   │   Output: designsystem.md (tokens, typography, colors)
-│   │
-│   ├── /generate-wireframe
-│   │       Output: wireframes/ (HTML wireframes, inventory)
-│   │
-│   └── /generate-figma
-│           Output: Figma artifacts (structures, exports)
-│
-└── /create-test-plan [--scope full|critical|regression|feature:<name>]
-    │   Output: test_plan_[feature].md (test cases, traceability)
-    │
-    └── /create-automation-test [--type feature|e2e|both]
-        │   Output: tw_<feature>.md, e2e_<journey>.md (test workflow specifications)
-        │
-        └── /generate-playwright-scripts [--type feature|e2e|both]
+Γöé   Output: spec.md (functional requirements, use cases)
+Γöé
+Γö£ΓöÇΓöÇ /design-architecture
+Γöé   Γöé   Output: design.md (non-functional, technical, data requirements)
+Γöé   Γöé
+Γöé   Γö£ΓöÇΓöÇ /design-model
+Γöé   Γöé   Γöé   Output: models.md (UML diagrams, sequences)
+Γöé   Γöé   Γöé
+Γöé   Γöé   ΓööΓöÇΓöÇ /create-epics
+Γöé   Γöé       Γöé   Output: epics.md (epic decomposition, mappings) [includes EP-TECH]
+Γöé   Γöé       Γöé
+Γöé   Γöé       ΓööΓöÇΓöÇ /create-user-stories <EP-XXX>
+Γöé   Γöé           Γöé   Output: us_XXX.md (stories, acceptance criteria)
+Γöé   Γöé           Γöé
+Γöé   Γöé           Γö£ΓöÇΓöÇ /plan-development-tasks <us_XXX.md>
+Γöé   Γöé           Γöé   Γöé   Output: task_XXX.md (implementation tasks)
+Γöé   Γöé           Γöé   Γöé
+Γöé   Γöé           Γöé   ΓööΓöÇΓöÇ /implement-tasks <task_XXX.md>
+Γöé   Γöé           Γöé       Γöé   Output: Source code (added/updated files)
+Γöé   Γöé           Γöé       Γöé
+Γöé   Γöé           Γöé       Γö£ΓöÇΓöÇ /analyze-implementation <task_XXX.md>
+Γöé   Γöé           Γöé       Γöé       Output: Console (gap analysis, verdict)
+Γöé   Γöé           Γöé       Γöé
+Γöé   Γöé           Γöé       Γö£ΓöÇΓöÇ /analyze-ux [IF UI impact]
+Γöé   Γöé           Γöé       Γöé       Output: ux-analysis.md (accessibility, compliance)
+Γöé   Γöé           Γöé       Γöé
+Γöé   Γöé           Γöé       Γö£ΓöÇΓöÇ /review-code
+Γöé   Γöé           Γöé       Γöé       Output: review_<timestamp>.md (findings, recommendations)
+Γöé   Γöé           Γöé       Γöé
+Γöé   Γöé           Γöé       ΓööΓöÇΓöÇ /pull-request
+Γöé   Γöé           Γöé               Output: PR (GitHub/Azure DevOps)
+Γöé   Γöé           Γöé
+Γöé   Γöé           ΓööΓöÇΓöÇ /plan-unit-tests <us_XXX>
+Γöé   Γöé               Γöé   Output: test_plan_XXX.md (test cases, coverage)
+Γöé   Γöé               Γöé
+Γöé   Γöé               ΓööΓöÇΓöÇ /implement-tasks <test_plan_XXX.md>
+Γöé   Γöé                       Output: Source code (added/updated files)
+Γöé   Γöé
+Γöé   Γö£ΓöÇΓöÇ /create-project-plan
+Γöé   Γöé   Γöé   Output: project_plan.md (scope, milestones, cost baseline, risk register, team composition)
+Γöé   Γöé   Γöé
+Γöé   Γöé   ΓööΓöÇΓöÇ /create-sprint-plan [requires epics.md, us_*.md]
+Γöé   Γöé           Output: sprint_plan.md (dependency-ordered sprints, sprint goals, critical path)
+Γöé   Γöé
+Γöé   Γö£ΓöÇΓöÇ /plan-cloud-infrastructure
+Γöé   Γöé   Γöé   Output: .propel/context/devops/infra-spec.md
+Γöé   Γöé   Γöé
+Γöé   Γöé   ΓööΓöÇΓöÇ /create-iac
+Γöé   Γöé           Output: .propel/context/iac/<provider>/terraform/
+Γöé   Γöé
+Γöé   Γö£ΓöÇΓöÇ /plan-cicd-pipeline
+Γöé   Γöé   Γöé   Output: .propel/context/devops/cicd-spec.md
+Γöé   Γöé   Γöé
+Γöé   Γöé   ΓööΓöÇΓöÇ /create-pipeline-scripts
+Γöé   Γöé           Output: .propel/context/pipelines/github-actions/
+Γöé   Γöé
+Γöé   ΓööΓöÇΓöÇ /review-devops-security
+Γöé           Output: .propel/context/devops/security-reviews/review_*.md
+Γöé
+Γö£ΓöÇΓöÇ /create-figma-spec [IF UI impact]
+Γöé   Γöé   Output: figma_spec.md (UX requirements, screens)
+Γöé   Γöé   Output: designsystem.md (tokens, typography, colors)
+Γöé   Γöé
+Γöé   Γö£ΓöÇΓöÇ /generate-wireframe
+Γöé   Γöé       Output: wireframes/ (HTML wireframes, inventory)
+Γöé   Γöé
+Γöé   ΓööΓöÇΓöÇ /generate-figma
+Γöé           Output: Figma artifacts (structures, exports)
+Γöé
+ΓööΓöÇΓöÇ /create-test-plan [--scope full|critical|regression|feature:<name>]
+    Γöé   Output: test_plan_[feature].md (test cases, traceability)
+    Γöé
+    ΓööΓöÇΓöÇ /create-automation-test [--type feature|e2e|both]
+        Γöé   Output: tw_<feature>.md, e2e_<journey>.md (test workflow specifications)
+        Γöé
+        ΓööΓöÇΓöÇ /generate-playwright-scripts [--type feature|e2e|both]
                 Output: test-automation/ (Playwright TypeScript scripts, page objects)
 ```
 
@@ -269,46 +269,46 @@ For small enhancements where requirements are clear and no epic decomposition is
 
 ```
 /analyze-codebase
-│   Output: codeanalysis.md (architecture, patterns, debt)
-│
-├── /design-model [references codeanalysis.md]
-│   │   Output: models.md (UML diagrams, sequences)
-│   │
-│   └── /create-user-stories <enhancement-requirement>
-│       │   Output: us_XXX.md (stories, acceptance criteria)
-│       │
-│       ├── /plan-development-tasks <us_XXX.md>
-│       │   │   Output: task_XXX.md (implementation tasks)
-│       │   │
-│       │   └── /implement-tasks <task_XXX.md>
-│       │       │   Output: Source code (added/updated files)
-│       │       │
-│       │       ├── /analyze-implementation <task_XXX.md>
-│       │       │       Output: Console (gap analysis, verdict)
-│       │       │
-│       │       ├── /analyze-ux [IF UI impact]
-│       │       │       Output: ux-analysis.md (accessibility, compliance)
-│       │       │
-│       │       ├── /review-code
-│       │       │       Output: review_<timestamp>.md (findings, recommendations)
-│       │       │
-│       │       └── /pull-request
-│       │               Output: PR (GitHub/Azure DevOps)
-│       │
-│       └── /plan-unit-tests <us_XXX>
-│           │   Output: test_plan_XXX.md (test cases, coverage)
-│           │
-│           └── /implement-tasks <test_plan_XXX.md>
-│                   Output: Source code (added/updated files)
-│
-└── /create-figma-spec [IF UI impact]
-    │   Output: figma_spec.md (UX requirements, screens)
-    │   Output: designsystem.md (tokens, typography, colors)
-    │
-    ├── /generate-wireframe
-    │       Output: wireframes/ (HTML wireframes, inventory)
-    │
-    └── /generate-figma
+Γöé   Output: codeanalysis.md (architecture, patterns, debt)
+Γöé
+Γö£ΓöÇΓöÇ /design-model [references codeanalysis.md]
+Γöé   Γöé   Output: models.md (UML diagrams, sequences)
+Γöé   Γöé
+Γöé   ΓööΓöÇΓöÇ /create-user-stories <enhancement-requirement>
+Γöé       Γöé   Output: us_XXX.md (stories, acceptance criteria)
+Γöé       Γöé
+Γöé       Γö£ΓöÇΓöÇ /plan-development-tasks <us_XXX.md>
+Γöé       Γöé   Γöé   Output: task_XXX.md (implementation tasks)
+Γöé       Γöé   Γöé
+Γöé       Γöé   ΓööΓöÇΓöÇ /implement-tasks <task_XXX.md>
+Γöé       Γöé       Γöé   Output: Source code (added/updated files)
+Γöé       Γöé       Γöé
+Γöé       Γöé       Γö£ΓöÇΓöÇ /analyze-implementation <task_XXX.md>
+Γöé       Γöé       Γöé       Output: Console (gap analysis, verdict)
+Γöé       Γöé       Γöé
+Γöé       Γöé       Γö£ΓöÇΓöÇ /analyze-ux [IF UI impact]
+Γöé       Γöé       Γöé       Output: ux-analysis.md (accessibility, compliance)
+Γöé       Γöé       Γöé
+Γöé       Γöé       Γö£ΓöÇΓöÇ /review-code
+Γöé       Γöé       Γöé       Output: review_<timestamp>.md (findings, recommendations)
+Γöé       Γöé       Γöé
+Γöé       Γöé       ΓööΓöÇΓöÇ /pull-request
+Γöé       Γöé               Output: PR (GitHub/Azure DevOps)
+Γöé       Γöé
+Γöé       ΓööΓöÇΓöÇ /plan-unit-tests <us_XXX>
+Γöé           Γöé   Output: test_plan_XXX.md (test cases, coverage)
+Γöé           Γöé
+Γöé           ΓööΓöÇΓöÇ /implement-tasks <test_plan_XXX.md>
+Γöé                   Output: Source code (added/updated files)
+Γöé
+ΓööΓöÇΓöÇ /create-figma-spec [IF UI impact]
+    Γöé   Output: figma_spec.md (UX requirements, screens)
+    Γöé   Output: designsystem.md (tokens, typography, colors)
+    Γöé
+    Γö£ΓöÇΓöÇ /generate-wireframe
+    Γöé       Output: wireframes/ (HTML wireframes, inventory)
+    Γöé
+    ΓööΓöÇΓöÇ /generate-figma
             Output: Figma artifacts (structures, exports)
 ```
 
@@ -318,67 +318,67 @@ For larger enhancements requiring epic breakdown but not full requirements speci
 
 ```
 /analyze-codebase
-│   Output: codeanalysis.md (architecture, patterns, debt)
-│
-├── /design-model [references codeanalysis.md]
-│   │   Output: models.md (UML diagrams, sequences)
-│   │
-│   ├── /create-epics <enhancement-feature.md>
-│   │   │   Output: epics.md (epic decomposition, mappings) [NO EP-TECH]
-│   │   │
-│   │   └── /create-user-stories <EP-XXX>
-│   │       │   Output: us_XXX.md (stories, acceptance criteria)
-│   │       │
-│   │       ├── /plan-development-tasks <us_XXX.md>
-│   │       │   │   Output: task_XXX.md (implementation tasks)
-│   │       │   │
-│   │       │   └── /implement-tasks <task_XXX.md>
-│   │       │       │   Output: Source code (added/updated files)
-│   │       │       │
-│   │       │       ├── /analyze-implementation <task_XXX.md>
-│   │       │       │       Output: Console (gap analysis, verdict)
-│   │       │       │
-│   │       │       ├── /analyze-ux [IF UI impact]
-│   │       │       │       Output: ux-analysis.md (accessibility, compliance)
-│   │       │       │
-│   │       │       ├── /review-code
-│   │       │       │       Output: review_<timestamp>.md (findings, recommendations)
-│   │       │       │
-│   │       │       └── /pull-request
-│   │       │               Output: PR (GitHub/Azure DevOps)
-│   │       │
-│   │       └── /plan-unit-tests <us_XXX>
-│   │           │   Output: test_plan_XXX.md (test cases, coverage)
-│   │           │
-│   │           └── /implement-tasks <test_plan_XXX.md>
-│   │                   Output: Source code (added/updated files)
-│   │
-│   ├── /create-sprint-plan [requires epics.md, us_*.md]
-│   │       Output: sprint_plan.md (dependency-ordered sprints, sprint goals, critical path)
-│   │
-│   ├── /plan-cloud-infrastructure
-│   │   │   Output: .propel/context/devops/infra-spec.md
-│   │   │
-│   │   └── /create-iac
-│   │           Output: .propel/context/iac/<provider>/terraform/
-│   │
-│   ├── /plan-cicd-pipeline
-│   │   │   Output: .propel/context/devops/cicd-spec.md
-│   │   │
-│   │   └── /create-pipeline-scripts
-│   │           Output: .propel/context/pipelines/github-actions/
-│   │
-│   └── /review-devops-security
-│           Output: .propel/context/devops/security-reviews/review_*.md
-│
-└── /create-figma-spec [IF UI impact]
-    │   Output: figma_spec.md (UX requirements, screens)
-    │   Output: designsystem.md (tokens, typography, colors)
-    │
-    ├── /generate-wireframe
-    │       Output: wireframes/ (HTML wireframes, inventory)
-    │
-    └── /generate-figma
+Γöé   Output: codeanalysis.md (architecture, patterns, debt)
+Γöé
+Γö£ΓöÇΓöÇ /design-model [references codeanalysis.md]
+Γöé   Γöé   Output: models.md (UML diagrams, sequences)
+Γöé   Γöé
+Γöé   Γö£ΓöÇΓöÇ /create-epics <enhancement-feature.md>
+Γöé   Γöé   Γöé   Output: epics.md (epic decomposition, mappings) [NO EP-TECH]
+Γöé   Γöé   Γöé
+Γöé   Γöé   ΓööΓöÇΓöÇ /create-user-stories <EP-XXX>
+Γöé   Γöé       Γöé   Output: us_XXX.md (stories, acceptance criteria)
+Γöé   Γöé       Γöé
+Γöé   Γöé       Γö£ΓöÇΓöÇ /plan-development-tasks <us_XXX.md>
+Γöé   Γöé       Γöé   Γöé   Output: task_XXX.md (implementation tasks)
+Γöé   Γöé       Γöé   Γöé
+Γöé   Γöé       Γöé   ΓööΓöÇΓöÇ /implement-tasks <task_XXX.md>
+Γöé   Γöé       Γöé       Γöé   Output: Source code (added/updated files)
+Γöé   Γöé       Γöé       Γöé
+Γöé   Γöé       Γöé       Γö£ΓöÇΓöÇ /analyze-implementation <task_XXX.md>
+Γöé   Γöé       Γöé       Γöé       Output: Console (gap analysis, verdict)
+Γöé   Γöé       Γöé       Γöé
+Γöé   Γöé       Γöé       Γö£ΓöÇΓöÇ /analyze-ux [IF UI impact]
+Γöé   Γöé       Γöé       Γöé       Output: ux-analysis.md (accessibility, compliance)
+Γöé   Γöé       Γöé       Γöé
+Γöé   Γöé       Γöé       Γö£ΓöÇΓöÇ /review-code
+Γöé   Γöé       Γöé       Γöé       Output: review_<timestamp>.md (findings, recommendations)
+Γöé   Γöé       Γöé       Γöé
+Γöé   Γöé       Γöé       ΓööΓöÇΓöÇ /pull-request
+Γöé   Γöé       Γöé               Output: PR (GitHub/Azure DevOps)
+Γöé   Γöé       Γöé
+Γöé   Γöé       ΓööΓöÇΓöÇ /plan-unit-tests <us_XXX>
+Γöé   Γöé           Γöé   Output: test_plan_XXX.md (test cases, coverage)
+Γöé   Γöé           Γöé
+Γöé   Γöé           ΓööΓöÇΓöÇ /implement-tasks <test_plan_XXX.md>
+Γöé   Γöé                   Output: Source code (added/updated files)
+Γöé   Γöé
+Γöé   Γö£ΓöÇΓöÇ /create-sprint-plan [requires epics.md, us_*.md]
+Γöé   Γöé       Output: sprint_plan.md (dependency-ordered sprints, sprint goals, critical path)
+Γöé   Γöé
+Γöé   Γö£ΓöÇΓöÇ /plan-cloud-infrastructure
+Γöé   Γöé   Γöé   Output: .propel/context/devops/infra-spec.md
+Γöé   Γöé   Γöé
+Γöé   Γöé   ΓööΓöÇΓöÇ /create-iac
+Γöé   Γöé           Output: .propel/context/iac/<provider>/terraform/
+Γöé   Γöé
+Γöé   Γö£ΓöÇΓöÇ /plan-cicd-pipeline
+Γöé   Γöé   Γöé   Output: .propel/context/devops/cicd-spec.md
+Γöé   Γöé   Γöé
+Γöé   Γöé   ΓööΓöÇΓöÇ /create-pipeline-scripts
+Γöé   Γöé           Output: .propel/context/pipelines/github-actions/
+Γöé   Γöé
+Γöé   ΓööΓöÇΓöÇ /review-devops-security
+Γöé           Output: .propel/context/devops/security-reviews/review_*.md
+Γöé
+ΓööΓöÇΓöÇ /create-figma-spec [IF UI impact]
+    Γöé   Output: figma_spec.md (UX requirements, screens)
+    Γöé   Output: designsystem.md (tokens, typography, colors)
+    Γöé
+    Γö£ΓöÇΓöÇ /generate-wireframe
+    Γöé       Output: wireframes/ (HTML wireframes, inventory)
+    Γöé
+    ΓööΓöÇΓöÇ /generate-figma
             Output: Figma artifacts (structures, exports)
 ```
 
@@ -388,85 +388,85 @@ For major enhancements requiring complete requirements specification and archite
 
 ```
 /analyze-codebase
-│   Output: codeanalysis.md (architecture, patterns, debt)
-│
-└── /create-spec <enhancement-scope.md>
-    │   Output: spec.md (functional requirements, use cases)
-    │
-    ├── /design-architecture
-    │   │   Output: design.md (non-functional, technical, data requirements)
-    │   │
-    │   ├── /design-model
-    │   │   │   Output: models.md (UML diagrams, sequences)
-    │   │   │
-    │   │   └── /create-epics
-    │   │       │   Output: epics.md (epic decomposition, mappings) [NO EP-TECH]
-    │   │       │
-    │   │       └── /create-user-stories <EP-XXX>
-    │   │           │   Output: us_XXX.md (stories, acceptance criteria)
-    │   │           │
-    │   │           ├── /plan-development-tasks <us_XXX.md>
-    │   │           │   │   Output: task_XXX.md (implementation tasks)
-    │   │           │   │
-    │   │           │   └── /implement-tasks <task_XXX.md>
-    │   │           │       │   Output: Source code (added/updated files)
-    │   │           │       │
-    │   │           │       ├── /analyze-implementation <task_XXX.md>
-    │   │           │       │       Output: Console (gap analysis, verdict)
-    │   │           │       │
-    │   │           │       ├── /analyze-ux [IF UI impact]
-    │   │           │       │       Output: ux-analysis.md (accessibility, compliance)
-    │   │           │       │
-    │   │           │       ├── /review-code
-    │   │           │       │       Output: review_<timestamp>.md (findings, recommendations)
-    │   │           │       │
-    │   │           │       └── /pull-request
-    │   │           │               Output: PR (GitHub/Azure DevOps)
-    │   │           │
-    │   │           └── /plan-unit-tests <us_XXX>
-    │   │               │   Output: test_plan_XXX.md (test cases, coverage)
-    │   │               │
-    │   │               └── /implement-tasks <test_plan_XXX.md>
-    │   │                       Output: Source code (added/updated files)
-    │   │
-    │   ├── /create-project-plan
-    │   │   │   Output: project_plan.md (scope, milestones, cost baseline, risk register, team composition)
-    │   │   │
-    │   │   └── /create-sprint-plan [requires epics.md, us_*.md]
-    │   │           Output: sprint_plan.md (dependency-ordered sprints, sprint goals, critical path)
-    │   │
-    │   ├── /plan-cloud-infrastructure
-    │   │   │   Output: .propel/context/devops/infra-spec.md
-    │   │   │
-    │   │   └── /create-iac
-    │   │           Output: .propel/context/iac/<provider>/terraform/
-    │   │
-    │   ├── /plan-cicd-pipeline
-    │   │   │   Output: .propel/context/devops/cicd-spec.md
-    │   │   │
-    │   │   └── /create-pipeline-scripts
-    │   │           Output: .propel/context/pipelines/github-actions/
-    │   │
-    │   └── /review-devops-security
-    │           Output: .propel/context/devops/security-reviews/review_*.md
-    │
-    ├── /create-figma-spec [IF UI impact]
-    │   │   Output: figma_spec.md (UX requirements, screens)
-    │   │   Output: designsystem.md (tokens, typography, colors)
-    │   │
-    │   ├── /generate-wireframe
-    │   │       Output: wireframes/ (HTML wireframes, inventory)
-    │   │
-    │   └── /generate-figma
-    │           Output: Figma artifacts (structures, exports)
-    │
-    └── /create-test-plan [--scope full|critical|regression|feature:<name>]
-        │   Output: test_plan_[feature].md (test cases, traceability)
-        │
-        └── /create-automation-test [--type feature|e2e|both]
-            │   Output: tw_<feature>.md, e2e_<journey>.md (test workflow specifications)
-            │
-            └── /generate-playwright-scripts [--type feature|e2e|both]
+Γöé   Output: codeanalysis.md (architecture, patterns, debt)
+Γöé
+ΓööΓöÇΓöÇ /create-spec <enhancement-scope.md>
+    Γöé   Output: spec.md (functional requirements, use cases)
+    Γöé
+    Γö£ΓöÇΓöÇ /design-architecture
+    Γöé   Γöé   Output: design.md (non-functional, technical, data requirements)
+    Γöé   Γöé
+    Γöé   Γö£ΓöÇΓöÇ /design-model
+    Γöé   Γöé   Γöé   Output: models.md (UML diagrams, sequences)
+    Γöé   Γöé   Γöé
+    Γöé   Γöé   ΓööΓöÇΓöÇ /create-epics
+    Γöé   Γöé       Γöé   Output: epics.md (epic decomposition, mappings) [NO EP-TECH]
+    Γöé   Γöé       Γöé
+    Γöé   Γöé       ΓööΓöÇΓöÇ /create-user-stories <EP-XXX>
+    Γöé   Γöé           Γöé   Output: us_XXX.md (stories, acceptance criteria)
+    Γöé   Γöé           Γöé
+    Γöé   Γöé           Γö£ΓöÇΓöÇ /plan-development-tasks <us_XXX.md>
+    Γöé   Γöé           Γöé   Γöé   Output: task_XXX.md (implementation tasks)
+    Γöé   Γöé           Γöé   Γöé
+    Γöé   Γöé           Γöé   ΓööΓöÇΓöÇ /implement-tasks <task_XXX.md>
+    Γöé   Γöé           Γöé       Γöé   Output: Source code (added/updated files)
+    Γöé   Γöé           Γöé       Γöé
+    Γöé   Γöé           Γöé       Γö£ΓöÇΓöÇ /analyze-implementation <task_XXX.md>
+    Γöé   Γöé           Γöé       Γöé       Output: Console (gap analysis, verdict)
+    Γöé   Γöé           Γöé       Γöé
+    Γöé   Γöé           Γöé       Γö£ΓöÇΓöÇ /analyze-ux [IF UI impact]
+    Γöé   Γöé           Γöé       Γöé       Output: ux-analysis.md (accessibility, compliance)
+    Γöé   Γöé           Γöé       Γöé
+    Γöé   Γöé           Γöé       Γö£ΓöÇΓöÇ /review-code
+    Γöé   Γöé           Γöé       Γöé       Output: review_<timestamp>.md (findings, recommendations)
+    Γöé   Γöé           Γöé       Γöé
+    Γöé   Γöé           Γöé       ΓööΓöÇΓöÇ /pull-request
+    Γöé   Γöé           Γöé               Output: PR (GitHub/Azure DevOps)
+    Γöé   Γöé           Γöé
+    Γöé   Γöé           ΓööΓöÇΓöÇ /plan-unit-tests <us_XXX>
+    Γöé   Γöé               Γöé   Output: test_plan_XXX.md (test cases, coverage)
+    Γöé   Γöé               Γöé
+    Γöé   Γöé               ΓööΓöÇΓöÇ /implement-tasks <test_plan_XXX.md>
+    Γöé   Γöé                       Output: Source code (added/updated files)
+    Γöé   Γöé
+    Γöé   Γö£ΓöÇΓöÇ /create-project-plan
+    Γöé   Γöé   Γöé   Output: project_plan.md (scope, milestones, cost baseline, risk register, team composition)
+    Γöé   Γöé   Γöé
+    Γöé   Γöé   ΓööΓöÇΓöÇ /create-sprint-plan [requires epics.md, us_*.md]
+    Γöé   Γöé           Output: sprint_plan.md (dependency-ordered sprints, sprint goals, critical path)
+    Γöé   Γöé
+    Γöé   Γö£ΓöÇΓöÇ /plan-cloud-infrastructure
+    Γöé   Γöé   Γöé   Output: .propel/context/devops/infra-spec.md
+    Γöé   Γöé   Γöé
+    Γöé   Γöé   ΓööΓöÇΓöÇ /create-iac
+    Γöé   Γöé           Output: .propel/context/iac/<provider>/terraform/
+    Γöé   Γöé
+    Γöé   Γö£ΓöÇΓöÇ /plan-cicd-pipeline
+    Γöé   Γöé   Γöé   Output: .propel/context/devops/cicd-spec.md
+    Γöé   Γöé   Γöé
+    Γöé   Γöé   ΓööΓöÇΓöÇ /create-pipeline-scripts
+    Γöé   Γöé           Output: .propel/context/pipelines/github-actions/
+    Γöé   Γöé
+    Γöé   ΓööΓöÇΓöÇ /review-devops-security
+    Γöé           Output: .propel/context/devops/security-reviews/review_*.md
+    Γöé
+    Γö£ΓöÇΓöÇ /create-figma-spec [IF UI impact]
+    Γöé   Γöé   Output: figma_spec.md (UX requirements, screens)
+    Γöé   Γöé   Output: designsystem.md (tokens, typography, colors)
+    Γöé   Γöé
+    Γöé   Γö£ΓöÇΓöÇ /generate-wireframe
+    Γöé   Γöé       Output: wireframes/ (HTML wireframes, inventory)
+    Γöé   Γöé
+    Γöé   ΓööΓöÇΓöÇ /generate-figma
+    Γöé           Output: Figma artifacts (structures, exports)
+    Γöé
+    ΓööΓöÇΓöÇ /create-test-plan [--scope full|critical|regression|feature:<name>]
+        Γöé   Output: test_plan_[feature].md (test cases, traceability)
+        Γöé
+        ΓööΓöÇΓöÇ /create-automation-test [--type feature|e2e|both]
+            Γöé   Output: tw_<feature>.md, e2e_<journey>.md (test workflow specifications)
+            Γöé
+            ΓööΓöÇΓöÇ /generate-playwright-scripts [--type feature|e2e|both]
                     Output: test-automation/ (Playwright TypeScript scripts, page objects)
 ```
 
@@ -474,21 +474,21 @@ For major enhancements requiring complete requirements specification and archite
 
 ```
 /plan-bug-resolution <bug-report.md>
-│   Output: task_XXX.md (root cause, fix tasks)
-│
-└── /implement-tasks <task_XXX.md>
-    │   Output: Source code (bug fixes)
-    │
-    ├── /analyze-implementation <task_XXX.md>
-    │       Output: Console (gap analysis, verdict)
-    │
-    ├── /analyze-ux [IF UI impact]
-    │       Output: ux-analysis.md (accessibility, compliance)
-    │
-    ├── /review-code
-    │       Output: review_<timestamp>.md (findings, recommendations)
-    │
-    └── /pull-request
+Γöé   Output: task_XXX.md (root cause, fix tasks)
+Γöé
+ΓööΓöÇΓöÇ /implement-tasks <task_XXX.md>
+    Γöé   Output: Source code (bug fixes)
+    Γöé
+    Γö£ΓöÇΓöÇ /analyze-implementation <task_XXX.md>
+    Γöé       Output: Console (gap analysis, verdict)
+    Γöé
+    Γö£ΓöÇΓöÇ /analyze-ux [IF UI impact]
+    Γöé       Output: ux-analysis.md (accessibility, compliance)
+    Γöé
+    Γö£ΓöÇΓöÇ /review-code
+    Γöé       Output: review_<timestamp>.md (findings, recommendations)
+    Γöé
+    ΓööΓöÇΓöÇ /pull-request
             Output: PR (GitHub/Azure DevOps)
 ```
 
@@ -499,6 +499,70 @@ For major enhancements requiring complete requirements specification and archite
     Output: mvp/ (working prototype)
     Constraint: 80-hour timebox (priority-based scoping if exceeds budget)
 ```
+
+## Database Setup
+
+The backend API uses PostgreSQL 16 with the pgvector extension for 768-dimension embedding storage and cosine similarity search.
+
+### Prerequisites
+
+1. Install PostgreSQL 16:
+     ```powershell
+     winget install PostgreSQL.PostgreSQL
+     ```
+2. Install pgvector extension (version 0.7 or later):
+     - Option A: Build from source: https://github.com/pgvector/pgvector#installation
+     - Option B: Use Windows binaries: https://github.com/pgvector/pgvector/releases
+
+### Create Local Database and User
+
+Run in `psql` as a PostgreSQL superuser:
+
+```sql
+CREATE USER propeliq_user WITH PASSWORD 'your_password';
+CREATE DATABASE propeliq_dev OWNER propeliq_user;
+GRANT ALL PRIVILEGES ON DATABASE propeliq_dev TO propeliq_user;
+```
+
+Update local connection string in `src/PropelIQ.Api/appsettings.Development.json`:
+
+```json
+{
+    "ConnectionStrings": {
+        "DefaultConnection": "Host=localhost;Port=5432;Database=propeliq_dev;Username=propeliq_user;Password=YOUR_PASSWORD_HERE"
+    }
+}
+```
+
+### Apply EF Core Migrations
+
+```powershell
+dotnet ef database update --project src/PropelIQ.Api --startup-project src/PropelIQ.Api
+```
+
+### Verify pgvector Extension and 768-Dimension Operations
+
+Run in `psql` against `propeliq_dev`:
+
+```sql
+SELECT extversion FROM pg_extension WHERE extname = 'vector';
+
+CREATE TEMP TABLE _pgvector_smoke_test (id serial, embedding vector(768));
+
+INSERT INTO _pgvector_smoke_test (embedding)
+VALUES ('[' || array_to_string(array_fill(0.1::float4, ARRAY[768]), ',') || ']');
+
+SELECT id, embedding <=> '[' || array_to_string(array_fill(0.1::float4, ARRAY[768]), ',') || ']' AS cosine_distance
+FROM _pgvector_smoke_test
+ORDER BY cosine_distance
+LIMIT 1;
+
+DROP TABLE _pgvector_smoke_test;
+```
+
+Expected result:
+- `extversion` is `0.7.x` or later
+- cosine query returns one row with distance near `0.0`
 
 ---
 
