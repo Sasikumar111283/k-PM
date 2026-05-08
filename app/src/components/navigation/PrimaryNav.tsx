@@ -42,9 +42,21 @@ const navItems: NavItem[] = [
     roles: ['Staff'],
   },
   {
+    id: 'staff-reminder-configurations',
+    label: 'Reminder Configuration',
+    path: '/staff/reminder-configurations',
+    roles: ['Staff'],
+  },
+  {
     id: 'admin-dashboard',
     label: 'User Management',
     path: '/admin/dashboard',
+    roles: ['Admin'],
+  },
+  {
+    id: 'admin-reminder-configurations',
+    label: 'Reminder Configuration',
+    path: '/admin/reminder-configurations',
     roles: ['Admin'],
   },
 ]

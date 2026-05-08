@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_032"
 epic: "EP-005"
 layer: "Backend"
-status: "Not Started"
+status: "Completed"
 estimated_effort_hours: 7
 created: "2026-05-06"
 ---
@@ -152,20 +152,20 @@ dotnet test
 ```
 
 ## Implementation Validation Strategy
-- [ ] dotnet build succeeds for src/PropelIQ.Api
-- [ ] AI-confirmed fields are returned in manual-compatible snapshot format
-- [ ] Manual entries are returned as resumable AI-context snapshot data
-- [ ] Repeated switching does not duplicate or corrupt intake values
-- [ ] Unmappable fields are excluded and surfaced as non-blocking notes
-- [ ] Interrupted sessions can restore latest intake snapshot
-- [ ] No final IntakeRecord is created by mode switching alone
+- [x] dotnet build succeeds for src/PropelIQ.Api
+- [x] AI-confirmed fields are returned in manual-compatible snapshot format
+- [x] Manual entries are returned as resumable AI-context snapshot data
+- [x] Repeated switching does not duplicate or corrupt intake values
+- [x] Unmappable fields are excluded and surfaced as non-blocking notes
+- [x] Interrupted sessions can restore latest intake snapshot
+- [x] No final IntakeRecord is created by mode switching alone
 
 ## Implementation Checklist
-- [ ] Add canonical intake snapshot contracts
-- [ ] Implement AI-to-manual transition endpoint
-- [ ] Implement manual-to-AI transition endpoint
-- [ ] Add mismatch-note generation for unmappable fields
-- [ ] Add deduplication and zero-data-loss rules
-- [ ] Add restore support for interrupted sessions
-- [ ] Keep mode switching separate from final submit persistence
-- [ ] Build and verify repeated toggle integrity
+- [x] Add canonical intake snapshot contracts
+- [x] Implement AI-to-manual transition endpoint
+- [x] Implement manual-to-AI transition endpoint
+- [x] Add mismatch-note generation for unmappable fields
+- [x] Add deduplication and zero-data-loss rules
+- [x] Add restore support for interrupted sessions
+- [x] Keep mode switching separate from final submit persistence
+- [x] Build and verify repeated toggle integrity

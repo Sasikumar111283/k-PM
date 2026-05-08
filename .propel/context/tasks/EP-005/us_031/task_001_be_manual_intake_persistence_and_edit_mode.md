@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_031"
 epic: "EP-005"
 layer: "Backend"
-status: "Not Started"
+status: "Completed"
 estimated_effort_hours: 7
 created: "2026-05-06"
 ---
@@ -153,20 +153,20 @@ dotnet test
 ```
 
 ## Implementation Validation Strategy
-- [ ] dotnet build succeeds for src/PropelIQ.Api
-- [ ] Manual intake load returns full structured field set
-- [ ] Submit creates IntakeRecord with `Source = Manual` and `IsConfirmedByPatient = true`
-- [ ] Missing required fields return descriptive validation errors without clearing valid values
-- [ ] Existing submitted intake loads in edit mode and updates `LastEditedAt` without duplicates
-- [ ] Manual intake remains available when AI pipeline is unavailable
-- [ ] No AI processing is triggered during manual form submit
+- [x] dotnet build succeeds for src/PropelIQ.Api
+- [x] Manual intake load returns full structured field set
+- [x] Submit creates IntakeRecord with `Source = Manual` and `IsConfirmedByPatient = true`
+- [x] Missing required fields return descriptive validation errors without clearing valid values
+- [x] Existing submitted intake loads in edit mode and updates `LastEditedAt` without duplicates
+- [x] Manual intake remains available when AI pipeline is unavailable
+- [x] No AI processing is triggered during manual form submit
 
 ## Implementation Checklist
-- [ ] Add manual intake DTOs matching shared intake schema
-- [ ] Add manual intake load and submit endpoints
-- [ ] Implement descriptive validation response handling
-- [ ] Implement create-or-update semantics per appointment
-- [ ] Persist `Source = Manual` and `LastEditedAt` correctly
-- [ ] Expose AI availability for manual-first activation
-- [ ] Ensure manual submit never invokes AI processing
-- [ ] Build and verify end-to-end manual intake behavior
+- [x] Add manual intake DTOs matching shared intake schema
+- [x] Add manual intake load and submit endpoints
+- [x] Implement descriptive validation response handling
+- [x] Implement create-or-update semantics per appointment
+- [x] Persist `Source = Manual` and `LastEditedAt` correctly
+- [x] Expose AI availability for manual-first activation
+- [x] Ensure manual submit never invokes AI processing
+- [x] Build and verify end-to-end manual intake behavior

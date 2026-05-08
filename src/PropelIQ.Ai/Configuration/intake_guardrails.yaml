@@ -1,0 +1,28 @@
+model:
+  name: llama3.1:8b
+  base_url: http://localhost:11434
+
+limits:
+  token_budget: 4096
+  chunk_token_size: 3000
+  timeout_seconds: 10
+
+confidence:
+  minimum_threshold: 0.70
+
+circuit_breaker:
+  failure_threshold: 3
+  window_seconds: 300
+  open_seconds: 120
+
+fallback:
+  timeout_message: The AI assistant is taking longer than expected.
+  unavailable_message: The AI assistant is currently unavailable.
+  rephrase_message: I could not confidently understand that. Please rephrase or use the manual form.
+  manual_form_cta: Use Manual Form
+
+audit:
+  redact_patterns:
+    - '\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b'
+    - '\\b(?:\\+?1[-. ]?)?(?:\\(?\\d{3}\\)?[-. ]?)\\d{3}[-. ]?\\d{4}\\b'
+    - '\\b\\d{3}-\\d{2}-\\d{4}\\b'

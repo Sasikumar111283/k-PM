@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using PropelIQ.Api.Infrastructure.Data;
+using PropelIQ.Api.Modules.CalendarSync.Services;
 using PropelIQ.Api.Modules.Scheduling.Entities;
 using PropelIQ.Api.Modules.Scheduling.Enums;
 using PropelIQ.Api.Modules.Scheduling.Models;
@@ -37,17 +38,20 @@ public sealed class AppointmentLifecycleService : IAppointmentLifecycleService
     private readonly PropelIQDbContext _dbContext;
     private readonly ISlotAvailabilityCacheService _slotAvailabilityCacheService;
     private readonly ISlotLifecycleService _slotLifecycleService;
+    private readonly ICalendarSyncService _calendarSyncService;
     private readonly ILogger<AppointmentLifecycleService> _logger;
 
     public AppointmentLifecycleService(
         PropelIQDbContext dbContext,
         ISlotAvailabilityCacheService slotAvailabilityCacheService,
         ISlotLifecycleService slotLifecycleService,
+        ICalendarSyncService calendarSyncService,
         ILogger<AppointmentLifecycleService> logger)
     {
         _dbContext = dbContext;
         _slotAvailabilityCacheService = slotAvailabilityCacheService;
         _slotLifecycleService = slotLifecycleService;
+        _calendarSyncService = calendarSyncService;
         _logger = logger;
     }
 
@@ -388,6 +392,11 @@ public sealed class AppointmentLifecycleService : IAppointmentLifecycleService
         {
             await _slotLifecycleService.CancelReservedReleaseAsync(replacementSlot.SlotId, cancellationToken);
             await _slotAvailabilityCacheService.InvalidateBySlotDateAsync(replacementSlot.StartDateTime, cancellationToken);
+            await _calendarSyncService.QueueReassignedSyncAsync(
+                originalAppointment.AppointmentId,
+                replacementAppointment.AppointmentId,
+                "rescheduled",
+                cancellationToken);
         }
         catch (Exception ex)
         {

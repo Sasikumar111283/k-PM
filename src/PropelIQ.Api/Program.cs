@@ -15,6 +15,7 @@ using PropelIQ.Api.Infrastructure.Jobs;
 using PropelIQ.Api.Infrastructure.Logging;
 using PropelIQ.Api.Infrastructure.Security;
 using PropelIQ.Api.Modules.Notifications;
+using PropelIQ.Api.Modules.CalendarSync;
 using PropelIQ.Api.Modules.Insurance.Services;
 using PropelIQ.Api.Modules.Risk;
 using PropelIQ.Api.Modules.Documents;
@@ -25,6 +26,7 @@ using PropelIQ.Api.Modules.UserManagement.Middleware;
 using PropelIQ.Api.Modules.UserManagement.Extensions;
 using PropelIQ.Api.Modules.UserManagement.Entities;
 using PropelIQ.Api.Modules.UserManagement.Services;
+using PropelIQ.Api.Modules.Intake;
 using PropelIQ.Api.Modules.Waitlist;
 using PropelIQ.Api.Modules.Waitlist.Jobs;
 using Microsoft.EntityFrameworkCore;
@@ -77,12 +79,16 @@ try
 
     builder.Services.AddControllers();
     builder.Services.AddSchedulingModule();
+    builder.Services.AddIntakeModule(builder.Configuration);
     builder.Services.AddRiskModule();
     builder.Services.AddSwapModule();
+    builder.Services.AddCalendarSyncModule();
     builder.Services.AddWaitlistModule();
     builder.Services.AddDocumentsModule();
     builder.Services.Configure<InsurancePreCheckOptions>(builder.Configuration.GetSection("InsurancePreCheck"));
     builder.Services.Configure<NoShowRiskRuleConfig>(builder.Configuration.GetSection("NoShowRisk"));
+    builder.Services.Configure<PropelIQ.Api.Modules.CalendarSync.Models.CalendarSyncOptions>(
+        builder.Configuration.GetSection("CalendarSync"));
     builder.Services.PostConfigure<InsurancePreCheckOptions>(options =>
     {
         options.LookupTimeoutSeconds = Math.Clamp(options.LookupTimeoutSeconds, 1, 10);

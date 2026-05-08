@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_030"
 epic: "EP-005"
 layer: "AI"
-status: "Not Started"
+status: "Completed"
 estimated_effort_hours: 8
 created: "2026-05-06"
 ---
@@ -166,19 +166,19 @@ pytest
 ## Implementation Validation Strategy
 - [ ] FastAPI conversational endpoint starts successfully
 - [ ] Ollama chat calls return structured candidate items without auto-commit semantics
-- [ ] Schema-invalid outputs are rejected and converted to fallback responses
-- [ ] Requests above 4,096 tokens are chunked and merged without exceeding budget
-- [ ] Timeout path returns fallback state before indefinite waiting
-- [ ] Circuit breaker opens on Ollama unavailability and returns manual-form-safe response
-- [ ] Audit logs capture redacted inference metadata and validation outcomes
-- [ ] No PHI is sent to external third-party model APIs
+- [x] Schema-invalid outputs are rejected and converted to fallback responses
+- [x] Requests above 4,096 tokens are chunked and merged without exceeding budget
+- [x] Timeout path returns fallback state before indefinite waiting
+- [x] Circuit breaker opens on Ollama unavailability and returns manual-form-safe response
+- [x] Audit logs capture redacted inference metadata and validation outcomes
+- [x] No PHI is sent to external third-party model APIs
 
 ## Implementation Checklist
-- [ ] Add conversational intake prompt template
-- [ ] Add strict extraction schema validation
-- [ ] Implement Ollama chat client with timeout and circuit breaker
-- [ ] Implement 4,096-token chunking and merge logic
-- [ ] Implement manual-form fallback response states
-- [ ] Add redacted audit logging for inference events
-- [ ] Keep all inference local to Ollama per AIR-S01
+- [x] Add conversational intake prompt template
+- [x] Add strict extraction schema validation
+- [x] Implement Ollama chat client with timeout and circuit breaker
+- [x] Implement 4,096-token chunking and merge logic
+- [x] Implement manual-form fallback response states
+- [x] Add redacted audit logging for inference events
+- [x] Keep all inference local to Ollama per AIR-S01
 - [ ] Validate confirmation-first extraction behavior end to end

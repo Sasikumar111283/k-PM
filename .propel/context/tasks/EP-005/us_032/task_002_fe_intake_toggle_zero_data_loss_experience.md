@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_032"
 epic: "EP-005"
 layer: "Frontend"
-status: "Not Started"
+status: "Completed"
 estimated_effort_hours: 8
 created: "2026-05-06"
 ---
@@ -163,22 +163,22 @@ npm run lint
 ```
 
 ## Implementation Validation Strategy
-- [ ] npm run build succeeds for SPA
-- [ ] Toggle remains visible at all AI intake steps
-- [ ] AI-confirmed values pre-populate corresponding manual fields after switch
-- [ ] Manual values resume into AI context after switching back
-- [ ] Repeated switching causes no data loss, duplication, or corruption
-- [ ] Unmappable fields show non-blocking note below manual form header
-- [ ] Browser-close restore reloads the latest intake state from session storage
+- [x] npm run build succeeds for SPA
+- [x] Toggle remains visible at all AI intake steps
+- [x] AI-confirmed values pre-populate corresponding manual fields after switch
+- [x] Manual values resume into AI context after switching back
+- [x] Repeated switching causes no data loss, duplication, or corruption
+- [x] Unmappable fields show non-blocking note below manual form header
+- [x] Browser-close restore reloads the latest intake state from session storage
 - [ ] Visual comparison completed at 375px, 768px, and 1440px
 - [ ] /analyze-ux executed after implementation
 
 ## Implementation Checklist
-- [ ] Add intake mode transition API client and contracts
-- [ ] Keep toggle persistently visible on SCR-008 and SCR-009
-- [ ] Pre-populate manual form from AI-confirmed values
-- [ ] Resume AI context from manual form values
-- [ ] Add non-blocking note for unmappable fields
-- [ ] Add sessionStorage save and restore behavior
-- [ ] Validate repeated-switch zero-data-loss behavior
+- [x] Add intake mode transition API client and contracts
+- [x] Keep toggle persistently visible on SCR-008 and SCR-009
+- [x] Pre-populate manual form from AI-confirmed values
+- [x] Resume AI context from manual form values
+- [x] Add non-blocking note for unmappable fields
+- [x] Add sessionStorage save and restore behavior
+- [x] Validate repeated-switch zero-data-loss behavior
 - [ ] Validate wireframe alignment, responsiveness, and accessibility

@@ -1,11 +1,14 @@
 using System.Net;
+using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using PropelIQ.Api.Infrastructure.Data;
 using PropelIQ.Api.Modules.Notifications.Adapters;
 using PropelIQ.Api.Modules.Documents.Models;
 using PropelIQ.Api.Modules.Notifications.Entities;
 using PropelIQ.Api.Modules.Notifications.Enums;
+using PropelIQ.Api.Modules.Notifications.Models;
 using PropelIQ.Api.Modules.Scheduling.Entities;
+using PropelIQ.Api.Modules.Scheduling.Enums;
 using PropelIQ.Api.Modules.UserManagement.Entities;
 using PropelIQ.Api.Modules.Waitlist.Entities;
 
@@ -32,6 +35,7 @@ public interface INotificationDispatchService
         int reminderIntervalHours,
         bool isHighRiskExtra,
         string attemptContext,
+        string? templateSnapshot,
         CancellationToken cancellationToken = default);
 
     Task<NotificationResult> SendAppointmentConfirmationEmailAsync(
@@ -43,6 +47,9 @@ public interface INotificationDispatchService
 
 public sealed class NotificationDispatchService : INotificationDispatchService
 {
+    private static readonly Regex MergeTokenRegex =
+        new(@"\{\{\s*(?<token>[a-zA-Z0-9_]+)\s*\}\}", RegexOptions.Compiled);
+
     private readonly IDbContextFactory<PropelIQDbContext> _dbContextFactory;
     private readonly IConfiguration _configuration;
     private readonly IEmailAdapter _emailAdapter;
@@ -156,6 +163,7 @@ public sealed class NotificationDispatchService : INotificationDispatchService
         int reminderIntervalHours,
         bool isHighRiskExtra,
         string attemptContext,
+        string? templateSnapshot,
         CancellationToken cancellationToken = default)
     {
         await using var dbContext = await _dbContextFactory.CreateDbContextAsync(cancellationToken);
@@ -181,18 +189,72 @@ public sealed class NotificationDispatchService : INotificationDispatchService
                 Error: "APPOINTMENT_NOT_FOUND");
         }
 
+        if (appointment.Status != AppointmentStatus.Confirmed)
+        {
+            return new NotificationResult(
+                Success: false,
+                Channel: channel.ToString(),
+                Recipient: string.Empty,
+                Status: "Skipped",
+                AttemptCount: 0,
+                Error: "APPOINTMENT_NOT_CONFIRMED");
+        }
+
         var slotStartUtc = DateTime.SpecifyKind(appointment.Slot.StartDateTime, DateTimeKind.Utc);
+        var cancellationLink = BuildCancellationLink(appointment.AppointmentId);
+        var rescheduleLink = BuildRescheduleLink(appointment.AppointmentId);
+        var patientName = string.Join(' ', new[] { appointment.Patient.FirstName, appointment.Patient.LastName }
+            .Where(value => !string.IsNullOrWhiteSpace(value))).Trim();
+        var resolvedPatientName = string.IsNullOrWhiteSpace(patientName)
+            ? appointment.Patient.Email ?? "Patient"
+            : patientName;
+
+        var tokenValues = BuildReminderTokenValues(
+            appointment,
+            slotStartUtc,
+            resolvedPatientName,
+            cancellationLink,
+            rescheduleLink,
+            reminderIntervalHours);
+
+        var resolvedTemplate = await ResolveReminderTemplateAsync(
+            dbContext,
+            appointment,
+            channel,
+            reminderIntervalHours,
+            templateSnapshot,
+            cancellationToken);
+
         var reminderSubject = "Appointment reminder";
-        var reminderHtmlBody = $"""
+        var defaultReminderHtmlBody = $"""
             <p>This is a reminder for your upcoming appointment.</p>
             <p><strong>Appointment:</strong> {appointment.AppointmentId}</p>
             <p><strong>Start:</strong> {slotStartUtc:u}</p>
             <p><strong>Type:</strong> {appointment.AppointmentType}</p>
             <p><strong>Reminder window:</strong> {reminderIntervalHours} hour(s) before start.</p>
+            <p><a href=\"{WebUtility.HtmlEncode(cancellationLink)}\">Cancel appointment</a></p>
+            <p><a href=\"{WebUtility.HtmlEncode(rescheduleLink)}\">Reschedule appointment</a></p>
             """;
+        var reminderHtmlBody = string.IsNullOrWhiteSpace(resolvedTemplate)
+            ? defaultReminderHtmlBody
+            : RenderReminderTemplate(
+                resolvedTemplate,
+                tokenValues,
+                appointmentId,
+                NotificationChannel.Email,
+                htmlEncodeValues: true);
 
-        var reminderSmsBody =
-            $"PropelIQ reminder: appointment {appointment.AppointmentId} starts at {slotStartUtc:u} ({reminderIntervalHours}h reminder).";
+        var defaultReminderSmsBody =
+            $"PropelIQ reminder: {appointment.AppointmentType} appointment {appointment.AppointmentId} starts at {slotStartUtc:u} " +
+            $"({reminderIntervalHours}h reminder). Cancel: {cancellationLink}";
+        var reminderSmsBody = string.IsNullOrWhiteSpace(resolvedTemplate)
+            ? defaultReminderSmsBody
+            : RenderReminderTemplate(
+                resolvedTemplate,
+                tokenValues,
+                appointmentId,
+                NotificationChannel.SMS,
+                htmlEncodeValues: false);
 
         if (channel == NotificationChannel.Email)
         {
@@ -238,24 +300,17 @@ public sealed class NotificationDispatchService : INotificationDispatchService
 
         if (string.IsNullOrWhiteSpace(appointment.Patient.PhoneNumber))
         {
-            var phoneMissingResult = new NotificationResult(
+            _logger.LogInformation(
+                "SMS reminder skipped for appointment {AppointmentId} because patient phone number is missing.",
+                appointmentId);
+
+            return new NotificationResult(
                 Success: false,
                 Channel: "SMS",
                 Recipient: string.Empty,
-                Status: "Failed",
+                Status: "Skipped",
                 AttemptCount: 0,
                 Error: "PATIENT_PHONE_MISSING");
-
-            await WriteReminderNotificationLogAsync(
-                appointmentId,
-                NotificationChannel.SMS,
-                phoneMissingResult,
-                reminderIntervalHours,
-                isHighRiskExtra,
-                attemptContext,
-                cancellationToken);
-
-            return phoneMissingResult;
         }
 
         var smsResult = await _smsAdapter.SendAsync(
@@ -439,6 +494,98 @@ public sealed class NotificationDispatchService : INotificationDispatchService
     {
         var baseUrl = (_configuration["Registration:BaseUrl"] ?? string.Empty).TrimEnd('/');
         return $"{baseUrl}/patient/appointments/confirm?slotId={Uri.EscapeDataString(slotId.ToString())}&waitlistEntryId={Uri.EscapeDataString(waitlistEntryId.ToString())}";
+    }
+
+    private string BuildCancellationLink(Guid appointmentId)
+    {
+        var baseUrl = (_configuration["Registration:BaseUrl"] ?? string.Empty).TrimEnd('/');
+        return $"{baseUrl}/api/v1/patient/appointments/{Uri.EscapeDataString(appointmentId.ToString())}/cancel";
+    }
+
+    private string BuildRescheduleLink(Guid appointmentId)
+    {
+        var baseUrl = (_configuration["Registration:BaseUrl"] ?? string.Empty).TrimEnd('/');
+        return $"{baseUrl}/api/v1/patient/appointments/{Uri.EscapeDataString(appointmentId.ToString())}/reschedule-context";
+    }
+
+    private static IReadOnlyDictionary<string, string> BuildReminderTokenValues(
+        Appointment appointment,
+        DateTime slotStartUtc,
+        string patientName,
+        string cancellationLink,
+        string rescheduleLink,
+        int reminderIntervalHours)
+    {
+        return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            [ReminderTokenCatalog.PatientName] = patientName,
+            [ReminderTokenCatalog.AppointmentDate] = slotStartUtc.ToString("yyyy-MM-dd"),
+            [ReminderTokenCatalog.AppointmentTime] = slotStartUtc.ToString("HH:mm"),
+            [ReminderTokenCatalog.AppointmentType] = appointment.AppointmentType.ToString(),
+            [ReminderTokenCatalog.CancellationLink] = cancellationLink,
+            [ReminderTokenCatalog.RescheduleLink] = rescheduleLink,
+            [ReminderTokenCatalog.ReminderWindowHours] = reminderIntervalHours.ToString(),
+            [ReminderTokenCatalog.AppointmentId] = appointment.AppointmentId.ToString(),
+        };
+    }
+
+    private string RenderReminderTemplate(
+        string template,
+        IReadOnlyDictionary<string, string> tokenValues,
+        Guid appointmentId,
+        NotificationChannel channel,
+        bool htmlEncodeValues)
+    {
+        return MergeTokenRegex.Replace(template, match =>
+        {
+            var tokenKey = match.Groups["token"].Value.Trim().ToLowerInvariant();
+            if (!ReminderTokenCatalog.SupportedTokenKeys.Contains(tokenKey))
+            {
+                LogUnsupportedToken(tokenKey, appointmentId, channel);
+                return string.Empty;
+            }
+
+            if (!tokenValues.TryGetValue(tokenKey, out var value) || string.IsNullOrWhiteSpace(value))
+            {
+                return string.Empty;
+            }
+
+            return htmlEncodeValues ? WebUtility.HtmlEncode(value) : value;
+        });
+    }
+
+    private async Task<string?> ResolveReminderTemplateAsync(
+        PropelIQDbContext dbContext,
+        Appointment appointment,
+        NotificationChannel channel,
+        int reminderIntervalHours,
+        string? templateSnapshot,
+        CancellationToken cancellationToken)
+    {
+        if (!string.IsNullOrWhiteSpace(templateSnapshot))
+        {
+            return templateSnapshot;
+        }
+
+        var configuredTemplate = await dbContext.ReminderConfigurations
+            .AsNoTracking()
+            .Where(x => x.IsActive
+                && x.AppointmentType == appointment.AppointmentType
+                && x.Channel == channel
+                && x.ReminderIntervalHours == reminderIntervalHours)
+            .Select(x => x.MessageTemplate)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return string.IsNullOrWhiteSpace(configuredTemplate) ? null : configuredTemplate;
+    }
+
+    private void LogUnsupportedToken(string tokenKey, Guid appointmentId, NotificationChannel channel)
+    {
+        _logger.LogWarning(
+            "Unsupported reminder merge token '{Token}' encountered. AppointmentId={AppointmentId}, Channel={Channel}. Token rendered as empty string.",
+            tokenKey,
+            appointmentId,
+            channel);
     }
 
     private async Task WriteConfirmationNotificationLogAsync(

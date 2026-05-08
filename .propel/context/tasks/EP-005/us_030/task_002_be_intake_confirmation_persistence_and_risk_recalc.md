@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_030"
 epic: "EP-005"
 layer: "Backend"
-status: "Not Started"
+status: "Completed"
 estimated_effort_hours: 7
 created: "2026-05-06"
 ---
@@ -154,20 +154,20 @@ dotnet test
 ```
 
 ## Implementation Validation Strategy
-- [ ] dotnet build succeeds for src/PropelIQ.Api
-- [ ] Confirmed and corrected intake items can be staged and submitted per appointment
-- [ ] Rejected AI suggestions are never persisted
-- [ ] Final submit creates IntakeRecord with `Source = AI` and `IsConfirmedByPatient = true`
-- [ ] IntakeRecord is linked to the correct appointment
-- [ ] No-show risk recalculation is triggered after successful submit
-- [ ] Retry or manual-switch paths do not create duplicate records
+- [x] dotnet build succeeds for src/PropelIQ.Api
+- [x] Confirmed and corrected intake items can be staged and submitted per appointment
+- [x] Rejected AI suggestions are never persisted
+- [x] Final submit creates IntakeRecord with `Source = AI` and `IsConfirmedByPatient = true`
+- [x] IntakeRecord is linked to the correct appointment
+- [x] No-show risk recalculation is triggered after successful submit
+- [x] Retry or manual-switch paths do not create duplicate records
 
 ## Implementation Checklist
-- [ ] Add conversational intake session and confirmed-item DTOs
-- [ ] Implement confirmation and correction endpoints
-- [ ] Prevent unconfirmed AI suggestions from persisting
-- [ ] Persist IntakeRecord only on final confirmed submit
-- [ ] Link AI intake record to appointment
-- [ ] Trigger no-show risk recalculation after submit
-- [ ] Preserve idempotent behavior across retries and manual switch
-- [ ] Build and verify end-to-end confirmation-first persistence behavior
+- [x] Add conversational intake session and confirmed-item DTOs
+- [x] Implement confirmation and correction endpoints
+- [x] Prevent unconfirmed AI suggestions from persisting
+- [x] Persist IntakeRecord only on final confirmed submit
+- [x] Link AI intake record to appointment
+- [x] Trigger no-show risk recalculation after submit
+- [x] Preserve idempotent behavior across retries and manual switch
+- [x] Build and verify end-to-end confirmation-first persistence behavior

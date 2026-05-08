@@ -1,11 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import CalendarSyncCard from '../../components/booking/CalendarSyncCard'
+import ConfirmationDownloadButton from '../../components/booking/ConfirmationDownloadButton'
 import InsurancePreCheckPanel from '../../components/booking/InsurancePreCheckPanel'
 import InsurancePreCheckResultBadge from '../../components/booking/InsurancePreCheckResultBadge'
 import PreferredSlotSelector from '../../components/booking/PreferredSlotSelector'
+import ErrorBanner from '../../components/common/ErrorBanner'
 import ToastHost, { type ToastItem } from '../../components/feedback/ToastHost'
 import { useAuthSession } from '../../context/AuthSessionContext'
 import { useBookingContext } from '../../context/BookingContext'
+import { useFileDownload } from '../../hooks/useFileDownload'
+import { usePopupAuth } from '../../hooks/usePopupAuth'
+import { downloadAppointmentConfirmationPdf } from '../../services/appointmentDocumentsApi'
+import { getCalendarConnections, startCalendarAuthorization } from '../../services/calendarSyncApi'
 import { confirmBooking } from '../../services/bookingApi'
 import { reschedulePatientAppointment } from '../../services/patientAppointmentsApi'
 import {
@@ -13,6 +20,7 @@ import {
   toInsurancePreCheckRequest,
   toInsurancePreCheckResult,
 } from '../../services/insurancePreCheckApi'
+import type { CalendarAuthorizationCallbackState, CalendarProvider } from '../../types/calendarSync'
 import { appointmentTypeLabelFromCode } from '../../types/patientAppointments'
 import '../../components/booking/slot-search.css'
 
@@ -33,12 +41,14 @@ export default function BookingConfirmPage() {
     insuranceResult,
     latestSlotOptions,
     latestConfirmation,
+    calendarSync,
     rescheduleIntent,
     setPreferredSlotId,
     setInsuranceDraft,
     setInsuranceResult,
     setLatestConflictMessage,
     setLatestConfirmation,
+    patchCalendarSync,
     upsertAppointmentSummary,
     updateAppointmentStatus,
     clearRescheduleIntent,
@@ -51,6 +61,17 @@ export default function BookingConfirmPage() {
     memberId?: string
   }>({})
   const [toasts, setToasts] = useState<ToastItem[]>([])
+  const [isDownloadingConfirmation, setIsDownloadingConfirmation] = useState(false)
+  const [downloadErrorMessage, setDownloadErrorMessage] = useState<string | null>(null)
+  const [downloadInfoMessage, setDownloadInfoMessage] = useState<string | null>(null)
+  const [isCalendarLoading, setIsCalendarLoading] = useState(false)
+  const [isCalendarAuthorizing, setIsCalendarAuthorizing] = useState(false)
+  const [calendarLaunchError, setCalendarLaunchError] = useState<string | null>(null)
+  const triggerFileDownload = useFileDownload()
+  const popupAuth = usePopupAuth()
+
+  const calendarCallbackPath = '/patient/appointments/confirm/calendar-callback'
+  const calendarCallbackUrl = `${window.location.origin}${calendarCallbackPath}`
 
   const handleDismissToast = useCallback((id: string) => {
     setToasts((previous) => previous.filter((item) => item.id !== id))
@@ -59,6 +80,73 @@ export default function BookingConfirmPage() {
   useEffect(() => {
     document.title = 'Booking Confirmation | PatientAccess'
   }, [])
+
+  useEffect(() => {
+    setDownloadErrorMessage(null)
+    setDownloadInfoMessage(null)
+    setIsDownloadingConfirmation(false)
+  }, [latestConfirmation?.appointmentId])
+
+  const refreshCalendarConnections = useCallback(async () => {
+    if (!session?.accessToken) {
+      return
+    }
+
+    setIsCalendarLoading(true)
+    const result = await getCalendarConnections(session.accessToken)
+    setIsCalendarLoading(false)
+
+    if (!result.ok) {
+      setCalendarLaunchError('Unable to load calendar connection status right now. You can still continue.')
+      return
+    }
+
+    patchCalendarSync({
+      connections: result.data,
+      lastUpdatedAtUtc: new Date().toISOString(),
+    })
+  }, [patchCalendarSync, session?.accessToken])
+
+  useEffect(() => {
+    if (!latestConfirmation?.appointmentId || !session?.accessToken) {
+      return
+    }
+
+    void refreshCalendarConnections()
+  }, [latestConfirmation?.appointmentId, refreshCalendarConnections, session?.accessToken])
+
+  useEffect(() => {
+    const callbackState: CalendarAuthorizationCallbackState = calendarSync.callbackState
+    if (!callbackState.code) {
+      return
+    }
+
+    if (callbackState.code === 'CALENDAR_AUTHORIZED') {
+      setToasts((previous) => [
+        ...previous,
+        {
+          id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+          message: callbackState.provider
+            ? `${callbackState.provider} connected successfully.`
+            : 'Calendar connected successfully.',
+          tone: 'success',
+          durationMs: 4000,
+        },
+      ])
+      void refreshCalendarConnections()
+      return
+    }
+
+    setToasts((previous) => [
+      ...previous,
+      {
+        id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+        message: callbackState.message ?? 'Calendar authorization was not completed. You can retry anytime.',
+        tone: 'info',
+        durationMs: 4000,
+      },
+    ])
+  }, [calendarSync.callbackState, refreshCalendarConnections])
 
   useEffect(() => {
     if (!selectedSlot) {
@@ -168,6 +256,7 @@ export default function BookingConfirmPage() {
       setLatestConfirmation({
         appointmentId: rescheduleResult.data.newAppointmentId,
         slotId: selectedSlot.slotId,
+        confirmationDocumentDownloadPath: null,
         preferredSlotId,
         status: rescheduleResult.data.appointmentStatus ?? 'Confirmed',
         confirmationMessage: rescheduleResult.data.message,
@@ -252,6 +341,7 @@ export default function BookingConfirmPage() {
     setLatestConfirmation({
       appointmentId: result.data.appointmentId,
       slotId: result.data.slotId,
+      confirmationDocumentDownloadPath: result.data.confirmationDocumentDownloadPath,
       preferredSlotId: result.data.preferredSlotId,
       status: result.data.appointmentStatus ?? 'Confirmed',
       confirmationMessage: result.data.message,
@@ -269,6 +359,154 @@ export default function BookingConfirmPage() {
         durationMs: 4000,
       },
     ])
+  }
+
+  async function handleDownloadConfirmation(): Promise<void> {
+    if (!session?.accessToken || !confirmation || isDownloadingConfirmation) {
+      return
+    }
+
+    setIsDownloadingConfirmation(true)
+    setDownloadErrorMessage(null)
+
+    const result = await downloadAppointmentConfirmationPdf(
+      session.accessToken,
+      confirmation.appointmentId,
+      confirmation.confirmationDocumentDownloadPath,
+    )
+
+    setIsDownloadingConfirmation(false)
+
+    if (!result.ok) {
+      if (
+        result.error.code === 'CONFIRMATION_DOCUMENT_NOT_FOUND'
+        || result.error.status === 404
+      ) {
+        setDownloadInfoMessage(result.error.message)
+        setToasts((previous) => [
+          ...previous,
+          {
+            id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+            message: 'Confirmation is still being prepared. Please retry in a moment.',
+            tone: 'info',
+            durationMs: 4000,
+          },
+        ])
+        return
+      }
+
+      setDownloadErrorMessage(result.error.message)
+      setToasts((previous) => [
+        ...previous,
+        {
+          id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+          message: result.error.message,
+          tone: 'error',
+        },
+      ])
+      return
+    }
+
+    setDownloadInfoMessage(null)
+    triggerFileDownload({
+      blob: result.data.blob,
+      fileName: result.data.fileName,
+    })
+
+    setToasts((previous) => [
+      ...previous,
+      {
+        id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+        message: 'Confirmation downloaded successfully.',
+        tone: 'success',
+        durationMs: 4000,
+      },
+    ])
+  }
+
+  function parseProviderFromCallback(url: URL): CalendarProvider | null {
+    const provider = url.searchParams.get('provider')
+    if (!provider) {
+      return null
+    }
+
+    const normalized = provider.toLowerCase()
+    if (normalized === 'google') {
+      return 'Google'
+    }
+
+    if (normalized === 'microsoft' || normalized === 'outlook') {
+      return 'Microsoft'
+    }
+
+    return null
+  }
+
+  async function handleCalendarConnect(provider: CalendarProvider): Promise<void> {
+    if (!session?.accessToken || !confirmation || isCalendarAuthorizing) {
+      return
+    }
+
+    setIsCalendarAuthorizing(true)
+    setCalendarLaunchError(null)
+
+    patchCalendarSync({
+      selectedProvider: provider,
+    })
+
+    const startResult = await startCalendarAuthorization(
+      session.accessToken,
+      provider,
+      calendarCallbackUrl,
+    )
+
+    if (!startResult.ok || !startResult.data.authorizationUrl) {
+      setIsCalendarAuthorizing(false)
+      setCalendarLaunchError(startResult.ok
+        ? 'Unable to launch calendar authorization. Please retry.'
+        : startResult.error.message)
+      return
+    }
+
+    const popupResult = await popupAuth({
+      authorizationUrl: startResult.data.authorizationUrl,
+      callbackPath: calendarCallbackPath,
+    })
+
+    if (popupResult.status === 'blocked') {
+      window.location.assign(startResult.data.authorizationUrl)
+      return
+    }
+
+    if (popupResult.status === 'dismissed' || popupResult.status === 'timed-out') {
+      setIsCalendarAuthorizing(false)
+      setToasts((previous) => [
+        ...previous,
+        {
+          id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+          message: 'Calendar authorization was dismissed. Booking remains confirmed.',
+          tone: 'info',
+          durationMs: 4000,
+        },
+      ])
+      return
+    }
+
+    if (popupResult.callbackUrl) {
+      const callbackUrl = new URL(popupResult.callbackUrl)
+      patchCalendarSync({
+        selectedProvider: parseProviderFromCallback(callbackUrl) ?? provider,
+        callbackState: {
+          provider: parseProviderFromCallback(callbackUrl),
+          code: callbackUrl.searchParams.get('code'),
+          message: callbackUrl.searchParams.get('message'),
+        },
+        lastUpdatedAtUtc: new Date().toISOString(),
+      })
+      await refreshCalendarConnections()
+    }
+
+    setIsCalendarAuthorizing(false)
   }
 
   if (!selectedSlot) {
@@ -310,6 +548,49 @@ export default function BookingConfirmPage() {
               Preferred slot preference recorded and will be considered if availability changes.
             </p>
           )}
+
+          <section className="insurance-result-card" aria-labelledby="confirmation-document-title">
+            <div className="insurance-result-row">
+              <h2 id="confirmation-document-title">Confirmation letter (PDF)</h2>
+            </div>
+            <p className="insurance-disclaimer">
+              Download is available independently of email delivery retries.
+            </p>
+
+            {downloadInfoMessage && (
+              <div className="slot-banner slot-banner-info" role="status" aria-live="polite">
+                {downloadInfoMessage}
+              </div>
+            )}
+
+            {downloadErrorMessage && (
+              <ErrorBanner
+                title="Unable to download confirmation"
+                message={downloadErrorMessage}
+                onDismiss={() => setDownloadErrorMessage(null)}
+              />
+            )}
+
+            <ConfirmationDownloadButton
+              isLoading={isDownloadingConfirmation}
+              isRetrying={Boolean(downloadErrorMessage || downloadInfoMessage)}
+              onClick={() => {
+                void handleDownloadConfirmation()
+              }}
+            />
+          </section>
+
+          <CalendarSyncCard
+            connections={calendarSync.connections}
+            isLoading={isCalendarLoading}
+            isAuthorizing={isCalendarAuthorizing}
+            launchError={calendarLaunchError}
+            callbackState={calendarSync.callbackState}
+            onConnect={(provider) => {
+              void handleCalendarConnect(provider)
+            }}
+            onDismissLaunchError={() => setCalendarLaunchError(null)}
+          />
         </article>
 
         <div className="booking-confirm-actions">

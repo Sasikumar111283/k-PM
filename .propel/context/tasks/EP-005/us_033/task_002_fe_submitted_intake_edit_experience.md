@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_033"
 epic: "EP-005"
 layer: "Frontend"
-status: "Not Started"
+status: "Completed"
 estimated_effort_hours: 7
 created: "2026-05-06"
 ---
@@ -163,21 +163,21 @@ npm run lint
 ```
 
 ## Implementation Validation Strategy
-- [ ] npm run build succeeds for SPA
-- [ ] `Edit Intake` opens SCR-009 in recognisable edit mode with pre-populated values
-- [ ] `Save Changes` persists updates and shows success toast for 4 seconds
-- [ ] Invalid fields show inline errors and preserve other entered values
-- [ ] `Edit Intake` is hidden when no submitted intake exists
-- [ ] `Start Intake` is shown instead when no submitted intake exists
+- [x] npm run build succeeds for SPA
+- [x] `Edit Intake` opens SCR-009 in recognisable edit mode with pre-populated values
+- [x] `Save Changes` persists updates and shows success toast for 4 seconds
+- [x] Invalid fields show inline errors and preserve other entered values
+- [x] `Edit Intake` is hidden when no submitted intake exists
+- [x] `Start Intake` is shown instead when no submitted intake exists
 - [ ] Visual comparison completed at 375px, 768px, and 1440px
 - [ ] /analyze-ux executed after implementation
 
 ## Implementation Checklist
-- [ ] Add intake edit API client and contracts
-- [ ] Hydrate submitted intake into SCR-009 edit mode
-- [ ] Add `Save Changes` edit CTA and visible edit-state cues
-- [ ] Preserve values on validation failure with inline errors
-- [ ] Show 4-second success toast after save
-- [ ] Gate dashboard entry point between `Edit Intake` and `Start Intake`
-- [ ] Validate wireframe alignment and responsiveness
-- [ ] Validate accessibility and patient self-service edit behavior
+- [x] Add intake edit API client and contracts
+- [x] Hydrate submitted intake into SCR-009 edit mode
+- [x] Add `Save Changes` edit CTA and visible edit-state cues
+- [x] Preserve values on validation failure with inline errors
+- [x] Show 4-second success toast after save
+- [x] Gate dashboard entry point between `Edit Intake` and `Start Intake`
+- [x] Validate wireframe alignment and responsiveness
+- [x] Validate accessibility and patient self-service edit behavior

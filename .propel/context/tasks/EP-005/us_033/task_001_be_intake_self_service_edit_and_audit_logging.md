@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_033"
 epic: "EP-005"
 layer: "Backend"
-status: "Not Started"
+status: "Completed"
 estimated_effort_hours: 7
 created: "2026-05-06"
 ---
@@ -153,20 +153,20 @@ dotnet test
 ```
 
 ## Implementation Validation Strategy
-- [ ] dotnet build succeeds for src/PropelIQ.Api
-- [ ] Submitted IntakeRecord loads with current values in edit mode
-- [ ] Save updates fields and `LastEditedAt` while preserving original `Source`
-- [ ] Invalid fields return inline-compatible validation errors
-- [ ] No-record state supports `Start Intake` path instead of edit mode
-- [ ] Successful edit writes append-only AuditLog entry with required fields
-- [ ] No duplicate IntakeRecord is created during edit flow
+- [x] dotnet build succeeds for src/PropelIQ.Api
+- [x] Submitted IntakeRecord loads with current values in edit mode
+- [x] Save updates fields and `LastEditedAt` while preserving original `Source`
+- [x] Invalid fields return inline-compatible validation errors
+- [x] No-record state supports `Start Intake` path instead of edit mode
+- [x] Successful edit writes append-only AuditLog entry with required fields
+- [x] No duplicate IntakeRecord is created during edit flow
 
 ## Implementation Checklist
-- [ ] Add intake edit load and save contracts
-- [ ] Implement submitted intake edit service
-- [ ] Preserve original source while updating editable fields
-- [ ] Update `LastEditedAt` on successful save
-- [ ] Add append-only audit logging for UPDATE action
-- [ ] Return no-record state for non-started intake
-- [ ] Avoid duplicate record creation during edit flow
-- [ ] Build and verify end-to-end self-service edit behavior
+- [x] Add intake edit load and save contracts
+- [x] Implement submitted intake edit service
+- [x] Preserve original source while updating editable fields
+- [x] Update `LastEditedAt` on successful save
+- [x] Add append-only audit logging for UPDATE action
+- [x] Return no-record state for non-started intake
+- [x] Avoid duplicate record creation during edit flow
+- [x] Build and verify end-to-end self-service edit behavior

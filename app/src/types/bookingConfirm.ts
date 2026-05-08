@@ -1,5 +1,6 @@
 import type { AppointmentTypeCode, SlotSearchItem } from './slotSearch'
 import type { InsurancePreCheckRequest, InsurancePreCheckResult } from './insurancePreCheck'
+import type { CalendarAuthorizationCallbackState, CalendarConnectionState, CalendarProvider } from './calendarSync'
 
 export interface BookingConfirmRequest {
   slotId: string
@@ -13,6 +14,7 @@ export interface BookingConfirmResponse {
   code: string
   message: string
   appointmentId: string | null
+  confirmationDocumentDownloadPath: string | null
   slotId: string
   preferredSlotId: string | null
   appointmentStatus: string | null
@@ -57,12 +59,20 @@ export interface InsuranceResultSnapshot {
 export interface BookingConfirmationState {
   appointmentId: string
   slotId: string
+  confirmationDocumentDownloadPath: string | null
   preferredSlotId: string | null
   status: string
   confirmationMessage: string
   insuranceSummary: string
   insuranceResult: InsuranceResultSnapshot
   submittedAtUtc: string
+}
+
+export interface BookingCalendarSyncState {
+  selectedProvider: CalendarProvider | null
+  connections: CalendarConnectionState[]
+  callbackState: CalendarAuthorizationCallbackState
+  lastUpdatedAtUtc: string | null
 }
 
 export interface BookingDraftState {
@@ -73,4 +83,5 @@ export interface BookingDraftState {
   latestSlotOptions: SlotSearchItem[]
   latestConflictMessage: string | null
   latestConfirmation: BookingConfirmationState | null
+  calendarSync: BookingCalendarSyncState
 }

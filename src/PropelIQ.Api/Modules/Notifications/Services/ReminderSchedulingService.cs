@@ -56,6 +56,15 @@ public sealed class ReminderSchedulingService : IReminderSchedulingService
             return;
         }
 
+        if (appointment.Status != AppointmentStatus.Confirmed)
+        {
+            _logger.LogInformation(
+                "Reminder scheduling skipped for appointment {AppointmentId} because status is {Status} (expected Confirmed).",
+                appointmentId,
+                appointment.Status);
+            return;
+        }
+
         var nowUtc = DateTime.UtcNow;
         var attempts = await BuildAttemptsAsync(
             dbContext,
@@ -76,6 +85,7 @@ public sealed class ReminderSchedulingService : IReminderSchedulingService
                         attempt.IntervalHours,
                         attempt.IsHighRiskExtra,
                         attempt.AttemptContext,
+                        attempt.TemplateSnapshot,
                         CancellationToken.None));
             }
             else
@@ -87,6 +97,7 @@ public sealed class ReminderSchedulingService : IReminderSchedulingService
                         attempt.IntervalHours,
                         attempt.IsHighRiskExtra,
                         attempt.AttemptContext,
+                        attempt.TemplateSnapshot,
                         CancellationToken.None),
                     delay);
             }
@@ -114,35 +125,75 @@ public sealed class ReminderSchedulingService : IReminderSchedulingService
             .Where(x => x.IsActive && x.AppointmentType == appointmentType)
             .ToListAsync(cancellationToken);
 
-        foreach (var config in baselineConfigs)
-        {
-            if (config.ReminderIntervalHours <= 0)
-            {
-                continue;
-            }
+        var configuredIntervals = baselineConfigs
+            .Select(x => x.ReminderIntervalHours)
+            .Where(x => x > 0)
+            .Distinct()
+            .OrderByDescending(x => x)
+            .ToList();
 
-            var dispatchAtUtc = slotStartUtc.AddHours(-config.ReminderIntervalHours);
-            var dedupeKey = $"baseline:{config.Channel}:{config.ReminderIntervalHours}";
-            if (dedupe.Add(dedupeKey))
+        if (configuredIntervals.Count == 0)
+        {
+            _logger.LogWarning(
+                "No active ReminderConfiguration intervals found for {AppointmentType}. Falling back to default email reminders at 72h and 24h.",
+                appointmentType);
+
+            var fallbackIntervals = new[] { 72, 24 };
+            foreach (var intervalHours in fallbackIntervals)
             {
-                results.Add(new ReminderDispatchAttempt(
-                    config.Channel,
-                    config.ReminderIntervalHours,
-                    IsHighRiskExtra: false,
-                    AttemptContext: dedupeKey,
-                    DispatchAtUtc: dispatchAtUtc));
+                var dispatchAtUtc = slotStartUtc.AddHours(-intervalHours);
+                var dedupeKey = $"baseline:{NotificationChannel.Email}:{intervalHours}";
+                if (dedupe.Add(dedupeKey))
+                {
+                    results.Add(new ReminderDispatchAttempt(
+                        NotificationChannel.Email,
+                        intervalHours,
+                        IsHighRiskExtra: false,
+                        AttemptContext: dedupeKey,
+                        DispatchAtUtc: dispatchAtUtc));
+                }
             }
         }
-
-        if (results.Count == 0)
+        else
         {
-            var fallbackDispatchAtUtc = slotStartUtc.AddHours(-24);
-            results.Add(new ReminderDispatchAttempt(
-                NotificationChannel.Email,
-                24,
-                IsHighRiskExtra: false,
-                AttemptContext: "baseline:Email:24",
-                DispatchAtUtc: fallbackDispatchAtUtc));
+            foreach (var intervalHours in configuredIntervals)
+            {
+                var emailDispatchAtUtc = slotStartUtc.AddHours(-intervalHours);
+                var emailContext = $"baseline:{NotificationChannel.Email}:{intervalHours}";
+                var emailTemplate = baselineConfigs
+                    .Where(x => x.ReminderIntervalHours == intervalHours && x.Channel == NotificationChannel.Email)
+                    .Select(x => x.MessageTemplate)
+                    .FirstOrDefault();
+
+                if (dedupe.Add(emailContext))
+                {
+                    results.Add(new ReminderDispatchAttempt(
+                        NotificationChannel.Email,
+                        intervalHours,
+                        IsHighRiskExtra: false,
+                        AttemptContext: emailContext,
+                        TemplateSnapshot: string.IsNullOrWhiteSpace(emailTemplate) ? null : emailTemplate,
+                        DispatchAtUtc: emailDispatchAtUtc));
+                }
+
+                var smsDispatchAtUtc = slotStartUtc.AddHours(-intervalHours);
+                var smsContext = $"baseline:{NotificationChannel.SMS}:{intervalHours}";
+                var smsTemplate = baselineConfigs
+                    .Where(x => x.ReminderIntervalHours == intervalHours && x.Channel == NotificationChannel.SMS)
+                    .Select(x => x.MessageTemplate)
+                    .FirstOrDefault();
+
+                if (dedupe.Add(smsContext))
+                {
+                    results.Add(new ReminderDispatchAttempt(
+                        NotificationChannel.SMS,
+                        intervalHours,
+                        IsHighRiskExtra: false,
+                        AttemptContext: smsContext,
+                        TemplateSnapshot: string.IsNullOrWhiteSpace(smsTemplate) ? null : smsTemplate,
+                        DispatchAtUtc: smsDispatchAtUtc));
+                }
+            }
         }
 
         if (riskLevel == NoShowRiskLevel.High && _policy.Enabled)
@@ -173,6 +224,7 @@ public sealed class ReminderSchedulingService : IReminderSchedulingService
                         intervalHours,
                         IsHighRiskExtra: true,
                         AttemptContext: attemptContext,
+                        TemplateSnapshot: null,
                         DispatchAtUtc: dispatchAtUtc));
                 }
             }
@@ -186,5 +238,6 @@ public sealed class ReminderSchedulingService : IReminderSchedulingService
         int IntervalHours,
         bool IsHighRiskExtra,
         string AttemptContext,
+        string? TemplateSnapshot,
         DateTime DispatchAtUtc);
 }
