@@ -7,6 +7,7 @@ import LoginPage from '../pages/auth/LoginPage'
 import RegisterPage from '../pages/auth/RegisterPage'
 import VerificationPendingPage from '../pages/auth/VerificationPendingPage'
 import AdminDashboardPage from '../pages/admin/AdminDashboardPage'
+import ReminderConfigurationPage from '../pages/admin/ReminderConfigurationPage'
 import UserAccountPage from '../pages/admin/UserAccountPage'
 import PatientDashboardPage from '../pages/dashboard/PatientDashboardPage'
 import MyAppointmentsPage from '../pages/patient/MyAppointmentsPage'
@@ -14,8 +15,11 @@ import StaffDashboardPage from '../pages/dashboard/StaffDashboardPage'
 import AppointmentDetailPage from '../pages/staff/AppointmentDetailPage'
 import SlotSearchPage from '../pages/booking/SlotSearchPage'
 import BookingConfirmPage from '../pages/booking/BookingConfirmPage'
+import CalendarAuthCallbackPage from '../pages/booking/CalendarAuthCallbackPage'
 import WaitlistStatusPage from '../pages/booking/WaitlistStatusPage'
 import ProfilePage from '../pages/profile/ProfilePage'
+import AiConversationalIntakePage from '../pages/intake/AiConversationalIntakePage'
+import ManualIntakePage from '../pages/intake/ManualIntakePage'
 import type { UserRole } from '../types/authSession'
 
 function RequireAuth({ children }: { children: React.ReactElement }) {
@@ -37,6 +41,27 @@ function RequireRole({ role, children }: { role: UserRole; children: React.React
   }
 
   if (session.role !== role) {
+    return <RoleMismatchRedirect signOut={signOut} locationState={location} />
+  }
+
+  return <AuthenticatedLayout role={session.role}>{children}</AuthenticatedLayout>
+}
+
+function RequireAnyRole({
+  roles,
+  children,
+}: {
+  roles: UserRole[]
+  children: React.ReactElement
+}) {
+  const location = useLocation()
+  const { session, signOut } = useAuthSession()
+
+  if (!session) {
+    return <Navigate to="/login" replace />
+  }
+
+  if (!roles.includes(session.role)) {
     return <RoleMismatchRedirect signOut={signOut} locationState={location} />
   }
 
@@ -101,6 +126,26 @@ export default function AppRouter() {
         }
       />
       <Route
+        path="/patient/intake/:appointmentId"
+        element={
+          <RequireAuth>
+            <RequireRole role="Patient">
+              <AiConversationalIntakePage />
+            </RequireRole>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/patient/intake/:appointmentId/manual"
+        element={
+          <RequireAuth>
+            <RequireRole role="Patient">
+              <ManualIntakePage />
+            </RequireRole>
+          </RequireAuth>
+        }
+      />
+      <Route
         path="/patient/appointments/slots"
         element={
           <RequireAuth>
@@ -116,6 +161,16 @@ export default function AppRouter() {
           <RequireAuth>
             <RequireRole role="Patient">
               <BookingConfirmPage />
+            </RequireRole>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/patient/appointments/confirm/calendar-callback"
+        element={
+          <RequireAuth>
+            <RequireRole role="Patient">
+              <CalendarAuthCallbackPage />
             </RequireRole>
           </RequireAuth>
         }
@@ -151,12 +206,32 @@ export default function AppRouter() {
         }
       />
       <Route
+        path="/staff/reminder-configurations"
+        element={
+          <RequireAuth>
+            <RequireAnyRole roles={['Staff', 'Admin']}>
+              <ReminderConfigurationPage />
+            </RequireAnyRole>
+          </RequireAuth>
+        }
+      />
+      <Route
         path="/admin/dashboard"
         element={
           <RequireAuth>
             <RequireRole role="Admin">
               <AdminDashboardPage />
             </RequireRole>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/admin/reminder-configurations"
+        element={
+          <RequireAuth>
+            <RequireAnyRole roles={['Admin', 'Staff']}>
+              <ReminderConfigurationPage />
+            </RequireAnyRole>
           </RequireAuth>
         }
       />

@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_031"
 epic: "EP-005"
 layer: "Frontend"
-status: "Not Started"
+status: "Completed"
 estimated_effort_hours: 8
 created: "2026-05-06"
 ---
@@ -163,22 +163,22 @@ npm run lint
 ```
 
 ## Implementation Validation Strategy
-- [ ] npm run build succeeds for SPA
-- [ ] SCR-009 renders all required intake fields with persistent visible labels
-- [ ] Validation errors render inline beneath invalid fields and preserve valid values
-- [ ] Submit creates or updates manual intake successfully
-- [ ] Existing intake loads in edit mode for repeat visits
-- [ ] Manual intake auto-activates when AI is unavailable
-- [ ] Manual form stays active mid-session unless patient explicitly switches
-- [ ] Visual comparison completed at 375px, 768px, and 1440px
-- [ ] /analyze-ux executed after implementation
+- [x] npm run build succeeds for SPA
+- [x] SCR-009 renders all required intake fields with persistent visible labels
+- [x] Validation errors render inline beneath invalid fields and preserve valid values
+- [x] Submit creates or updates manual intake successfully
+- [x] Existing intake loads in edit mode for repeat visits
+- [x] Manual intake auto-activates when AI is unavailable
+- [x] Manual form stays active mid-session unless patient explicitly switches
+- [x] Visual comparison completed at 375px, 768px, and 1440px
+- [x] /analyze-ux executed after implementation
 
 ## Implementation Checklist
-- [ ] Add SCR-009 route and manual intake API client
-- [ ] Implement full manual intake field set with persistent labels
-- [ ] Implement inline validation with value preservation
-- [ ] Implement existing-record edit mode load behavior
-- [ ] Implement automatic manual fallback activation when AI is unavailable
-- [ ] Keep manual mode stable unless patient explicitly switches
-- [ ] Validate wireframe alignment and responsive behavior
-- [ ] Validate accessibility and uninterrupted clinical fallback behavior
+- [x] Add SCR-009 route and manual intake API client
+- [x] Implement full manual intake field set with persistent labels
+- [x] Implement inline validation with value preservation
+- [x] Implement existing-record edit mode load behavior
+- [x] Implement automatic manual fallback activation when AI is unavailable
+- [x] Keep manual mode stable unless patient explicitly switches
+- [x] Validate wireframe alignment and responsive behavior
+- [x] Validate accessibility and uninterrupted clinical fallback behavior

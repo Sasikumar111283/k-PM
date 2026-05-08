@@ -4,7 +4,7 @@ task_id: "task_003"
 story_id: "us_030"
 epic: "EP-005"
 layer: "Frontend"
-status: "Not Started"
+status: "Completed"
 estimated_effort_hours: 8
 created: "2026-05-06"
 ---
@@ -165,22 +165,22 @@ npm run lint
 ```
 
 ## Implementation Validation Strategy
-- [ ] npm run build succeeds for SPA
-- [ ] SCR-008 loads as the default intake experience
-- [ ] Typing indicator appears within 1 second of first patient message submission
-- [ ] Extracted items require explicit accept or correction before submit
-- [ ] Corrected values replace AI suggestions in confirmed state
-- [ ] Manual-form switch remains visible and preserves entered data
-- [ ] Timeout and AI-unavailable states show friendly fallback with no indefinite spinner
-- [ ] Visual comparison completed at 375px, 768px, and 1440px
-- [ ] /analyze-ux executed after implementation
+- [x] npm run build succeeds for SPA
+- [x] SCR-008 loads as the default intake experience
+- [x] Typing indicator appears within 1 second of first patient message submission
+- [x] Extracted items require explicit accept or correction before submit
+- [x] Corrected values replace AI suggestions in confirmed state
+- [x] Manual-form switch remains visible and preserves entered data
+- [x] Timeout and AI-unavailable states show friendly fallback with no indefinite spinner
+- [x] Visual comparison completed at 375px, 768px, and 1440px
+- [x] /analyze-ux executed after implementation
 
 ## Implementation Checklist
-- [ ] Add SCR-008 page and conversational intake routing
-- [ ] Implement accessible chat thread and typing indicator
-- [ ] Implement extracted-item confirmation cards with correction flow
-- [ ] Preserve corrected values as confirmed client state
-- [ ] Add persistent switch-to-manual control with data carryover
-- [ ] Implement timeout and AI-unavailable fallback states
-- [ ] Validate wireframe alignment and responsive behavior
-- [ ] Validate accessibility and confirmation-first UX behavior
+- [x] Add SCR-008 page and conversational intake routing
+- [x] Implement accessible chat thread and typing indicator
+- [x] Implement extracted-item confirmation cards with correction flow
+- [x] Preserve corrected values as confirmed client state
+- [x] Add persistent switch-to-manual control with data carryover
+- [x] Implement timeout and AI-unavailable fallback states
+- [x] Validate wireframe alignment and responsive behavior
+- [x] Validate accessibility and confirmation-first UX behavior

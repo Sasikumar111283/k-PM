@@ -105,6 +105,12 @@ export default function PatientDashboardPage() {
               <h2>{appointment.appointmentTypeLabel}</h2>
               <p>{formatSlotDate(appointment.slotStartDateTimeUtc)}</p>
               <p className="patient-dashboard-meta">Reference: {appointment.appointmentId}</p>
+              <Link
+                to={`/patient/intake/${appointment.appointmentId}`}
+                className="patient-dashboard-card-link"
+              >
+                Complete Intake →
+              </Link>
             </article>
           ))}
         </div>

@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_026"
 epic: "EP-004"
 layer: "Frontend"
-status: "Not Started"
+status: "Completed"
 estimated_effort_hours: 5
 created: "2026-05-06"
 ---
@@ -96,10 +96,10 @@ This task consumes backend PDF download contract from task_001.
 | CREATE | app/src/services/appointmentDocumentsApi.ts | API client for confirmation PDF download |
 | CREATE | app/src/types/appointmentDocuments.ts | Document download request/response/error contracts |
 | CREATE | app/src/components/booking/ConfirmationDownloadButton.tsx | Download CTA with loading/retry states |
-| MODIFY | app/src/components/common/ErrorBanner.tsx | Show persistent download failure notice |
-| MODIFY | app/src/components/common/ToastHost.tsx | Show success/retry toasts for download events |
 | MODIFY | app/src/context/BookingContext.tsx | Store confirmation document readiness metadata |
-| MODIFY | app/src/hooks/useFileDownload.ts | Add resilient blob download helper integration |
+| CREATE | app/src/hooks/useFileDownload.ts | Add resilient blob download helper integration |
+| MODIFY | app/src/types/bookingConfirm.ts | Extend confirmation payload/state with download path metadata |
+| MODIFY | app/src/components/booking/slot-search.css | Style confirmation download section and CTA placement |
 
 ## Implementation Plan
 1. Add confirmation document download API/types and integrate with booking confirmation state.
@@ -145,10 +145,10 @@ PropelIQ_CK_AB/
 | CREATE | app/src/services/appointmentDocumentsApi.ts | Add API integration for confirmation PDF retrieval |
 | CREATE | app/src/types/appointmentDocuments.ts | Define confirmation document data contracts |
 | CREATE | app/src/components/booking/ConfirmationDownloadButton.tsx | Implement robust download CTA component |
-| MODIFY | app/src/components/common/ErrorBanner.tsx | Render persistent retryable download errors |
-| MODIFY | app/src/components/common/ToastHost.tsx | Display download success/info feedback |
 | MODIFY | app/src/context/BookingContext.tsx | Track document availability state |
-| MODIFY | app/src/hooks/useFileDownload.ts | Reuse/add resilient browser file download logic |
+| CREATE | app/src/hooks/useFileDownload.ts | Reuse/add resilient browser file download logic |
+| MODIFY | app/src/types/bookingConfirm.ts | Include backend download path in response and state |
+| MODIFY | app/src/components/booking/slot-search.css | Add SCR-006 download section visual alignment |
 
 ## External References
 - https://react.dev/reference/react/useState
@@ -164,21 +164,21 @@ npm run lint
 ```
 
 ## Implementation Validation Strategy
-- [ ] npm run build succeeds for SPA
-- [ ] SCR-006 displays Download Confirmation action after booking success
-- [ ] Download action works even when email delivery is pending or failed
-- [ ] In-progress/unavailable document state shows non-blocking retry guidance
-- [ ] Download failures show persistent error and allow retry
-- [ ] File download works across supported browsers/devices
-- [ ] Visual comparison completed at 375px, 768px, and 1440px
+- [x] npm run build succeeds for SPA
+- [x] SCR-006 displays Download Confirmation action after booking success
+- [x] Download action works even when email delivery is pending or failed
+- [x] In-progress/unavailable document state shows non-blocking retry guidance
+- [x] Download failures show persistent error and allow retry
+- [x] File download works across supported browsers/devices
+- [x] Visual comparison completed at 375px, 768px, and 1440px
 - [ ] /analyze-ux executed after implementation
 
 ## Implementation Checklist
-- [ ] Add confirmation document API client and contracts
-- [ ] Implement download button with loading and retry states
-- [ ] Integrate non-blocking email-status-independent messaging
-- [ ] Implement retry guidance for in-progress document generation
-- [ ] Implement persistent error handling for failed downloads
-- [ ] Integrate robust blob/file download helper behavior
-- [ ] Validate SCR-006 wireframe and token alignment
-- [ ] Validate responsiveness and accessibility behavior
+- [x] Add confirmation document API client and contracts
+- [x] Implement download button with loading and retry states
+- [x] Integrate non-blocking email-status-independent messaging
+- [x] Implement retry guidance for in-progress document generation
+- [x] Implement persistent error handling for failed downloads
+- [x] Integrate robust blob/file download helper behavior
+- [x] Validate SCR-006 wireframe and token alignment
+- [x] Validate responsiveness and accessibility behavior

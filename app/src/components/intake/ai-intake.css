@@ -1,0 +1,647 @@
+/* ── SCR-008 AI Conversational Intake styles ──────────────────────────────── */
+/* Design tokens from designsystem.md §3.1–3.4                                */
+
+/* ── Layout ──────────────────────────────────────────────────────────────── */
+
+.ai-intake-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #f7fafc; /* color.neutral.100 */
+  overflow: hidden;
+}
+
+.ai-intake-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.5rem;
+  background: #fff;
+  border-bottom: 1px solid #cbd5e0; /* color.neutral.300 */
+  flex-shrink: 0;
+  gap: 1rem;
+}
+
+.ai-intake-header-info h1 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #1a202c; /* color.neutral.900 */
+}
+
+.ai-intake-header-info p {
+  margin: 0.125rem 0 0;
+  font-size: 0.75rem;
+  color: #718096; /* color.neutral.500 */
+}
+
+/* ── AI/Manual toggle (UXR-102) ───────────────────────────────────────────── */
+
+.intake-mode-toggle {
+  display: flex;
+  background: #f7fafc;
+  border-radius: 9999px;
+  padding: 2px;
+  gap: 2px;
+  border: 1px solid #cbd5e0;
+}
+
+.intake-mode-btn {
+  padding: 0.375rem 0.875rem;
+  border-radius: 9999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: #718096;
+  transition: background 0.15s, color 0.15s;
+  text-decoration: none;
+}
+
+.intake-mode-btn.active {
+  background: #1e3a5f; /* color.brand.primary */
+  color: #fff;
+}
+
+.intake-mode-btn:not(.active):hover {
+  background: #edf2f7;
+  color: #4a5568;
+}
+
+/* ── Chat container ─────────────────────────────────────────────────────────── */
+
+.ai-chat-container {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+}
+
+.ai-chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  scroll-behavior: smooth;
+}
+
+/* ── Chat bubbles ────────────────────────────────────────────────────────── */
+
+.chat-bubble-row {
+  display: flex;
+}
+
+.chat-bubble-row.ai {
+  justify-content: flex-start;
+}
+
+.chat-bubble-row.patient {
+  justify-content: flex-end;
+}
+
+.chat-bubble {
+  max-width: 78%;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  position: relative;
+}
+
+.chat-bubble.ai {
+  background: #fff;
+  border: 1px solid #cbd5e0;
+  border-radius: 12px 12px 12px 2px;
+  color: #1a202c;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.chat-bubble.patient {
+  background: #1e3a5f; /* color.brand.primary */
+  color: #fff;
+  border-radius: 12px 12px 2px 12px;
+}
+
+.chat-bubble-meta {
+  margin-top: 0.25rem;
+  font-size: 0.6875rem;
+  color: #718096;
+}
+
+.chat-bubble.patient .chat-bubble-meta {
+  text-align: right;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.ai-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  background: #ebf8ff; /* color.semantic.info.bg */
+  color: #2b6cb0; /* color.semantic.info */
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+/* ── Typing indicator (UXR-503) ──────────────────────────────────────────── */
+
+.typing-indicator {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  border: 1px solid #cbd5e0;
+  border-radius: 12px 12px 12px 2px;
+  align-self: flex-start;
+  width: 60px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.typing-dot {
+  width: 8px;
+  height: 8px;
+  background: #718096;
+  border-radius: 50%;
+  animation: intake-bounce 1.2s ease-in-out infinite;
+}
+
+.typing-dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.typing-dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes intake-bounce {
+  0%,
+  80%,
+  100% {
+    transform: scale(0.8);
+    opacity: 0.5;
+  }
+  40% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+}
+
+/* ── Chat input bar ──────────────────────────────────────────────────────── */
+
+.ai-chat-input-bar {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-end;
+  padding: 0.75rem 1.5rem;
+  background: #fff;
+  border-top: 1px solid #cbd5e0;
+  flex-shrink: 0;
+}
+
+.ai-chat-textarea {
+  flex: 1;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid #cbd5e0;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-family: inherit;
+  resize: none;
+  min-height: 44px;
+  max-height: 120px;
+  line-height: 1.4;
+  background: #fff;
+  color: #1a202c;
+}
+
+.ai-chat-textarea:focus {
+  outline: none;
+  border-color: #1e3a5f;
+  box-shadow: 0 0 0 3px rgba(44, 82, 130, 0.15);
+}
+
+.ai-chat-send-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 50%;
+  background: #1e3a5f;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  transition: background 0.15s;
+  flex-shrink: 0;
+}
+
+.ai-chat-send-btn:hover:not(:disabled) {
+  background: #2c5282;
+}
+
+.ai-chat-send-btn:disabled {
+  background: #cbd5e0;
+  cursor: not-allowed;
+}
+
+/* ── Extract CTA ──────────────────────────────────────────────────────────── */
+
+.ai-extract-cta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.5rem;
+  background: #ebf8ff; /* color.semantic.info.bg */
+  border-top: 1px solid #bee3f8;
+  flex-shrink: 0;
+  gap: 1rem;
+}
+
+.ai-extract-cta-bar p {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #2c5282;
+}
+
+.ai-extract-btn {
+  padding: 0.5rem 1.25rem;
+  background: #1e3a5f;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+
+.ai-extract-btn:hover:not(:disabled) {
+  background: #2c5282;
+}
+
+.ai-extract-btn:disabled {
+  background: #a0aec0;
+  cursor: not-allowed;
+}
+
+/* ── Confirmation section ─────────────────────────────────────────────────── */
+
+.ai-confirmation-section {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid #cbd5e0;
+  background: #fff;
+  overflow-y: auto;
+  max-height: 50vh;
+}
+
+.ai-confirmation-section h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1a202c;
+}
+
+.ai-confirmation-category {
+  margin-bottom: 1rem;
+}
+
+.ai-confirmation-category-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #718096;
+  margin-bottom: 0.5rem;
+}
+
+/* ── Confirmed item card (ConfirmedItemCard.tsx) ──────────────────────────── */
+
+.intake-item-card {
+  border: 1px solid #cbd5e0;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  margin-bottom: 0.5rem;
+}
+
+.intake-item-card.accepted {
+  border-color: #2f855a; /* color.brand.accent */
+  background: #f0fff4; /* color.semantic.success.bg */
+}
+
+.intake-item-card.rejected {
+  border-color: #e2e8f0;
+  background: #f7fafc;
+  opacity: 0.75;
+}
+
+.intake-item-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.intake-item-value {
+  font-size: 0.9375rem;
+  color: #1a202c;
+  flex: 1;
+}
+
+.intake-item-confidence {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.confidence-high {
+  background: #f0fff4;
+  color: #2f855a;
+}
+
+.confidence-medium {
+  background: #fffff0;
+  color: #b7791f;
+}
+
+.confidence-low {
+  background: #fff5f5;
+  color: #c53030;
+}
+
+.intake-item-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.625rem;
+  flex-wrap: wrap;
+}
+
+.intake-item-actions button {
+  padding: 0.3rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid;
+  transition: background 0.12s;
+}
+
+.intake-btn-accept {
+  background: #f0fff4;
+  color: #2f855a;
+  border-color: #9ae6b4;
+}
+
+.intake-btn-accept:hover {
+  background: #c6f6d5;
+}
+
+.intake-btn-accept.active {
+  background: #2f855a;
+  color: #fff;
+  border-color: #2f855a;
+}
+
+.intake-btn-reject {
+  background: #fff5f5;
+  color: #c53030;
+  border-color: #feb2b2;
+}
+
+.intake-btn-reject:hover {
+  background: #fed7d7;
+}
+
+.intake-btn-reject.active {
+  background: #c53030;
+  color: #fff;
+  border-color: #c53030;
+}
+
+.intake-item-correct-field {
+  margin-top: 0.5rem;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.intake-item-correct-input {
+  flex: 1;
+  padding: 0.375rem 0.625rem;
+  border: 1px solid #cbd5e0;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  color: #1a202c;
+  background: #fff;
+}
+
+.intake-item-correct-input:focus {
+  outline: none;
+  border-color: #1e3a5f;
+  box-shadow: 0 0 0 2px rgba(44, 82, 130, 0.15);
+}
+
+.intake-item-corrected-badge {
+  margin-top: 0.375rem;
+  font-size: 0.8125rem;
+  color: #2b6cb0;
+}
+
+/* ── Footer actions ──────────────────────────────────────────────────────── */
+
+.ai-intake-footer {
+  padding: 0.75rem 1.5rem;
+  background: #fff;
+  border-top: 1px solid #cbd5e0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  gap: 1rem;
+}
+
+.ai-intake-submit-btn {
+  padding: 0.625rem 1.5rem;
+  background: #1e3a5f;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+  min-height: 44px;
+}
+
+.ai-intake-submit-btn:hover:not(:disabled) {
+  background: #2c5282;
+}
+
+.ai-intake-submit-btn:disabled {
+  background: #a0aec0;
+  cursor: not-allowed;
+}
+
+.ai-intake-submit-error {
+  font-size: 0.875rem;
+  color: #c53030;
+}
+
+/* ── Manual switch banner (ManualSwitchBanner.tsx) ────────────────────────── */
+
+.manual-switch-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1.5rem;
+  background: #fffff0; /* color.semantic.warning.bg */
+  border-bottom: 1px solid #f6e05e;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.manual-switch-banner p {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #744210;
+}
+
+.manual-switch-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.875rem;
+  background: #fff;
+  border: 1px solid #d69e2e;
+  border-radius: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #744210;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background 0.12s;
+}
+
+.manual-switch-link:hover {
+  background: #fefcbf;
+}
+
+/* ── Fallback / error banner ────────────────────────────────────────────── */
+
+.ai-fallback-banner {
+  border-left: 4px solid #d69e2e;
+  background: #fffff0;
+  border-radius: 8px;
+  padding: 0.875rem 1rem;
+  margin: 0.75rem 1.5rem;
+}
+
+.ai-fallback-banner.unavailable {
+  border-left-color: #c53030;
+  background: #fff5f5;
+}
+
+.ai-fallback-banner p {
+  margin: 0 0 0.5rem;
+  font-size: 0.9375rem;
+  color: #744210;
+}
+
+.ai-fallback-banner.unavailable p {
+  color: #742a2a;
+}
+
+/* ── Success state ──────────────────────────────────────────────────────── */
+
+.ai-intake-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 3rem 1.5rem;
+  text-align: center;
+  flex: 1;
+}
+
+.ai-intake-success h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #2f855a;
+  margin: 0;
+}
+
+.ai-intake-success p {
+  margin: 0;
+  color: #4a5568;
+  font-size: 0.9375rem;
+}
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+
+@media (max-width: 768px) {
+  .ai-intake-header {
+    padding: 0.625rem 1rem;
+  }
+
+  .ai-chat-messages {
+    padding: 0.875rem 1rem;
+  }
+
+  .ai-chat-input-bar {
+    padding: 0.625rem 1rem;
+  }
+
+  .ai-intake-footer {
+    padding: 0.625rem 1rem;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ai-intake-submit-btn {
+    width: 100%;
+  }
+
+  .ai-extract-cta-bar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0.625rem 1rem;
+  }
+
+  .ai-extract-btn {
+    width: 100%;
+    text-align: center;
+  }
+
+  .manual-switch-banner {
+    padding: 0.625rem 1rem;
+  }
+
+  .ai-confirmation-section {
+    padding: 0.75rem 1rem;
+    max-height: 40vh;
+  }
+}
+
+@media (max-width: 375px) {
+  .chat-bubble {
+    max-width: 92%;
+  }
+
+  .intake-mode-btn {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.75rem;
+  }
+}

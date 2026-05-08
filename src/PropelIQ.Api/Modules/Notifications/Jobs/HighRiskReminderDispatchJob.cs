@@ -11,6 +11,7 @@ public interface IHighRiskReminderDispatchJob
         int reminderIntervalHours,
         bool isHighRiskExtra,
         string attemptContext,
+    string? templateSnapshot,
         CancellationToken cancellationToken = default);
 }
 
@@ -33,6 +34,7 @@ public sealed class HighRiskReminderDispatchJob : IHighRiskReminderDispatchJob
         int reminderIntervalHours,
         bool isHighRiskExtra,
         string attemptContext,
+        string? templateSnapshot,
         CancellationToken cancellationToken = default)
     {
         var result = await _notificationDispatchService.SendAppointmentReminderAsync(
@@ -41,6 +43,7 @@ public sealed class HighRiskReminderDispatchJob : IHighRiskReminderDispatchJob
             reminderIntervalHours,
             isHighRiskExtra,
             attemptContext,
+            templateSnapshot,
             cancellationToken);
 
         _logger.LogInformation(

@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_029"
 epic: "EP-004"
 layer: "Frontend"
-status: "Not Started"
+status: "Completed"
 estimated_effort_hours: 6
 created: "2026-05-06"
 ---
@@ -95,10 +95,12 @@ This task consumes backend authorization and sync contracts from task_001.
 | CREATE | app/src/services/calendarSyncApi.ts | Client for calendar authorization and status endpoints |
 | CREATE | app/src/types/calendarSync.ts | Provider, authorization-state, and redirect contracts |
 | CREATE | app/src/components/booking/CalendarSyncCard.tsx | Google/Outlook connection UI for SCR-006 |
+| CREATE | app/src/pages/booking/CalendarAuthCallbackPage.tsx | Handle OAuth redirect callback query and return to SCR-006 |
 | MODIFY | app/src/context/BookingContext.tsx | Track selected provider and sync authorization state |
-| MODIFY | app/src/components/common/ToastHost.tsx | Reuse success/info toast patterns for optional provider linking |
-| MODIFY | app/src/hooks/usePopupAuth.ts | Support popup-based OAuth initiation and callback detection |
-| MODIFY | app/src/routes/AppRoutes.tsx | Add callback handling route if redirect flow is required |
+| CREATE | app/src/hooks/usePopupAuth.ts | Popup-based OAuth initiation and callback detection helper |
+| MODIFY | app/src/router/AppRouter.tsx | Add callback handling route for redirect flow |
+| MODIFY | app/src/types/bookingConfirm.ts | Extend booking state contracts with calendar sync state |
+| MODIFY | app/src/components/booking/slot-search.css | Add calendar sync card and responsive provider row styling |
 
 ## Implementation Plan
 1. Add backend client and state contracts for provider authorization initiation and status.
@@ -144,10 +146,12 @@ PropelIQ_CK_AB/
 | CREATE | app/src/services/calendarSyncApi.ts | Add API integration for provider auth flows |
 | CREATE | app/src/types/calendarSync.ts | Define calendar sync state and provider contracts |
 | CREATE | app/src/components/booking/CalendarSyncCard.tsx | Render Google and Outlook sync actions on SCR-006 |
+| CREATE | app/src/pages/booking/CalendarAuthCallbackPage.tsx | Handle redirect callback query and return to confirmation screen |
 | MODIFY | app/src/context/BookingContext.tsx | Store provider authorization state |
-| MODIFY | app/src/components/common/ToastHost.tsx | Reuse informational toast patterns for auth completion |
-| MODIFY | app/src/hooks/usePopupAuth.ts | Support popup OAuth handling or add equivalent helper |
-| MODIFY | app/src/routes/AppRoutes.tsx | Add redirect callback handling route when needed |
+| CREATE | app/src/hooks/usePopupAuth.ts | Support popup OAuth handling with callback polling |
+| MODIFY | app/src/router/AppRouter.tsx | Add redirect callback handling route |
+| MODIFY | app/src/types/bookingConfirm.ts | Include calendar sync state in booking context contracts |
+| MODIFY | app/src/components/booking/slot-search.css | Add calendar card loading/provider row styles |
 
 ## External References
 - https://react.dev/learn/sharing-state-between-components
@@ -163,21 +167,21 @@ npm run lint
 ```
 
 ## Implementation Validation Strategy
-- [ ] npm run build succeeds for SPA
-- [ ] SCR-006 displays Google and Outlook authorization options without disrupting booking completion
-- [ ] Popup or redirect auth can be initiated and completion state is reflected on return
-- [ ] Booking success toast and confirmation content remain visible regardless of calendar sync outcome
-- [ ] Local auth launch failures provide retry guidance without blocking the confirmation screen
-- [ ] No patient-facing blocking error banner is shown for downstream sync failures
+- [x] npm run build succeeds for SPA
+- [x] SCR-006 displays Google and Outlook authorization options without disrupting booking completion
+- [x] Popup or redirect auth can be initiated and completion state is reflected on return
+- [x] Booking success toast and confirmation content remain visible regardless of calendar sync outcome
+- [x] Local auth launch failures provide retry guidance without blocking the confirmation screen
+- [x] No patient-facing blocking error banner is shown for downstream sync failures
 - [ ] Visual comparison completed at 375px, 768px, and 1440px
 - [ ] /analyze-ux executed after implementation
 
 ## Implementation Checklist
-- [ ] Add calendar sync API client and provider state types
-- [ ] Add SCR-006 calendar sync card with Google and Outlook actions
-- [ ] Implement popup-first auth flow with redirect fallback
-- [ ] Track and render connected or authorized state on confirmation page
-- [ ] Keep booking confirmation success state independent of sync outcomes
-- [ ] Add limited retry guidance for local auth launch failures only
-- [ ] Validate wireframe alignment and responsive behavior
-- [ ] Validate accessibility and non-blocking UX behavior
+- [x] Add calendar sync API client and provider state types
+- [x] Add SCR-006 calendar sync card with Google and Outlook actions
+- [x] Implement popup-first auth flow with redirect fallback
+- [x] Track and render connected or authorized state on confirmation page
+- [x] Keep booking confirmation success state independent of sync outcomes
+- [x] Add limited retry guidance for local auth launch failures only
+- [x] Validate wireframe alignment and responsive behavior
+- [x] Validate accessibility and non-blocking UX behavior

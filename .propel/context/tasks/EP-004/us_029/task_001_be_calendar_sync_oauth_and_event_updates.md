@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_029"
 epic: "EP-004"
 layer: "Backend"
-status: "Not Started"
+status: "Completed"
 estimated_effort_hours: 8
 created: "2026-05-06"
 ---
@@ -89,8 +89,18 @@ This task owns OAuth callback handling, event create/update orchestration, token
 | CREATE | src/PropelIQ.Api/Modules/CalendarSync/Services/CalendarAuthStateService.cs | Manage secure OAuth state and provider linking |
 | CREATE | src/PropelIQ.Api/Modules/CalendarSync/Models/CalendarConnectionDto.cs | Calendar provider and authorization state contracts |
 | CREATE | src/PropelIQ.Api/Modules/CalendarSync/Models/CalendarEventReference.cs | Persist provider event identifiers per appointment |
-| MODIFY | src/PropelIQ.Api/Modules/Booking/Services/BookingService.cs | Enqueue post-confirmation calendar sync when authorization exists |
-| MODIFY | src/PropelIQ.Api/Modules/Appointments/Services/AppointmentUpdateService.cs | Trigger update flow on reschedule or swap |
+| CREATE | src/PropelIQ.Api/Modules/CalendarSync/Jobs/CalendarSyncJob.cs | Hangfire job entrypoint for non-blocking sync execution |
+| CREATE | src/PropelIQ.Api/Modules/CalendarSync/Configuration/CalendarConnectionConfiguration.cs | Persistence mapping for OAuth connection metadata |
+| CREATE | src/PropelIQ.Api/Modules/CalendarSync/Configuration/CalendarEventReferenceConfiguration.cs | Persistence mapping for event reference tracking |
+| CREATE | src/PropelIQ.Api/Modules/CalendarSync/Models/CalendarConnection.cs | Persist OAuth tokens, expiry, and revocation metadata |
+| CREATE | src/PropelIQ.Api/Modules/CalendarSync/Models/CalendarProvider.cs | Provider enum for Google/Microsoft routing |
+| CREATE | src/PropelIQ.Api/Modules/CalendarSync/Models/CalendarSyncOptions.cs | OAuth and provider endpoint configuration contracts |
+| CREATE | src/PropelIQ.Api/Modules/CalendarSync/CalendarSyncModule.cs | Calendar sync module DI registration |
+| MODIFY | src/PropelIQ.Api/Modules/Scheduling/Services/BookingService.cs | Enqueue post-confirmation calendar sync when authorization exists |
+| MODIFY | src/PropelIQ.Api/Modules/Scheduling/Services/AppointmentLifecycleService.cs | Trigger update flow on reschedule with reference reassignment |
+| MODIFY | src/PropelIQ.Api/Modules/Swap/Services/PreferredSlotSwapService.cs | Trigger update sync for preferred-slot swap changes |
+| MODIFY | src/PropelIQ.Api/Infrastructure/Data/PropelIQDbContext.cs | Register calendar connection and event reference entities |
+| MODIFY | src/PropelIQ.Api/appsettings.json | Add CalendarSync OAuth/provider configuration placeholders |
 | MODIFY | src/PropelIQ.Api/Program.cs | Register calendar sync services, clients, and OAuth endpoints |
 
 ## Implementation Plan
@@ -135,8 +145,18 @@ PropelIQ_CK_AB/
 | CREATE | src/PropelIQ.Api/Modules/CalendarSync/Services/CalendarAuthStateService.cs | Manage OAuth state and authorization linkage |
 | CREATE | src/PropelIQ.Api/Modules/CalendarSync/Models/CalendarConnectionDto.cs | Define provider authorization contracts |
 | CREATE | src/PropelIQ.Api/Modules/CalendarSync/Models/CalendarEventReference.cs | Store external calendar event references |
-| MODIFY | src/PropelIQ.Api/Modules/Booking/Services/BookingService.cs | Queue sync after booking confirmation |
-| MODIFY | src/PropelIQ.Api/Modules/Appointments/Services/AppointmentUpdateService.cs | Queue update sync for reschedule and swap events |
+| CREATE | src/PropelIQ.Api/Modules/CalendarSync/Jobs/CalendarSyncJob.cs | Add Hangfire calendar sync execution entrypoint |
+| CREATE | src/PropelIQ.Api/Modules/CalendarSync/Configuration/CalendarConnectionConfiguration.cs | Add CalendarConnection EF mapping |
+| CREATE | src/PropelIQ.Api/Modules/CalendarSync/Configuration/CalendarEventReferenceConfiguration.cs | Add CalendarEventReference EF mapping |
+| CREATE | src/PropelIQ.Api/Modules/CalendarSync/Models/CalendarConnection.cs | Add OAuth connection persistence model |
+| CREATE | src/PropelIQ.Api/Modules/CalendarSync/Models/CalendarProvider.cs | Add provider enum contracts |
+| CREATE | src/PropelIQ.Api/Modules/CalendarSync/Models/CalendarSyncOptions.cs | Add provider endpoint/options configuration model |
+| CREATE | src/PropelIQ.Api/Modules/CalendarSync/CalendarSyncModule.cs | Add calendar module registration extension |
+| MODIFY | src/PropelIQ.Api/Modules/Scheduling/Services/BookingService.cs | Queue sync after booking confirmation |
+| MODIFY | src/PropelIQ.Api/Modules/Scheduling/Services/AppointmentLifecycleService.cs | Queue update sync for reschedule events |
+| MODIFY | src/PropelIQ.Api/Modules/Swap/Services/PreferredSlotSwapService.cs | Queue update sync for swap events |
+| MODIFY | src/PropelIQ.Api/Infrastructure/Data/PropelIQDbContext.cs | Register calendar sync entities and mappings |
+| MODIFY | src/PropelIQ.Api/appsettings.json | Add CalendarSync OAuth and provider settings |
 | MODIFY | src/PropelIQ.Api/Program.cs | Register calendar sync dependencies and routes |
 
 ## External References
@@ -153,20 +173,20 @@ dotnet test
 ```
 
 ## Implementation Validation Strategy
-- [ ] dotnet build succeeds for src/PropelIQ.Api
-- [ ] Google and Microsoft OAuth flow can be initiated and callback state is validated
-- [ ] Authorized booking creates calendar event within expected async window
-- [ ] Reschedule or swap updates existing calendar event instead of recreating it
-- [ ] Revoked auth and quota failures are logged at WARN level without blocking booking
-- [ ] Booking confirmation and appointment updates remain successful when sync fails
-- [ ] Provider event references persist correctly for later updates
+- [x] dotnet build succeeds for src/PropelIQ.Api
+- [x] Google and Microsoft OAuth flow can be initiated and callback state is validated
+- [x] Authorized booking creates calendar event within expected async window
+- [x] Reschedule or swap updates existing calendar event instead of recreating it
+- [x] Revoked auth and quota failures are logged at WARN level without blocking booking
+- [x] Booking confirmation and appointment updates remain successful when sync fails
+- [x] Provider event references persist correctly for later updates
 
 ## Implementation Checklist
-- [ ] Add Google and Microsoft OAuth start/callback endpoints
-- [ ] Persist provider authorization state and token references
-- [ ] Implement async event creation after booking confirmation
-- [ ] Persist provider event references on successful sync
-- [ ] Implement event update flow for reschedule and swap
-- [ ] Handle revoked auth, quota, and network failures as warning-only outcomes
-- [ ] Keep booking and update responses non-blocking
-- [ ] Build and verify end-to-end calendar sync behavior
+- [x] Add Google and Microsoft OAuth start/callback endpoints
+- [x] Persist provider authorization state and token references
+- [x] Implement async event creation after booking confirmation
+- [x] Persist provider event references on successful sync
+- [x] Implement event update flow for reschedule and swap
+- [x] Handle revoked auth, quota, and network failures as warning-only outcomes
+- [x] Keep booking and update responses non-blocking
+- [x] Build and verify end-to-end calendar sync behavior

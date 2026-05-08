@@ -1,9 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import type {
+  BookingCalendarSyncState,
   BookingConfirmationState,
   InsuranceResultSnapshot,
   InsuranceDraft,
 } from '../types/bookingConfirm'
+import type { CalendarConnectionState, CalendarProvider } from '../types/calendarSync'
 import type { PatientAppointmentItem, RescheduleIntent } from '../types/patientAppointments'
 import type { SlotSearchFilters, SlotSearchItem } from '../types/slotSearch'
 
@@ -17,6 +19,7 @@ interface BookingContextValue {
   latestSlotOptions: SlotSearchItem[]
   latestConflictMessage: string | null
   latestConfirmation: BookingConfirmationState | null
+  calendarSync: BookingCalendarSyncState
   appointmentSummaries: PatientAppointmentItem[]
   rescheduleIntent: RescheduleIntent | null
   refreshIntervalMs: number
@@ -29,6 +32,7 @@ interface BookingContextValue {
   setLatestSlotOptions: (next: SlotSearchItem[]) => void
   setLatestConflictMessage: (next: string | null) => void
   setLatestConfirmation: (next: BookingConfirmationState | null) => void
+  patchCalendarSync: (next: Partial<BookingCalendarSyncState>) => void
   upsertAppointmentSummary: (next: PatientAppointmentItem) => void
   updateAppointmentStatus: (appointmentId: string, nextStatus: string) => void
   setRescheduleIntent: (next: RescheduleIntent) => void
@@ -47,6 +51,89 @@ const DEFAULT_INSURANCE_DRAFT: InsuranceDraft = {
   patientName: '',
   providerName: '',
   memberId: '',
+}
+
+const DEFAULT_CALENDAR_SYNC_STATE: BookingCalendarSyncState = {
+  selectedProvider: null,
+  connections: [],
+  callbackState: {
+    provider: null,
+    code: null,
+    message: null,
+  },
+  lastUpdatedAtUtc: null,
+}
+
+function parseCalendarProvider(value: unknown): CalendarProvider | null {
+  if (typeof value !== 'string') {
+    return null
+  }
+
+  if (value === 'Google' || value.toLowerCase() === 'google') {
+    return 'Google'
+  }
+
+  if (value === 'Microsoft' || value.toLowerCase() === 'microsoft' || value.toLowerCase() === 'outlook') {
+    return 'Microsoft'
+  }
+
+  return null
+}
+
+function parseCalendarConnections(value: unknown): CalendarConnectionState[] {
+  if (!Array.isArray(value)) {
+    return []
+  }
+
+  return value
+    .map((item) => {
+      if (!item || typeof item !== 'object') {
+        return null
+      }
+
+      const maybe = item as Partial<CalendarConnectionState>
+      const provider = parseCalendarProvider(maybe.provider)
+
+      if (!provider) {
+        return null
+      }
+
+      return {
+        provider,
+        isAuthorized: Boolean(maybe.isAuthorized),
+        isRevoked: Boolean(maybe.isRevoked),
+        lastAuthorizedAtUtc:
+          typeof maybe.lastAuthorizedAtUtc === 'string' ? maybe.lastAuthorizedAtUtc : null,
+        accessTokenExpiresAtUtc:
+          typeof maybe.accessTokenExpiresAtUtc === 'string' ? maybe.accessTokenExpiresAtUtc : null,
+        lastFailureAtUtc: typeof maybe.lastFailureAtUtc === 'string' ? maybe.lastFailureAtUtc : null,
+        lastFailureCode: typeof maybe.lastFailureCode === 'string' ? maybe.lastFailureCode : null,
+      }
+    })
+    .filter((item): item is CalendarConnectionState => item !== null)
+}
+
+function parseCalendarSyncState(value: unknown): BookingCalendarSyncState {
+  if (!value || typeof value !== 'object') {
+    return DEFAULT_CALENDAR_SYNC_STATE
+  }
+
+  const maybe = value as Partial<BookingCalendarSyncState>
+  const callbackState =
+    maybe.callbackState && typeof maybe.callbackState === 'object'
+      ? maybe.callbackState
+      : DEFAULT_CALENDAR_SYNC_STATE.callbackState
+
+  return {
+    selectedProvider: parseCalendarProvider(maybe.selectedProvider),
+    connections: parseCalendarConnections(maybe.connections),
+    callbackState: {
+      provider: parseCalendarProvider(callbackState.provider),
+      code: typeof callbackState.code === 'string' ? callbackState.code : null,
+      message: typeof callbackState.message === 'string' ? callbackState.message : null,
+    },
+    lastUpdatedAtUtc: typeof maybe.lastUpdatedAtUtc === 'string' ? maybe.lastUpdatedAtUtc : null,
+  }
 }
 
 const BookingContext = createContext<BookingContextValue | undefined>(undefined)
@@ -74,6 +161,7 @@ function readStoredState(): {
   latestSlotOptions: SlotSearchItem[]
   latestConflictMessage: string | null
   latestConfirmation: BookingConfirmationState | null
+  calendarSync: BookingCalendarSyncState
   appointmentSummaries: PatientAppointmentItem[]
   rescheduleIntent: RescheduleIntent | null
 } {
@@ -89,6 +177,7 @@ function readStoredState(): {
       latestSlotOptions: [],
       latestConflictMessage: null,
       latestConfirmation: null,
+      calendarSync: DEFAULT_CALENDAR_SYNC_STATE,
       appointmentSummaries: [],
       rescheduleIntent: null,
     }
@@ -105,6 +194,7 @@ function readStoredState(): {
       latestSlotOptions?: unknown
       latestConflictMessage?: unknown
       latestConfirmation?: unknown
+      calendarSync?: unknown
       appointmentSummaries?: unknown
       rescheduleIntent?: unknown
     }
@@ -189,6 +279,7 @@ function readStoredState(): {
         : [],
       latestConflictMessage:
         typeof parsed.latestConflictMessage === 'string' ? parsed.latestConflictMessage : null,
+      calendarSync: parseCalendarSyncState(parsed.calendarSync),
       appointmentSummaries: Array.isArray(parsed.appointmentSummaries)
         ? parsed.appointmentSummaries.filter(
             (item): item is PatientAppointmentItem =>
@@ -233,6 +324,10 @@ function readStoredState(): {
           ? {
               appointmentId: confirmation.appointmentId,
               slotId: confirmation.slotId,
+              confirmationDocumentDownloadPath:
+                typeof confirmation.confirmationDocumentDownloadPath === 'string'
+                  ? confirmation.confirmationDocumentDownloadPath
+                  : null,
               preferredSlotId:
                 typeof confirmation.preferredSlotId === 'string' ? confirmation.preferredSlotId : null,
               status: confirmation.status,
@@ -272,6 +367,7 @@ function readStoredState(): {
       latestSlotOptions: [],
       latestConflictMessage: null,
       latestConfirmation: null,
+      calendarSync: DEFAULT_CALENDAR_SYNC_STATE,
       appointmentSummaries: [],
       rescheduleIntent: null,
     }
@@ -297,6 +393,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
   const [latestConfirmation, setLatestConfirmation] = useState<BookingConfirmationState | null>(
     stored.latestConfirmation,
   )
+  const [calendarSync, setCalendarSync] = useState<BookingCalendarSyncState>(stored.calendarSync)
   const [appointmentSummaries, setAppointmentSummaries] = useState<PatientAppointmentItem[]>(
     stored.appointmentSummaries,
   )
@@ -317,6 +414,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
         latestSlotOptions,
         latestConflictMessage,
         latestConfirmation,
+        calendarSync,
         appointmentSummaries,
         rescheduleIntent,
       }),
@@ -329,6 +427,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
     latestConflictMessage,
     latestConfirmation,
     latestSlotOptions,
+    calendarSync,
     preferredSlotId,
     rescheduleIntent,
     selectedSlot,
@@ -382,6 +481,18 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
     setRescheduleIntentState(null)
   }, [])
 
+  const patchCalendarSync = useCallback((next: Partial<BookingCalendarSyncState>) => {
+    setCalendarSync((previous) => ({
+      ...previous,
+      ...next,
+      callbackState: {
+        ...previous.callbackState,
+        ...(next.callbackState ?? {}),
+      },
+      connections: next.connections ?? previous.connections,
+    }))
+  }, [])
+
   const value = useMemo<BookingContextValue>(
     () => ({
       draftFilters,
@@ -393,6 +504,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
       latestSlotOptions,
       latestConflictMessage,
       latestConfirmation,
+      calendarSync,
       appointmentSummaries,
       rescheduleIntent,
       refreshIntervalMs: 30000,
@@ -405,6 +517,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
       setLatestSlotOptions,
       setLatestConflictMessage,
       setLatestConfirmation,
+      patchCalendarSync,
       upsertAppointmentSummary,
       updateAppointmentStatus,
       setRescheduleIntent,
@@ -419,6 +532,8 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
       latestConflictMessage,
       latestConfirmation,
       latestSlotOptions,
+      calendarSync,
+      patchCalendarSync,
       preferredSlotId,
       rescheduleIntent,
       selectedSlot,

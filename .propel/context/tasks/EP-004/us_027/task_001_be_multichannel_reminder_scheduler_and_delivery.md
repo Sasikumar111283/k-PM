@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_027"
 epic: "EP-004"
 layer: "Backend"
-status: "Not Started"
+status: "Completed"
 estimated_effort_hours: 8
 created: "2026-05-06"
 ---
@@ -86,14 +86,13 @@ This task owns scheduler orchestration, reminder content composition, delivery r
 ## Impacted Components
 | Status | Component / File | Project Layer |
 |--------|-----------------|---------------|
-| CREATE | src/PropelIQ.Api/Modules/Reminders/Jobs/AppointmentReminderDispatchJob.cs | Hangfire job entry point for reminder execution |
-| CREATE | src/PropelIQ.Api/Modules/Reminders/Services/ReminderScheduleResolver.cs | Resolve standard and high-risk reminder intervals |
-| CREATE | src/PropelIQ.Api/Modules/Reminders/Services/ReminderMessageComposer.cs | Build SMS/email payloads with required content and links |
-| CREATE | src/PropelIQ.Api/Modules/Reminders/Models/ReminderDispatchContext.cs | Reminder execution contract with appointment and contact data |
-| MODIFY | src/PropelIQ.Api/Modules/Appointments/Services/ReminderSchedulerService.cs | Queue per-appointment reminder jobs using configuration/defaults |
-| MODIFY | src/PropelIQ.Api/Modules/Notifications/Services/SmsDeliveryService.cs | Add 3-attempt exponential backoff and terminal failure hooks |
-| MODIFY | src/PropelIQ.Api/Modules/Notifications/Services/NotificationLogService.cs | Persist attempt count and final failed status for staff visibility |
-| MODIFY | src/PropelIQ.Api/Program.cs | Register reminder services and Hangfire recurring/scheduled job wiring |
+| MODIFY | src/PropelIQ.Api/Modules/Notifications/Services/ReminderSchedulingService.cs | Resolve default/configured intervals, confirmed-only scheduling, high-risk extra windows |
+| MODIFY | src/PropelIQ.Api/Modules/Notifications/Services/NotificationDispatchService.cs | Execution-time status guard, required reminder content links, SMS missing-phone skip path |
+| VERIFY | src/PropelIQ.Api/Modules/Notifications/Adapters/TextBeltSmsAdapter.cs | 3-attempt retry integration via NotificationRetryPolicy (no new changes needed) |
+| VERIFY | src/PropelIQ.Api/Modules/Notifications/Adapters/TwilioSmsAdapter.cs | 3-attempt retry integration via NotificationRetryPolicy (no new changes needed) |
+| VERIFY | src/PropelIQ.Api/Modules/Notifications/Policies/NotificationRetryPolicy.cs | Exponential backoff retry policy (1s, 2s) and max 3 attempts |
+| VERIFY | src/PropelIQ.Api/Modules/Notifications/Jobs/HighRiskReminderDispatchJob.cs | Hangfire reminder execution entry point already wired |
+| VERIFY | src/PropelIQ.Api/Program.cs | Notification services and Hangfire wiring already present |
 
 ## Implementation Plan
 1. Implement reminder interval resolution from ReminderConfiguration with deterministic default fallback intervals.
@@ -132,14 +131,12 @@ PropelIQ_CK_AB/
 ## Expected Changes
 | Action | File Path | Description |
 |--------|-----------|-------------|
-| CREATE | src/PropelIQ.Api/Modules/Reminders/Jobs/AppointmentReminderDispatchJob.cs | Add Hangfire reminder dispatch execution job |
-| CREATE | src/PropelIQ.Api/Modules/Reminders/Services/ReminderScheduleResolver.cs | Resolve intervals from configuration with defaults |
-| CREATE | src/PropelIQ.Api/Modules/Reminders/Services/ReminderMessageComposer.cs | Generate SMS/email reminder message content |
-| CREATE | src/PropelIQ.Api/Modules/Reminders/Models/ReminderDispatchContext.cs | Define reminder dispatch payload/context |
-| MODIFY | src/PropelIQ.Api/Modules/Appointments/Services/ReminderSchedulerService.cs | Queue standard and high-risk reminder jobs |
-| MODIFY | src/PropelIQ.Api/Modules/Notifications/Services/SmsDeliveryService.cs | Add retry strategy and failure callback |
-| MODIFY | src/PropelIQ.Api/Modules/Notifications/Services/NotificationLogService.cs | Store failed status and attempt count |
-| MODIFY | src/PropelIQ.Api/Program.cs | Register and schedule reminder orchestration services |
+| MODIFY | src/PropelIQ.Api/Modules/Notifications/Services/ReminderSchedulingService.cs | Resolve configured intervals to baseline dual-channel reminders and 72h/24h fallback email schedule |
+| MODIFY | src/PropelIQ.Api/Modules/Notifications/Services/NotificationDispatchService.cs | Add cancellation/recheck guard, reminder action links, and missing-phone SMS skip behavior |
+| VERIFY | src/PropelIQ.Api/Modules/Notifications/Adapters/TextBeltSmsAdapter.cs | Confirm retry behavior and terminal failure return metadata |
+| VERIFY | src/PropelIQ.Api/Modules/Notifications/Adapters/TwilioSmsAdapter.cs | Confirm retry behavior and terminal failure return metadata |
+| VERIFY | src/PropelIQ.Api/Modules/Notifications/Policies/NotificationRetryPolicy.cs | Confirm exponential backoff for up to 3 attempts |
+| VERIFY | src/PropelIQ.Api/Program.cs | Confirm reminder/notification DI + Hangfire wiring |
 
 ## External References
 - https://docs.hangfire.io/en/latest/background-methods/sending-emails.html
@@ -155,21 +152,21 @@ dotnet test
 ```
 
 ## Implementation Validation Strategy
-- [ ] dotnet build succeeds for src/PropelIQ.Api
-- [ ] Confirmed appointments schedule both SMS and email reminders at configured intervals
-- [ ] Reminder content contains required date/time/type/cancellation and email reschedule links
-- [ ] High-risk appointments receive additional reminder schedules
-- [ ] Cancelled appointments are skipped at execution time without dispatch or errors
-- [ ] Missing phone number results in email-only reminder flow without failure
-- [ ] SMS failures retry up to 3 attempts with exponential backoff
-- [ ] Final SMS failure writes NotificationLog with `Status = Failed` and `AttemptCount = 3`
+- [x] dotnet build succeeds for src/PropelIQ.Api
+- [x] Confirmed appointments schedule both SMS and email reminders at configured intervals
+- [x] Reminder content contains required date/time/type/cancellation and email reschedule links
+- [x] High-risk appointments receive additional reminder schedules
+- [x] Cancelled appointments are skipped at execution time without dispatch or errors
+- [x] Missing phone number results in email-only reminder flow without failure
+- [x] SMS failures retry up to 3 attempts with exponential backoff
+- [x] Final SMS failure writes NotificationLog with `Status = Failed` and `AttemptCount = 3`
 
 ## Implementation Checklist
-- [ ] Add reminder configuration resolver with default fallback intervals
-- [ ] Implement per-appointment reminder scheduling for confirmed status
-- [ ] Add high-risk additional reminder window scheduling
-- [ ] Implement reminder message composer with required action links
-- [ ] Add execution-time cancellation guard and silent skip behavior
-- [ ] Add missing-phone conditional path for email-only dispatch
-- [ ] Implement SMS retry and terminal NotificationLog failure persistence
-- [ ] Build and verify end-to-end reminder scheduling pipeline
+- [x] Add reminder configuration resolver with default fallback intervals
+- [x] Implement per-appointment reminder scheduling for confirmed status
+- [x] Add high-risk additional reminder window scheduling
+- [x] Implement reminder message composer with required action links
+- [x] Add execution-time cancellation guard and silent skip behavior
+- [x] Add missing-phone conditional path for email-only dispatch
+- [x] Implement SMS retry and terminal NotificationLog failure persistence
+- [x] Build and verify end-to-end reminder scheduling pipeline

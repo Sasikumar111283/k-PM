@@ -24,6 +24,7 @@ public static class NotificationServiceExtensions
         services.AddScoped<IEmailAdapter, MailKitEmailAdapter>();
         services.AddScoped<INotificationDispatchService, NotificationDispatchService>();
         services.AddScoped<IReminderSchedulingService, ReminderSchedulingService>();
+        services.AddScoped<IReminderConfigurationService, ReminderConfigurationService>();
         services.AddScoped<IHighRiskReminderDispatchJob, HighRiskReminderDispatchJob>();
         services.AddScoped<IAppointmentConfirmationPdfJob, AppointmentConfirmationPdfJob>();
 

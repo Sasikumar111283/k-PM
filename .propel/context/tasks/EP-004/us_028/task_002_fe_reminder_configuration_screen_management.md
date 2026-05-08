@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_028"
 epic: "EP-004"
 layer: "Frontend"
-status: "Not Started"
+status: "Completed"
 estimated_effort_hours: 6
 created: "2026-05-06"
 ---
@@ -96,9 +96,9 @@ This task consumes backend configuration contracts from task_001.
 | CREATE | app/src/types/reminderConfiguration.ts | Request/response and token-catalog contracts |
 | CREATE | app/src/components/reminders/ReminderConfigTable.tsx | Grouped appointment-type configuration view |
 | CREATE | app/src/components/reminders/ReminderTemplateEditor.tsx | Template input with inline supported token documentation |
-| MODIFY | app/src/components/common/ToastHost.tsx | Enforce 4-second success toast behavior for saves |
-| MODIFY | app/src/components/common/FormField.tsx | Ensure persistent labels and inline validation rendering |
-| MODIFY | app/src/routes/AppRoutes.tsx | Add SCR-021 admin/staff route guard and navigation entry |
+| CREATE | app/src/components/reminders/reminder-config.css | SCR-021 layout and responsive styling |
+| MODIFY | app/src/components/navigation/PrimaryNav.tsx | Add SCR-021 navigation entry for Admin and Staff |
+| MODIFY | app/src/router/AppRouter.tsx | Add SCR-021 admin/staff route guard and route |
 
 ## Implementation Plan
 1. Add SCR-021 route and role guard for Admin/Staff access.
@@ -145,9 +145,9 @@ PropelIQ_CK_AB/
 | CREATE | app/src/types/reminderConfiguration.ts | Define frontend contracts for configuration and token data |
 | CREATE | app/src/components/reminders/ReminderConfigTable.tsx | Render grouped configuration rows by appointment type |
 | CREATE | app/src/components/reminders/ReminderTemplateEditor.tsx | Add token documentation and template entry behaviors |
-| MODIFY | app/src/components/common/ToastHost.tsx | Ensure save success toast auto-dismisses at 4 seconds |
-| MODIFY | app/src/components/common/FormField.tsx | Ensure persistent labels and inline error support |
-| MODIFY | app/src/routes/AppRoutes.tsx | Add and guard SCR-021 route |
+| CREATE | app/src/components/reminders/reminder-config.css | Add SCR-021 styling and responsive behavior |
+| MODIFY | app/src/components/navigation/PrimaryNav.tsx | Add SCR-021 navigation entries |
+| MODIFY | app/src/router/AppRouter.tsx | Add and guard SCR-021 route |
 
 ## External References
 - https://react.dev/learn/managing-state
@@ -163,22 +163,22 @@ npm run lint
 ```
 
 ## Implementation Validation Strategy
-- [ ] npm run build succeeds for SPA
-- [ ] SCR-021 loads grouped reminder configurations by appointment type
-- [ ] Edit and add actions persist successfully and refresh view state
-- [ ] Success toast auto-dismisses after 4 seconds
-- [ ] All form fields show persistent visible labels
-- [ ] Invalid template input shows inline validation and blocks submit
-- [ ] Fallback warning appears when no custom configuration exists
+- [x] npm run build succeeds for SPA
+- [x] SCR-021 loads grouped reminder configurations by appointment type
+- [x] Edit and add actions persist successfully and refresh view state
+- [x] Success toast auto-dismisses after 4 seconds
+- [x] All form fields show persistent visible labels
+- [x] Invalid template input shows inline validation and blocks submit
+- [x] Fallback warning appears when no custom configuration exists
 - [ ] Visual comparison completed at 375px, 768px, and 1440px
 - [ ] /analyze-ux executed after implementation
 
 ## Implementation Checklist
-- [ ] Add SCR-021 route with role-based access control
-- [ ] Implement grouped configuration table rendering
-- [ ] Implement create/edit forms for interval/channel/template
-- [ ] Add persistent labels and inline validation behavior
-- [ ] Add supported merge-token helper text below template field
-- [ ] Add fallback warning state for default configuration usage
-- [ ] Add 4-second success toast behavior after save
+- [x] Add SCR-021 route with role-based access control
+- [x] Implement grouped configuration table rendering
+- [x] Implement create/edit forms for interval/channel/template
+- [x] Add persistent labels and inline validation behavior
+- [x] Add supported merge-token helper text below template field
+- [x] Add fallback warning state for default configuration usage
+- [x] Add 4-second success toast behavior after save
 - [ ] Validate wireframe alignment, responsiveness, and accessibility

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using PropelIQ.Api.Infrastructure.Data;
+using PropelIQ.Api.Modules.CalendarSync.Services;
 using PropelIQ.Api.Modules.Notifications.Services;
 using PropelIQ.Api.Modules.Scheduling.Entities;
 using PropelIQ.Api.Modules.Scheduling.Enums;
@@ -25,6 +26,7 @@ public sealed class PreferredSlotSwapService : IPreferredSlotSwapService
     private readonly PropelIQDbContext _dbContext;
     private readonly ISlotAvailabilityCacheService _slotAvailabilityCacheService;
     private readonly ISlotLifecycleService _slotLifecycleService;
+    private readonly ICalendarSyncService _calendarSyncService;
     private readonly INotificationDispatchService _notificationDispatchService;
     private readonly IStaffAlertService _staffAlertService;
     private readonly ILogger<PreferredSlotSwapService> _logger;
@@ -33,6 +35,7 @@ public sealed class PreferredSlotSwapService : IPreferredSlotSwapService
         PropelIQDbContext dbContext,
         ISlotAvailabilityCacheService slotAvailabilityCacheService,
         ISlotLifecycleService slotLifecycleService,
+        ICalendarSyncService calendarSyncService,
         INotificationDispatchService notificationDispatchService,
         IStaffAlertService staffAlertService,
         ILogger<PreferredSlotSwapService> logger)
@@ -40,6 +43,7 @@ public sealed class PreferredSlotSwapService : IPreferredSlotSwapService
         _dbContext = dbContext;
         _slotAvailabilityCacheService = slotAvailabilityCacheService;
         _slotLifecycleService = slotLifecycleService;
+        _calendarSyncService = calendarSyncService;
         _notificationDispatchService = notificationDispatchService;
         _staffAlertService = staffAlertService;
         _logger = logger;
@@ -245,6 +249,10 @@ public sealed class PreferredSlotSwapService : IPreferredSlotSwapService
         await InvalidateSwapDatesAsync(releasedSlot, preferredSlot, cancellationToken);
 
         await _slotLifecycleService.TriggerSlotAvailableAutomationAsync(releasedSlot.SlotId, cancellationToken);
+        await _calendarSyncService.QueueSyncForAppointmentAsync(
+            candidateAppointment.AppointmentId,
+            "preferred-slot-swap",
+            cancellationToken);
 
         return new SwapExecutionResult(
             Success: true,

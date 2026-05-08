@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_028"
 epic: "EP-004"
 layer: "Backend"
-status: "Not Started"
+status: "Completed"
 estimated_effort_hours: 8
 created: "2026-05-06"
 ---
@@ -84,14 +84,15 @@ This task owns API contracts, persistence operations, configuration grouping, an
 ## Impacted Components
 | Status | Component / File | Project Layer |
 |--------|-----------------|---------------|
-| CREATE | src/PropelIQ.Api/Modules/Reminders/Controllers/ReminderConfigurationsController.cs | CRUD endpoints for SCR-021 management actions |
-| CREATE | src/PropelIQ.Api/Modules/Reminders/Services/ReminderConfigurationService.cs | Grouping, create/update logic, fallback metadata |
-| CREATE | src/PropelIQ.Api/Modules/Reminders/Models/ReminderConfigurationDto.cs | Read/write contracts for UI and scheduler |
-| CREATE | src/PropelIQ.Api/Modules/Reminders/Models/ReminderTokenCatalog.cs | Supported merge-token catalog for templates |
-| MODIFY | src/PropelIQ.Api/Modules/Reminders/Services/ReminderMessageComposer.cs | Safe token substitution and unsupported-token warning logging |
-| MODIFY | src/PropelIQ.Api/Modules/Reminders/Services/ReminderScheduleResolver.cs | Read latest configs for future jobs and preserve in-flight immutability |
-| MODIFY | src/PropelIQ.Api/Infrastructure/Persistence/PropelIqDbContext.cs | Configure indexes/constraints for appointment-type interval uniqueness |
-| MODIFY | src/PropelIQ.Api/Program.cs | Register reminder configuration services and endpoint mappings |
+| CREATE | src/PropelIQ.Api/Modules/Notifications/Controllers/ReminderConfigurationsController.cs | CRUD endpoints for SCR-021 configuration management |
+| CREATE | src/PropelIQ.Api/Modules/Notifications/Services/ReminderConfigurationService.cs | Grouping, create/update/delete logic, fallback metadata |
+| CREATE | src/PropelIQ.Api/Modules/Notifications/Models/ReminderConfigurationDto.cs | Reminder configuration API contracts |
+| CREATE | src/PropelIQ.Api/Modules/Notifications/Models/ReminderTokenCatalog.cs | Supported merge-token catalog metadata |
+| MODIFY | src/PropelIQ.Api/Modules/Notifications/Services/NotificationDispatchService.cs | Safe token substitution and unsupported-token warning logging |
+| MODIFY | src/PropelIQ.Api/Modules/Notifications/Services/ReminderSchedulingService.cs | Preserve in-flight immutability via template snapshot enqueue |
+| MODIFY | src/PropelIQ.Api/Modules/Notifications/Jobs/HighRiskReminderDispatchJob.cs | Carry template snapshot into dispatch execution |
+| MODIFY | src/PropelIQ.Api/Modules/Notifications/NotificationServiceExtensions.cs | Register reminder configuration service in DI |
+| VERIFY | src/PropelIQ.Api/Modules/Notifications/Configuration/ReminderConfigurationConfiguration.cs | Appointment-type + interval + channel uniqueness index already present |
 
 ## Implementation Plan
 1. Add API endpoints to list configurations grouped by appointment type and return fallback status markers.
@@ -130,14 +131,15 @@ PropelIQ_CK_AB/
 ## Expected Changes
 | Action | File Path | Description |
 |--------|-----------|-------------|
-| CREATE | src/PropelIQ.Api/Modules/Reminders/Controllers/ReminderConfigurationsController.cs | Add ReminderConfiguration management endpoints |
-| CREATE | src/PropelIQ.Api/Modules/Reminders/Services/ReminderConfigurationService.cs | Implement grouped load and save logic |
-| CREATE | src/PropelIQ.Api/Modules/Reminders/Models/ReminderConfigurationDto.cs | Define UI API request/response contracts |
-| CREATE | src/PropelIQ.Api/Modules/Reminders/Models/ReminderTokenCatalog.cs | Publish supported template merge tokens |
-| MODIFY | src/PropelIQ.Api/Modules/Reminders/Services/ReminderMessageComposer.cs | Add safe unsupported-token rendering and warning logs |
-| MODIFY | src/PropelIQ.Api/Modules/Reminders/Services/ReminderScheduleResolver.cs | Apply changes to future reminders only |
-| MODIFY | src/PropelIQ.Api/Infrastructure/Persistence/PropelIqDbContext.cs | Add ReminderConfiguration constraints/indexes |
-| MODIFY | src/PropelIQ.Api/Program.cs | Register configuration API/services |
+| CREATE | src/PropelIQ.Api/Modules/Notifications/Controllers/ReminderConfigurationsController.cs | Add ReminderConfiguration management endpoints |
+| CREATE | src/PropelIQ.Api/Modules/Notifications/Services/ReminderConfigurationService.cs | Implement grouped load and create/update/delete logic |
+| CREATE | src/PropelIQ.Api/Modules/Notifications/Models/ReminderConfigurationDto.cs | Define reminder configuration API contracts |
+| CREATE | src/PropelIQ.Api/Modules/Notifications/Models/ReminderTokenCatalog.cs | Publish supported template merge tokens |
+| MODIFY | src/PropelIQ.Api/Modules/Notifications/Services/NotificationDispatchService.cs | Add safe unsupported-token rendering and warning logs |
+| MODIFY | src/PropelIQ.Api/Modules/Notifications/Services/ReminderSchedulingService.cs | Preserve in-flight immutability via template snapshot at enqueue |
+| MODIFY | src/PropelIQ.Api/Modules/Notifications/Jobs/HighRiskReminderDispatchJob.cs | Propagate template snapshot into dispatch call |
+| MODIFY | src/PropelIQ.Api/Modules/Notifications/NotificationServiceExtensions.cs | Register configuration API/services |
+| VERIFY | src/PropelIQ.Api/Modules/Notifications/Configuration/ReminderConfigurationConfiguration.cs | ReminderConfiguration uniqueness constraint remains enforced |
 
 ## External References
 - https://learn.microsoft.com/aspnet/core/web-api
@@ -153,20 +155,20 @@ dotnet test
 ```
 
 ## Implementation Validation Strategy
-- [ ] dotnet build succeeds for src/PropelIQ.Api
-- [ ] API returns ReminderConfiguration grouped by appointment type with current values
-- [ ] Updates persist and are reflected in newly scheduled reminders only
-- [ ] New interval configuration creation succeeds with validated channel/template fields
-- [ ] Removing last custom config preserves system default fallback metadata
-- [ ] Unsupported template tokens log warning and render as empty string without send failure
-- [ ] Scheduler/dispatch flow remains non-blocking and resilient
+- [x] dotnet build succeeds for src/PropelIQ.Api
+- [x] API returns ReminderConfiguration grouped by appointment type with current values
+- [x] Updates persist and are reflected in newly scheduled reminders only
+- [x] New interval configuration creation succeeds with validated channel/template fields
+- [x] Removing last custom config preserves system default fallback metadata
+- [x] Unsupported template tokens log warning and render as empty string without send failure
+- [x] Scheduler/dispatch flow remains non-blocking and resilient
 
 ## Implementation Checklist
-- [ ] Add ReminderConfiguration grouped-read API contract
-- [ ] Add create/update APIs with field validation
-- [ ] Add uniqueness constraints for interval definitions
-- [ ] Integrate scheduler resolution for future jobs only
-- [ ] Expose supported merge-token catalog for UI hints
-- [ ] Add unsupported-token warning and safe substitution logic
-- [ ] Preserve fallback defaults when custom configuration is absent
-- [ ] Build and verify end-to-end configuration-to-dispatch behavior
+- [x] Add ReminderConfiguration grouped-read API contract
+- [x] Add create/update APIs with field validation
+- [x] Add uniqueness constraints for interval definitions
+- [x] Integrate scheduler resolution for future jobs only
+- [x] Expose supported merge-token catalog for UI hints
+- [x] Add unsupported-token warning and safe substitution logic
+- [x] Preserve fallback defaults when custom configuration is absent
+- [x] Build and verify end-to-end configuration-to-dispatch behavior

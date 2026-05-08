@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using PropelIQ.Api.Modules.CalendarSync.Configuration;
+using PropelIQ.Api.Modules.CalendarSync.Models;
 using PropelIQ.Api.Infrastructure.Security;
 using PropelIQ.Api.Modules.ClinicalIntelligence.Configuration;
 using PropelIQ.Api.Modules.ClinicalIntelligence.Entities;
@@ -40,6 +42,8 @@ public class PropelIQDbContext : IdentityDbContext<AppUser>
     public DbSet<SecurityAuditLog> SecurityAuditLogs => Set<SecurityAuditLog>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<NotificationLog> NotificationLogs => Set<NotificationLog>();
+    public DbSet<CalendarConnection> CalendarConnections => Set<CalendarConnection>();
+    public DbSet<CalendarEventReference> CalendarEventReferences => Set<CalendarEventReference>();
     public DbSet<AppointmentConfirmationDocument> AppointmentConfirmationDocuments => Set<AppointmentConfirmationDocument>();
     public DbSet<ReminderConfiguration> ReminderConfigurations => Set<ReminderConfiguration>();
     public DbSet<AppointmentSlot> AppointmentSlots => Set<AppointmentSlot>();
@@ -59,6 +63,8 @@ public class PropelIQDbContext : IdentityDbContext<AppUser>
         modelBuilder.ApplyConfiguration(new AppUserConfiguration(_phiEncryptedConverter, _nullablePhiEncryptedConverter));
         modelBuilder.ApplyConfiguration(new AuditLogConfiguration());
         modelBuilder.ApplyConfiguration(new NotificationLogConfiguration());
+        modelBuilder.ApplyConfiguration(new CalendarConnectionConfiguration(_nullablePhiEncryptedConverter));
+        modelBuilder.ApplyConfiguration(new CalendarEventReferenceConfiguration());
         modelBuilder.ApplyConfiguration(new AppointmentConfirmationDocumentConfiguration());
         modelBuilder.ApplyConfiguration(new ReminderConfigurationConfiguration());
         modelBuilder.ApplyConfiguration(new AppointmentSlotConfiguration());

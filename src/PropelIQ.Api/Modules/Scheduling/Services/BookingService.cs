@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using PropelIQ.Api.Infrastructure.Data;
+using PropelIQ.Api.Modules.CalendarSync.Services;
 using PropelIQ.Api.Modules.Insurance.Models;
 using PropelIQ.Api.Modules.Insurance.Services;
 using PropelIQ.Api.Modules.Notifications.Services;
@@ -24,6 +25,7 @@ public sealed class BookingService : IBookingService
     private readonly IInsurancePreCheckService _insurancePreCheckService;
     private readonly IConfirmationDocumentService _confirmationDocumentService;
     private readonly INoShowRiskOrchestrator _noShowRiskOrchestrator;
+    private readonly ICalendarSyncService _calendarSyncService;
     private readonly ILogger<BookingService> _logger;
 
     public BookingService(
@@ -33,6 +35,7 @@ public sealed class BookingService : IBookingService
         IInsurancePreCheckService insurancePreCheckService,
         IConfirmationDocumentService confirmationDocumentService,
         INoShowRiskOrchestrator noShowRiskOrchestrator,
+        ICalendarSyncService calendarSyncService,
         ILogger<BookingService> logger)
     {
         _dbContext = dbContext;
@@ -41,6 +44,7 @@ public sealed class BookingService : IBookingService
         _insurancePreCheckService = insurancePreCheckService;
         _confirmationDocumentService = confirmationDocumentService;
         _noShowRiskOrchestrator = noShowRiskOrchestrator;
+        _calendarSyncService = calendarSyncService;
         _logger = logger;
     }
 
@@ -144,6 +148,10 @@ public sealed class BookingService : IBookingService
         {
             await _confirmationDocumentService.QueueBookingConfirmationAsync(appointment.AppointmentId, cancellationToken);
             await _noShowRiskOrchestrator.TriggerAssessmentAsync(appointment.AppointmentId, cancellationToken);
+            await _calendarSyncService.QueueSyncForAppointmentAsync(
+                appointment.AppointmentId,
+                "booking-confirmed",
+                cancellationToken);
         }
         catch (Exception ex)
         {
