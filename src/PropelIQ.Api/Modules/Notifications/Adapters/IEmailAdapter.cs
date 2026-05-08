@@ -8,8 +8,14 @@ public interface IEmailAdapter
         string recipient,
         string subject,
         string htmlBody,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default,
+        IReadOnlyCollection<EmailAttachment>? attachments = null);
 }
+
+public sealed record EmailAttachment(
+    string FileName,
+    string ContentType,
+    byte[] Content);
 
 /// <summary>
 /// Structured result returned by every notification send operation.

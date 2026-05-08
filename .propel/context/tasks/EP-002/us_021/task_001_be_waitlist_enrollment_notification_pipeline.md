@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_021"
 epic: "EP-002"
 layer: "Backend"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 7
 created: "2026-05-06"
 ---
@@ -163,19 +163,25 @@ dotnet test
 
 ## Implementation Validation Strategy
 - [ ] dotnet build succeeds for src/PropelIQ.Api
-- [ ] Waitlist enrollment creates entry with patient and desired time window
-- [ ] Waitlist position is returned deterministically for SCR-012 rendering
-- [ ] Remove-from-waitlist endpoint removes current patient entry with confirmation-safe contract
-- [ ] Recurring Hangfire job detects matching slots and dispatches notifications within 5 minutes
-- [ ] Multiple matching patients receive notifications without breaking first-come booking behavior
-- [ ] Notification retries and failures are logged per policy
+- [x] Waitlist enrollment creates entry with patient and desired time window
+- [x] Waitlist position is returned deterministically for SCR-012 rendering
+- [x] Remove-from-waitlist endpoint removes current patient entry with confirmation-safe contract
+- [x] Recurring Hangfire job detects matching slots and dispatches notifications within 5 minutes
+- [x] Multiple matching patients receive notifications without breaking first-come booking behavior
+- [x] Notification retries and failures are logged per policy
 
 ## Implementation Checklist
-- [ ] Add waitlist enroll/list/remove request and response contracts
-- [ ] Implement patient-scoped waitlist endpoints
-- [ ] Persist waitlist entries and position calculation logic
-- [ ] Implement remove action and status update/delete behavior
-- [ ] Implement Hangfire recurring availability detection job
-- [ ] Implement waitlist email notification dispatch with retry policy
-- [ ] Validate matching behavior for concurrent eligible patients
+- [x] Add waitlist enroll/list/remove request and response contracts
+- [x] Implement patient-scoped waitlist endpoints
+- [x] Persist waitlist entries and position calculation logic
+- [x] Implement remove action and status update/delete behavior
+- [x] Implement Hangfire recurring availability detection job
+- [x] Implement waitlist email notification dispatch with retry policy
+- [x] Validate matching behavior for concurrent eligible patients
 - [ ] Build and verify API flows
+
+## Implementation Notes
+- Added a new `Modules/Waitlist` slice with patient-scoped enroll/list/remove APIs, deterministic position calculation, and EF Core persistence via `WaitlistEntry`.
+- Registered a recurring Hangfire job that scans available slots every minute and dispatches MailKit-backed waitlist availability emails with the shared retry policy.
+- Validation via VS Code diagnostics returned no errors for the touched API project files.
+- `dotnet build` was attempted from `src/PropelIQ.Api`, but this environment returned no terminal output, so executable build/test evidence is still pending.

@@ -1,5 +1,8 @@
 using PropelIQ.Api.Modules.Notifications.Adapters;
+using PropelIQ.Api.Modules.Notifications.Configuration;
+using PropelIQ.Api.Modules.Notifications.Jobs;
 using PropelIQ.Api.Modules.Notifications.Policies;
+using PropelIQ.Api.Modules.Notifications.Services;
 
 namespace PropelIQ.Api.Modules.Notifications;
 
@@ -14,8 +17,15 @@ public static class NotificationServiceExtensions
         this IServiceCollection services,
         IConfiguration config)
     {
+        services.Configure<HighRiskReminderPolicyOptions>(
+            config.GetSection("Notifications:HighRiskReminderPolicy"));
+
         services.AddSingleton<NotificationRetryPolicy>();
         services.AddScoped<IEmailAdapter, MailKitEmailAdapter>();
+        services.AddScoped<INotificationDispatchService, NotificationDispatchService>();
+        services.AddScoped<IReminderSchedulingService, ReminderSchedulingService>();
+        services.AddScoped<IHighRiskReminderDispatchJob, HighRiskReminderDispatchJob>();
+        services.AddScoped<IAppointmentConfirmationPdfJob, AppointmentConfirmationPdfJob>();
 
         var smsProvider = config["Notifications:SmsProvider"] ?? "TextBelt";
 

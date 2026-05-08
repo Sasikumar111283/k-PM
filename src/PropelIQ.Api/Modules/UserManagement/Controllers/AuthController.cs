@@ -1,8 +1,6 @@
-using Microsoft.AspNetCore.Identity;
+using System.IdentityModel.Tokens.Jwt;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using PropelIQ.Api.Infrastructure.Data;
-using PropelIQ.Api.Modules.UserManagement.Entities;
 using PropelIQ.Api.Modules.UserManagement.Models;
 using PropelIQ.Api.Modules.UserManagement.Services;
 
@@ -12,40 +10,35 @@ namespace PropelIQ.Api.Modules.UserManagement.Controllers;
 [Route("api/v1/auth")]
 public class AuthController : ControllerBase
 {
-    private static readonly TimeSpan RefreshTokenExpiry = TimeSpan.FromDays(7);
-
-    private readonly UserManager<AppUser> _userManager;
-    private readonly SignInManager<AppUser> _signInManager;
-    private readonly JwtService _jwtService;
-    private readonly PropelIQDbContext _db;
-    private readonly ILogger<AuthController> _logger;
+    private readonly LoginSessionService _loginSessionService;
+    private readonly IPatientRegistrationService _registrationService;
+    private readonly IEmailVerificationService _emailVerificationService;
 
     public AuthController(
-        UserManager<AppUser> userManager,
-        SignInManager<AppUser> signInManager,
-        JwtService jwtService,
-        PropelIQDbContext db,
-        ILogger<AuthController> logger)
+        LoginSessionService loginSessionService,
+        IPatientRegistrationService registrationService,
+        IEmailVerificationService emailVerificationService)
     {
-        _userManager = userManager;
-        _signInManager = signInManager;
-        _jwtService = jwtService;
-        _db = db;
-        _logger = logger;
+        _loginSessionService = loginSessionService;
+        _registrationService = registrationService;
+        _emailVerificationService = emailVerificationService;
     }
 
     private string? ClientIp => HttpContext.Connection.RemoteIpAddress?.ToString();
+    private string? CurrentTokenJti => User.FindFirst(JwtRegisteredClaimNames.Jti)?.Value;
 
-    private async Task WriteAuditAsync(string action, string? actorUserId, string? details = null)
+    private DateTimeOffset? CurrentTokenExpiryUtc
     {
-        _db.SecurityAuditLogs.Add(new SecurityAuditLog
+        get
         {
-            Action = action,
-            ActorUserId = actorUserId,
-            IpAddress = ClientIp,
-            Details = details
-        });
-        await _db.SaveChangesAsync();
+            var exp = User.FindFirst(JwtRegisteredClaimNames.Exp)?.Value;
+            if (string.IsNullOrWhiteSpace(exp) || !long.TryParse(exp, out var unixSeconds))
+            {
+                return null;
+            }
+
+            return DateTimeOffset.FromUnixTimeSeconds(unixSeconds);
+        }
     }
 
     /// <summary>
@@ -53,44 +46,34 @@ public class AuthController : ControllerBase
     /// Validates credentials and issues a JWT access token + refresh token (AC-1).
     /// </summary>
     [HttpPost("login")]
-    public async Task<IActionResult> Login([FromBody] LoginRequest request)
+    public async Task<IActionResult> Login([FromBody] LoginRequest request, CancellationToken cancellationToken)
     {
-        var user = await _userManager.FindByEmailAsync(request.Email);
-        if (user is null)
-            return Unauthorized(new { error = "Invalid credentials." });
+        var result = await _loginSessionService.LoginAsync(request, ClientIp, cancellationToken);
 
-        var result = await _signInManager.CheckPasswordSignInAsync(user, request.Password, lockoutOnFailure: true);
-
-        if (result.IsLockedOut)
+        return result.Status switch
         {
-            _logger.LogWarning("Account locked for user {UserId}. IP: {IP}", user.Id, ClientIp);
-            await WriteAuditAsync("ACCOUNT_LOCKED", user.Id);
-            return Unauthorized(new { error = "Account locked." }); // AC-5
-        }
-
-        if (!result.Succeeded)
-        {
-            _logger.LogWarning("Failed login attempt for email: {Email}. IP: {IP}", request.Email, ClientIp);
-            await WriteAuditAsync("LOGIN_FAILED", user.Id);
-            return Unauthorized(new { error = "Invalid credentials." });
-        }
-
-        var roles = await _userManager.GetRolesAsync(user);
-        var accessToken = _jwtService.GenerateAccessToken(user, roles);
-        var (rawRefreshToken, tokenHash) = _jwtService.GenerateRefreshToken();
-        var familyId = Guid.NewGuid().ToString();
-
-        _db.RefreshTokens.Add(new RefreshToken
-        {
-            UserId = user.Id,
-            TokenHash = tokenHash,
-            FamilyId = familyId,
-            ExpiresAt = DateTime.UtcNow.Add(RefreshTokenExpiry)
-        });
-        await _db.SaveChangesAsync();
-
-        _logger.LogInformation("User {UserId} logged in successfully.", user.Id);
-        return Ok(new TokenResponse(accessToken, rawRefreshToken, 900)); // 900 = 15 min in seconds
+            LoginAttemptStatus.Success => Ok(result.Response),
+            LoginAttemptStatus.InvalidCredentials => Unauthorized(new
+            {
+                error = result.ErrorMessage,
+                code = result.ErrorCode,
+            }),
+            LoginAttemptStatus.AccountLocked => StatusCode(StatusCodes.Status403Forbidden, new
+            {
+                error = result.ErrorMessage,
+                code = result.ErrorCode,
+            }),
+            LoginAttemptStatus.UnknownRole => StatusCode(StatusCodes.Status403Forbidden, new
+            {
+                error = result.ErrorMessage,
+                code = result.ErrorCode,
+            }),
+            _ => StatusCode(StatusCodes.Status500InternalServerError, new
+            {
+                error = "An unexpected error occurred during login.",
+                code = "LOGIN_ERROR",
+            }),
+        };
     }
 
     /// <summary>
@@ -99,60 +82,172 @@ public class AuthController : ControllerBase
     /// Detects replay attacks by revoking the entire family on reuse.
     /// </summary>
     [HttpPost("refresh")]
-    public async Task<IActionResult> Refresh([FromBody] RefreshRequest request)
+    public async Task<IActionResult> Refresh([FromBody] RefreshRequest request, CancellationToken cancellationToken)
     {
-        var hash = _jwtService.HashToken(request.RefreshToken);
+        var result = await _loginSessionService.RefreshAsync(request.RefreshToken, ClientIp, cancellationToken);
 
-        var stored = await _db.RefreshTokens
-            .Include(t => t.User)
-            .FirstOrDefaultAsync(t => t.TokenHash == hash);
-
-        if (stored is null || stored.ExpiresAt < DateTime.UtcNow)
-            return Unauthorized(new { error = "Invalid or expired refresh token." });
-
-        // Replay detection: token already revoked → entire family is compromised
-        if (stored.IsRevoked)
+        return result.Status switch
         {
-            _logger.LogWarning(
-                "Refresh token replay detected. FamilyId: {FamilyId}, UserId: {UserId}. IP: {IP}",
-                stored.FamilyId, stored.UserId, ClientIp);
+            RefreshAttemptStatus.Success => Ok(result.Response),
+            RefreshAttemptStatus.Unauthorized => Unauthorized(new
+            {
+                error = result.ErrorMessage,
+                code = result.ErrorCode,
+            }),
+            RefreshAttemptStatus.UnknownRole => StatusCode(StatusCodes.Status403Forbidden, new
+            {
+                error = result.ErrorMessage,
+                code = result.ErrorCode,
+            }),
+            _ => StatusCode(StatusCodes.Status500InternalServerError, new
+            {
+                error = "An unexpected error occurred during token refresh.",
+                code = "REFRESH_ERROR",
+            }),
+        };
+    }
 
-            var familyTokens = await _db.RefreshTokens
-                .Where(t => t.FamilyId == stored.FamilyId)
-                .ToListAsync();
+    /// <summary>
+    /// POST /api/v1/auth/session/keep-alive
+    /// Rotates the token pair and revokes the current access token to reset session inactivity window (AC-2).
+    /// </summary>
+    [Authorize]
+    [HttpPost("session/keep-alive")]
+    public async Task<IActionResult> KeepAlive([FromBody] SessionKeepAliveRequest request, CancellationToken cancellationToken)
+    {
+        var result = await _loginSessionService.KeepAliveAsync(
+            request.RefreshToken,
+            CurrentTokenJti,
+            CurrentTokenExpiryUtc,
+            ClientIp,
+            cancellationToken);
 
-            foreach (var token in familyTokens)
-                token.IsRevoked = true;
+        return result.Status switch
+        {
+            RefreshAttemptStatus.Success => Ok(result.Response),
+            RefreshAttemptStatus.Unauthorized => Unauthorized(SessionExpiredResponse.CreateDefault()),
+            RefreshAttemptStatus.UnknownRole => StatusCode(StatusCodes.Status403Forbidden, new
+            {
+                error = result.ErrorMessage,
+                code = result.ErrorCode,
+            }),
+            _ => StatusCode(StatusCodes.Status500InternalServerError, new
+            {
+                error = "An unexpected error occurred during session keep-alive.",
+                code = "KEEPALIVE_ERROR",
+            }),
+        };
+    }
 
-            await WriteAuditAsync(
-                "TOKEN_REPLAY",
-                stored.UserId,
-                $"{{\"familyId\":\"{stored.FamilyId}\"}}");
+    /// <summary>
+    /// POST /api/v1/auth/session/sign-out
+    /// Invalidates current access token and linked refresh token family for deterministic session teardown (AC-3).
+    /// </summary>
+    [Authorize]
+    [HttpPost("session/sign-out")]
+    public async Task<IActionResult> SignOut([FromBody] RefreshRequest request, CancellationToken cancellationToken)
+    {
+        var response = await _loginSessionService.SignOutAsync(
+            request.RefreshToken,
+            CurrentTokenJti,
+            CurrentTokenExpiryUtc,
+            ClientIp,
+            cancellationToken);
 
-            await _db.SaveChangesAsync();
-            return Unauthorized(new { error = "Token reuse detected. Please log in again." });
+        return Ok(response);
+    }
+
+    /// <summary>
+    /// POST /api/v1/auth/register
+    /// Provisions a new inactive patient account and dispatches the email verification link (AC-1).
+    /// Idempotent for pending (unverified) accounts — returns the same verification-pending
+    /// contract without creating a duplicate user (edge case).
+    /// Returns an inline-safe duplicate-email response with a password-reset handoff for
+    /// already-active accounts (AC-3).
+    /// Returns 422 with field-level errors for invalid payloads or weak passwords (AC-5).
+    /// </summary>
+    [HttpPost("register")]
+    public async Task<IActionResult> Register(
+        [FromBody] RegisterPatientRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+            return UnprocessableEntity(ModelState);
+
+        var result = await _registrationService.RegisterAsync(request, cancellationToken);
+
+        return result.Outcome switch
+        {
+            RegistrationOutcome.Created =>
+                StatusCode(StatusCodes.Status201Created, result.Pending),
+
+            RegistrationOutcome.PendingExists =>
+                Ok(result.Pending),
+
+            RegistrationOutcome.ActiveDuplicate =>
+                Conflict(result.Duplicate),
+
+            RegistrationOutcome.PasswordValidationFailed =>
+                UnprocessableEntity(new { errors = new { Password = result.Errors } }),
+
+            RegistrationOutcome.IdentityError =>
+                UnprocessableEntity(new { errors = result.Errors }),
+
+            _ => StatusCode(StatusCodes.Status500InternalServerError,
+                new { error = "An unexpected error occurred during registration." })
+        };
+    }
+
+    /// <summary>
+    /// GET /api/v1/auth/verify-email
+    /// Activates a pending account when a valid confirmation token is provided.
+    /// Returns deterministic states for activated, already-verified, and expired/invalid links.
+    /// </summary>
+    [HttpGet("verify-email")]
+    public async Task<IActionResult> VerifyEmail(
+        [FromQuery] string userId,
+        [FromQuery] string token,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(token))
+        {
+            return Ok(new VerifyEmailResponse(
+                Status: VerifyEmailStatuses.LinkExpired,
+                Code: "INVALID_REQUEST",
+                Message: "Verification link is invalid.",
+                RedirectUrl: null,
+                CanResendVerification: true));
         }
 
-        // Revoke the used token
-        stored.IsRevoked = true;
+        var response = await _emailVerificationService.VerifyEmailAsync(
+            userId,
+            token,
+            ClientIp,
+            cancellationToken);
 
-        // Issue new token pair — same FamilyId preserves the lineage
-        var user = stored.User;
-        var roles = await _userManager.GetRolesAsync(user);
-        var newAccessToken = _jwtService.GenerateAccessToken(user, roles);
-        var (newRawRefresh, newHash) = _jwtService.GenerateRefreshToken();
+        return Ok(response);
+    }
 
-        _db.RefreshTokens.Add(new RefreshToken
+    /// <summary>
+    /// POST /api/v1/auth/resend-verification
+    /// Re-dispatches a verification email only for pending inactive accounts.
+    /// The response is generic to avoid account enumeration.
+    /// </summary>
+    [HttpPost("resend-verification")]
+    public async Task<IActionResult> ResendVerification(
+        [FromBody] ResendVerificationRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
         {
-            UserId = user.Id,
-            TokenHash = newHash,
-            FamilyId = stored.FamilyId,
-            ExpiresAt = DateTime.UtcNow.Add(RefreshTokenExpiry)
-        });
+            return UnprocessableEntity(ModelState);
+        }
 
-        await _db.SaveChangesAsync();
+        var response = await _emailVerificationService.ResendVerificationAsync(
+            request,
+            ClientIp,
+            cancellationToken);
 
-        _logger.LogInformation("Refresh token rotated for user {UserId}.", user.Id);
-        return Ok(new TokenResponse(newAccessToken, newRawRefresh, 900));
+        return Ok(response);
     }
 }

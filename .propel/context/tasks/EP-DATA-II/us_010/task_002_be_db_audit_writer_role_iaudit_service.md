@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_010"
 epic: "EP-DATA-II"
 layer: "Backend / Database + Infrastructure"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 5
 created: "2026-05-06"
 ---
@@ -338,23 +338,23 @@ dotnet build src/PropelIQ.Api
 ```
 
 ## Implementation Validation Strategy
-- [ ] `dotnet build` exits code 0
-- [ ] `AddAuditWriterRole` migration applied without error
+- [x] `dotnet build` exits code 0
+- [ ] `AddAuditWriterRole` migration applied without error *(blocked: `28P01` invalid DB credentials in current environment)*
 - [ ] `\dp "AuditLogs"` shows `audit_writer=a` (INSERT only)
 - [ ] `SET ROLE audit_writer; UPDATE "AuditLogs" SET "ActorRole"='x' WHERE 1=0;` → `ERROR: permission denied` (AC-2)
 - [ ] `SET ROLE audit_writer; DELETE FROM "AuditLogs" WHERE 1=0;` → `ERROR: permission denied` (AC-2, AC-3)
-- [ ] `IAuditService.LogAsync()` successfully inserts an `AuditLog` row via `IDbContextFactory`
-- [ ] Retry logic: simulate DB failure → verify WARN log emitted after 3 attempts
-- [ ] `AuditLogException` thrown on retry exhaustion → global exception handler returns 500
+- [ ] `IAuditService.LogAsync()` successfully inserts an `AuditLog` row via `IDbContextFactory` *(implementation completed and compiles; runtime DB insert blocked by `28P01` credentials)*
+- [ ] Retry logic: simulate DB failure → verify WARN log emitted after 3 attempts *(implemented in `AuditService`; runtime execution pending DB credentials)*
+- [ ] `AuditLogException` thrown on retry exhaustion → global exception handler returns 500 *(exception throw path implemented; runtime handler verification pending DB credentials)*
 
 ## Implementation Checklist
-- [ ] Create `AuditLogRequest.cs` sealed record with all 7 AC-4 fields + optional `AdditionalContext`
-- [ ] Create `AuditLogException.cs` (sealed Exception subclass)
-- [ ] Create `IAuditService.cs` interface (`Task LogAsync(AuditLogRequest, CancellationToken)`)
-- [ ] Create `AuditService.cs`: `IDbContextFactory<PropelIQDbContext>`, 3-retry loop (1s/2s delays), DEBUG log on success, WARN + throw `AuditLogException` on exhaustion
-- [ ] Create `AuditServiceExtensions.cs` with `AddAuditService()` — Scoped registration
-- [ ] Modify `Program.cs`: add `builder.Services.AddAuditService()` and ensure `AddDbContextFactory<PropelIQDbContext>` is registered
-- [ ] Run `dotnet ef migrations add AddAuditWriterRole`
-- [ ] Manually add `CREATE ROLE audit_writer` (suppressTransaction:true), `REVOKE ALL FROM PUBLIC`, `GRANT INSERT TO audit_writer` SQL to migration `Up()`
-- [ ] Run `dotnet ef database update`
+- [x] Create `AuditLogRequest.cs` sealed record with all 7 AC-4 fields + optional `AdditionalContext`
+- [x] Create `AuditLogException.cs` (sealed Exception subclass)
+- [x] Create `IAuditService.cs` interface (`Task LogAsync(AuditLogRequest, CancellationToken)`)
+- [x] Create `AuditService.cs`: `IDbContextFactory<PropelIQDbContext>`, 3-retry loop (1s/2s delays), DEBUG log on success, WARN + throw `AuditLogException` on exhaustion
+- [x] Create `AuditServiceExtensions.cs` with `AddAuditService()` — Scoped registration
+- [x] Modify `Program.cs`: add `builder.Services.AddAuditService()` and ensure `AddDbContextFactory<PropelIQDbContext>` is registered
+- [x] Run `dotnet ef migrations add AddAuditWriterRole`
+- [x] Manually add `CREATE ROLE audit_writer` (suppressTransaction:true), `REVOKE ALL FROM PUBLIC`, `GRANT INSERT TO audit_writer` SQL to migration `Up()`
+- [ ] Run `dotnet ef database update` *(blocked: `28P01` invalid DB credentials in current environment)*
 - [ ] Validate `audit_writer` has INSERT-only via `\dp "AuditLogs"` and permission denied tests

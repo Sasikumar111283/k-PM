@@ -34,7 +34,8 @@ public class MailKitEmailAdapter : IEmailAdapter
         string recipient,
         string subject,
         string htmlBody,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        IReadOnlyCollection<EmailAttachment>? attachments = null)
     {
         if (!IsEnabled)
             return new NotificationResult(false, "Email", recipient, "Disabled", 0);
@@ -59,7 +60,24 @@ public class MailKitEmailAdapter : IEmailAdapter
                 message.From.Add(MailboxAddress.Parse(_config["Notifications:Smtp:FromAddress"]!));
                 message.To.Add(MailboxAddress.Parse(recipient));
                 message.Subject = subject;
-                message.Body = new TextPart("html") { Text = htmlBody };
+
+                var bodyBuilder = new BodyBuilder
+                {
+                    HtmlBody = htmlBody,
+                };
+
+                if (attachments is not null)
+                {
+                    foreach (var attachment in attachments)
+                    {
+                        bodyBuilder.Attachments.Add(
+                            attachment.FileName,
+                            attachment.Content,
+                            ContentType.Parse(attachment.ContentType));
+                    }
+                }
+
+                message.Body = bodyBuilder.ToMessageBody();
 
                 await client.SendAsync(message, cancellationToken);
                 await client.DisconnectAsync(true, cancellationToken);
@@ -77,6 +95,7 @@ public class MailKitEmailAdapter : IEmailAdapter
                 var result = new NotificationResult(false, "Email", recipient, "Failed", 3, ex.Message);
                 _logger.LogWarning(ex, "Email delivery exhausted retries. {@Result}", result);
                 return result;
-            });
+            },
+            cancellationToken: cancellationToken);
     }
 }

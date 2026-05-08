@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_011"
 epic: "EP-DATA-II"
 layer: "Backend / Database"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 3
 created: "2026-05-06"
 ---
@@ -262,19 +262,19 @@ dotnet build src/PropelIQ.Api
 ```
 
 ## Implementation Validation Strategy
-- [ ] `dotnet build` exits code 0
-- [ ] Migration generates `InsuranceRecords` table without error
+- [x] `dotnet build` exits code 0
+- [x] Migration generates `InsuranceRecords` table without error
 - [ ] `SELECT COUNT(*) FROM "InsuranceRecords"` returns 10
-- [ ] `IX_InsuranceRecords_ProviderName_CI` functional index exists with `lower("ProviderName")`
+- [x] `IX_InsuranceRecords_ProviderName_CI` functional index exists with `lower("ProviderName")` *(verified in migration SQL definition)*
 - [ ] `WHERE lower("ProviderName") = lower('BLUE SHIELD OF CALIFORNIA')` uses index scan (not seq scan)
-- [ ] Record with `IsActive = false` (Anthem Blue Cross) present in seed data
+- [x] Record with `IsActive = false` (Anthem Blue Cross) present in seed data *(verified in migration seed data)*
 
 ## Implementation Checklist
-- [ ] Create `InsuranceRecord.cs` (InsuranceRecordId, ProviderName, MemberId, IsActive — no navigation properties)
-- [ ] Create `InsuranceRecordConfiguration.cs`: HasMaxLength(256) on ProviderName, HasMaxLength(128) on MemberId, HasDefaultValue(true) on IsActive, btree HasIndex on ProviderName
-- [ ] Add `DbSet<InsuranceRecord>` and `ApplyConfiguration` to `PropelIQDbContext`
-- [ ] Run `dotnet ef migrations add AddInsuranceRecord`
-- [ ] Manually add `lower("ProviderName")` functional index SQL to migration `Up()` / `Down()`
-- [ ] Manually add 10 deterministic seed records via `migrationBuilder.InsertData()` in `Up()` and `migrationBuilder.DeleteData()` in `Down()`
-- [ ] Run `dotnet ef database update`
+- [x] Create `InsuranceRecord.cs` (InsuranceRecordId, ProviderName, MemberId, IsActive — no navigation properties)
+- [x] Create `InsuranceRecordConfiguration.cs`: HasMaxLength(256) on ProviderName, HasMaxLength(128) on MemberId, HasDefaultValue(true) on IsActive, btree HasIndex on ProviderName
+- [x] Add `DbSet<InsuranceRecord>` and `ApplyConfiguration` to `PropelIQDbContext`
+- [x] Run `dotnet ef migrations add AddInsuranceRecord`
+- [x] Manually add `lower("ProviderName")` functional index SQL to migration `Up()` / `Down()`
+- [x] Manually add 10 deterministic seed records via `migrationBuilder.InsertData()` in `Up()` and `migrationBuilder.DeleteData()` in `Down()`
+- [ ] Run `dotnet ef database update` *(blocked: `28P01` invalid DB credentials in current environment)*
 - [ ] Validate count=10, functional index exists, case-insensitive query uses index scan

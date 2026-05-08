@@ -1,0 +1,17 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - generic [ref=e5]: PatientAccess
+  - main [ref=e6]:
+    - region "Check your email" [ref=e7]:
+      - generic [ref=e8]: ✉
+      - heading "Check your email" [level=1] [ref=e9]
+      - paragraph [ref=e10]:
+        - text: We sent a verification link to
+        - strong [ref=e11]: sarah@example.com
+      - paragraph [ref=e13]: The verification link expires in 24 hours. Check your spam folder if needed.
+      - button "Resend verification email" [ref=e14] [cursor=pointer]
+      - generic [ref=e15]:
+        - link "Go to sign in" [ref=e16] [cursor=pointer]:
+          - /url: /login
+        - link "Back to registration" [ref=e17] [cursor=pointer]:
+          - /url: /register

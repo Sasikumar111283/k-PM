@@ -1,0 +1,130 @@
+.patient-dashboard-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.patient-dashboard-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.patient-dashboard-header h1 {
+  margin: 0;
+  color: #1e3a5f;
+  font-size: 1.7rem;
+}
+
+.patient-dashboard-subtitle {
+  margin: 6px 0 0;
+  color: #4a5568;
+}
+
+.patient-dashboard-sync {
+  margin: 0;
+  color: #718096;
+  font-size: 0.85rem;
+}
+
+.patient-dashboard-status {
+  border-left: 4px solid #2b6cb0;
+  border-radius: 8px;
+  background: #ebf8ff;
+  color: #1e3a5f;
+  padding: 12px 14px;
+  margin: 0;
+}
+
+.patient-dashboard-status-error {
+  border-left-color: #c53030;
+  background: #fff5f5;
+  color: #742a2a;
+}
+
+.patient-dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.patient-dashboard-card {
+  border: 1px solid #cbd5e0;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.patient-dashboard-card h2 {
+  margin: 0;
+  color: #1a202c;
+  font-size: 1.05rem;
+}
+
+.patient-dashboard-card p {
+  margin: 0;
+  color: #4a5568;
+}
+
+.patient-dashboard-meta {
+  font-size: 0.9rem;
+  color: #4a5568;
+}
+
+.patient-dashboard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.patient-dashboard-link {
+  border: 1px solid #1e3a5f;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-weight: 600;
+  color: #1e3a5f;
+  text-decoration: none;
+  background: #ffffff;
+}
+
+.patient-dashboard-link-primary {
+  border: none;
+  color: #ffffff;
+  background: #1e3a5f;
+}
+
+.patient-dashboard-link:hover {
+  background: #f8fbff;
+}
+
+.patient-dashboard-link-primary:hover {
+  background: #2c5282;
+}
+
+.patient-dashboard-empty {
+  border: 1px dashed #cbd5e0;
+  border-radius: 12px;
+  background: #f7fafc;
+  padding: 16px;
+}
+
+.patient-dashboard-empty h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: #1a202c;
+}
+
+.patient-dashboard-empty p {
+  margin: 8px 0 0;
+  color: #4a5568;
+}
+
+@media (max-width: 768px) {
+  .patient-dashboard-header {
+    flex-direction: column;
+  }
+}

@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_013"
 epic: "EP-001"
 layer: "Backend"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 6
 created: "2026-05-06"
 ---
@@ -162,11 +162,11 @@ dotnet test
 - [ ] Structured logs contain correlation details but no plaintext password, token, or PHI values
 
 ## Implementation Checklist
-- [ ] Create `RegisterPatientRequest` and `RegisterPatientResponse` contracts
-- [ ] Implement shared password-complexity validation aligned to Identity options
-- [ ] Add `PatientRegistrationService` with create-or-reuse pending-account behavior
-- [ ] Persist new users with `EmailConfirmed = false` and inactive registration state
-- [ ] Generate email verification URL and dispatch through existing email adapter
-- [ ] Add duplicate-email handling for active accounts and idempotent handling for pending accounts
-- [ ] Expose `POST /api/v1/auth/register` from `AuthController`
-- [ ] Run `dotnet build` and confirm the registration slice compiles cleanly
+- [x] Create `RegisterPatientRequest` and `RegisterPatientResponse` contracts
+- [x] Implement shared password-complexity validation aligned to Identity options
+- [x] Add `PatientRegistrationService` with create-or-reuse pending-account behavior
+- [x] Persist new users with `EmailConfirmed = false` and inactive registration state
+- [x] Generate email verification URL and dispatch through existing email adapter
+- [x] Add duplicate-email handling for active accounts and idempotent handling for pending accounts
+- [x] Expose `POST /api/v1/auth/register` from `AuthController`
+- [x] Run `dotnet build` and confirm the registration slice compiles cleanly — **Build succeeded. 0 Warning(s) 0 Error(s)**

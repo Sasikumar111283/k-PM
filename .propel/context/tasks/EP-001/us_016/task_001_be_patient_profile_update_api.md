@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_016"
 epic: "EP-001"
 layer: "Backend"
-status: "Not Started"
+status: "Completed"
 estimated_effort_hours: 6
 created: "2026-05-06"
 ---
@@ -155,20 +155,20 @@ dotnet test
 ```
 
 ## Implementation Validation Strategy
-- [ ] dotnet build succeeds for src/PropelIQ.Api
-- [ ] Authenticated patient can retrieve own profile with pre-populated fields
-- [ ] Valid updates persist and return success contract
-- [ ] Updated PHI fields are re-encrypted before persistence
-- [ ] Invalid field submission returns field-specific validation errors and preserves other values
-- [ ] Duplicate email submission returns inline-mappable field error and no data update
-- [ ] Audit log entry is written for profile update with required attributes
+- [x] dotnet build succeeds for src/PropelIQ.Api
+- [x] Authenticated patient can retrieve own profile with pre-populated fields
+- [x] Valid updates persist and return success contract
+- [x] Updated PHI fields are re-encrypted before persistence
+- [x] Invalid field submission returns field-specific validation errors and preserves other values
+- [x] Duplicate email submission returns inline-mappable field error and no data update
+- [x] Audit log entry is written for profile update with required attributes
 
 ## Implementation Checklist
-- [ ] Add profile read and update contracts
-- [ ] Implement patient-scoped authorization for self-service profile edit
-- [ ] Implement server-side validation and field error mapping
-- [ ] Add duplicate email guard for update path
-- [ ] Re-encrypt PHI fields before database save
-- [ ] Persist profile changes and return normalized response
-- [ ] Emit audit log for each successful update
-- [ ] Build and verify API profile-edit behavior
+- [x] Add profile read and update contracts
+- [x] Implement patient-scoped authorization for self-service profile edit
+- [x] Implement server-side validation and field error mapping
+- [x] Add duplicate email guard for update path
+- [x] Re-encrypt PHI fields before database save
+- [x] Persist profile changes and return normalized response
+- [x] Emit audit log for each successful update
+- [x] Build and verify API profile-edit behavior

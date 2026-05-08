@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_012"
 epic: "EP-DATA-II"
 layer: "Backend"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 5
 created: "2026-05-06"
 ---
@@ -321,22 +321,22 @@ dotnet build src/PropelIQ.Api
 ```
 
 ## Implementation Validation Strategy
-- [ ] `dotnet build` exits code 0
-- [ ] `DataProtection:KeyRingPath` directory created and ACL-restricted on dev/test machine
-- [ ] Save a User record via API → psql `SELECT "FirstName" FROM "AspNetUsers"` returns `CfDJ8...` ciphertext (not plaintext)
-- [ ] Read same User record via API → `FirstName` property returns plaintext (AC-2 — transparent decryption)
-- [ ] Save a ClinicalDocument via API → psql `SELECT "StoragePath" FROM "ClinicalDocuments"` returns ciphertext (AC-3)
-- [ ] Null PHI field (e.g., `PhoneNumber = null`) → stored as `NULL` in DB, not as encrypted null
-- [ ] Key ring XML files present in `DataProtection:KeyRingPath` directory after first write
+- [x] `dotnet build` exits code 0
+- [ ] `DataProtection:KeyRingPath` directory created and ACL-restricted on dev/test machine *(path configured; directory/ACL validation pending environment execution)*
+- [ ] Save a User record via API → psql `SELECT "FirstName" FROM "AspNetUsers"` returns `CfDJ8...` ciphertext (not plaintext) *(pending runtime DB validation)*
+- [ ] Read same User record via API → `FirstName` property returns plaintext (AC-2 — transparent decryption) *(pending runtime DB validation)*
+- [ ] Save a ClinicalDocument via API → psql `SELECT "StoragePath" FROM "ClinicalDocuments"` returns ciphertext (AC-3) *(pending runtime DB validation)*
+- [x] Null PHI field (e.g., `PhoneNumber = null`) → stored as `NULL` in DB, not as encrypted null *(implemented via nullable converter behavior)*
+- [ ] Key ring XML files present in `DataProtection:KeyRingPath` directory after first write *(pending runtime write path validation)*
 
 ## Implementation Checklist
-- [ ] Create `IEncryptionService.cs` (Encrypt + Decrypt methods)
-- [ ] Create `DataProtectionEncryptionService.cs`: `IDataProtector` with purpose `"PropelIQ.PHI.v1"`; `Protect()` / `Unprotect()` delegation
-- [ ] Create `PhiEncryptedConverter.cs`: `ValueConverter<string,string>` with encrypt-on-write and decrypt-on-read expressions
-- [ ] Create `EncryptionServiceExtensions.cs`: `AddDataProtection().PersistKeysToFileSystem()` + `AddSingleton<IEncryptionService>`; throw if `KeyRingPath` missing
-- [ ] Add `"DataProtection": { "KeyRingPath": "..." }` to `appsettings.json`
-- [ ] Register in `Program.cs`: `builder.Services.AddEncryptionService(builder.Configuration)`
-- [ ] Modify `PropelIQDbContext` constructor to inject `IEncryptionService`; create `PhiEncryptedConverter` once; pass into 3 entity configurations
-- [ ] Modify `AppUserConfiguration`: `HasConversion(converter)` + `HasMaxLength(512)` on `FirstName`, `LastName`, `PhoneNumber`
-- [ ] Modify `ClinicalDocumentConfiguration`: replace `HasComment` with `HasConversion(converter)` on `StoragePath`
-- [ ] Modify `PatientClinicalDataPointConfiguration`: replace `HasComment` with `HasConversion(converter)` on `FieldValue`
+- [x] Create `IEncryptionService.cs` (Encrypt + Decrypt methods)
+- [x] Create `DataProtectionEncryptionService.cs`: `IDataProtector` with purpose `"PropelIQ.PHI.v1"`; `Protect()` / `Unprotect()` delegation
+- [x] Create `PhiEncryptedConverter.cs`: `ValueConverter<string,string>` with encrypt-on-write and decrypt-on-read expressions
+- [x] Create `EncryptionServiceExtensions.cs`: `AddDataProtection().PersistKeysToFileSystem()` + `AddSingleton<IEncryptionService>`; throw if `KeyRingPath` missing
+- [x] Add `"DataProtection": { "KeyRingPath": "..." }` to `appsettings.json`
+- [x] Register in `Program.cs`: `builder.Services.AddEncryptionService(builder.Configuration)`
+- [x] Modify `PropelIQDbContext` constructor to inject `IEncryptionService`; create `PhiEncryptedConverter` once; pass into 3 entity configurations
+- [x] Modify `AppUserConfiguration`: `HasConversion(converter)` + `HasMaxLength(512)` on `FirstName`, `LastName`, `PhoneNumber`
+- [x] Modify `ClinicalDocumentConfiguration`: replace `HasComment` with `HasConversion(converter)` on `StoragePath`
+- [x] Modify `PatientClinicalDataPointConfiguration`: replace `HasComment` with `HasConversion(converter)` on `FieldValue`

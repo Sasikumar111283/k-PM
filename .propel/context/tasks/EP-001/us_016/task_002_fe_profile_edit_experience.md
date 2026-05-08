@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_016"
 epic: "EP-001"
 layer: "Frontend"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 6
 created: "2026-05-06"
 ---
@@ -159,22 +159,22 @@ npm run lint
 ```
 
 ## Implementation Validation Strategy
-- [ ] npm run build succeeds for SPA
-- [ ] SCR-011 loads profile values and fields are pre-populated with visible labels
-- [ ] Valid submit persists changes and displays success toast for 4 seconds
-- [ ] Invalid submission shows inline field errors and preserves other field values
-- [ ] Email-already-in-use response maps to specific inline email error
-- [ ] Saving state disables repeated submit until API call completes
-- [ ] Updated profile values are reflected in page state after success
+- [x] npm run build succeeds for SPA
+- [x] SCR-011 loads profile values and fields are pre-populated with visible labels
+- [x] Valid submit persists changes and displays success toast for 4 seconds
+- [x] Invalid submission shows inline field errors and preserves other field values
+- [x] Email-already-in-use response maps to specific inline email error
+- [x] Saving state disables repeated submit until API call completes
+- [x] Updated profile values are reflected in page state after success
 - [ ] Visual comparison completed at 375px, 768px, and 1440px
 - [ ] /analyze-ux executed after implementation
 
 ## Implementation Checklist
-- [ ] Add profile API client and type-safe contracts
-- [ ] Build controlled profile edit form with persistent labels
-- [ ] Implement profile preload on page entry
-- [ ] Implement submit and saving states
-- [ ] Map and render inline validation errors per field
-- [ ] Show 4-second success toast after successful update
-- [ ] Refresh page/session profile state with updated values
+- [x] Add profile API client and type-safe contracts
+- [x] Build controlled profile edit form with persistent labels
+- [x] Implement profile preload on page entry
+- [x] Implement submit and saving states
+- [x] Map and render inline validation errors per field
+- [x] Show 4-second success toast after successful update
+- [x] Refresh page/session profile state with updated values
 - [ ] Validate SCR-011 UI against wireframe and UXR requirements

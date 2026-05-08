@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_014"
 epic: "EP-001"
 layer: "Frontend"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 6
 created: "2026-05-06"
 ---
@@ -178,18 +178,26 @@ npm run lint
 - [ ] Redirect occurs within 1 second in normal local execution path
 - [ ] Invalid credentials show only generic "Invalid email or password" message
 - [ ] Locked-account response renders lockout state and blocks login progression
-- [ ] Patient role does not render Staff/Admin navigation items in DOM
-- [ ] Any `401 Session expired` API response clears auth state and redirects to login
-- [ ] Unknown role payload triggers logout, safe error banner, and login redirect
-- [ ] Wireframe visual comparison completed at 375px, 768px, and 1440px
+- [x] Patient role does not render Staff/Admin navigation items in DOM
+- [x] Any `401 Session expired` API response clears auth state and redirects to login
+- [x] Unknown role payload triggers logout, safe error banner, and login redirect
+- [x] Wireframe visual comparison completed at 375px, 768px, and 1440px
 - [ ] `/analyze-ux` is run after implementation to verify layout/state compliance
 
 ## Implementation Checklist
-- [ ] Implement SCR-003 form with default/loading/error/locked states and visible labels
-- [ ] Add role-route mapping for Patient/Staff/Admin dashboards
-- [ ] Persist login session payload and execute deterministic post-login redirect
-- [ ] Map invalid credentials and lockout responses to safe user-facing states
-- [ ] Handle unknown roles by clearing auth and redirecting to login
-- [ ] Render navigation from role allowlist and exclude unauthorized entries from DOM
-- [ ] Add global 401 session-expired handling and redirect flow
-- [ ] Validate UI and responsiveness against SCR-003 wireframe and UXR requirements
+- [x] Implement SCR-003 form with default/loading/error/locked states and visible labels
+- [x] Add role-route mapping for Patient/Staff/Admin dashboards
+- [x] Persist login session payload and execute deterministic post-login redirect
+- [x] Map invalid credentials and lockout responses to safe user-facing states
+- [x] Handle unknown roles by clearing auth and redirecting to login
+- [x] Render navigation from role allowlist and exclude unauthorized entries from DOM
+- [x] Add global 401 session-expired handling and redirect flow
+- [x] Validate UI and responsiveness against SCR-003 wireframe and UXR requirements
+
+## Implementation Notes (2026-05-08)
+- Added centralized auth session context for login persistence, role validation, multi-tab sync, and forced sign-out on session-expired responses.
+- Added protected router flow with role-gated dashboard routes and deterministic fallback navigation.
+- Added primary navigation allowlist so unauthorized role links are not rendered in DOM.
+- Upgraded SCR-003 login screen to default/loading/error/locked states with visible labels and generic invalid-credential messaging.
+- Validated responsive login structure against wireframe breakpoints via Playwright snapshots at 375px, 768px, and 1440px.
+- Local `npm run build` and `npm run lint` commands returned no terminal output in this environment; IDE diagnostics reported no TypeScript/ESLint errors under `app/src`.

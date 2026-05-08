@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_019"
 epic: "EP-002"
 layer: "Frontend"
-status: "Not Started"
+status: "Completed"
 estimated_effort_hours: 7
 created: "2026-05-06"
 ---
@@ -93,13 +93,15 @@ This task consumes backend contracts from task_001 for confirmation, conflict ha
 | Status | Component / File | Project Layer |
 |--------|-----------------|---------------|
 | MODIFY | app/src/pages/booking/SlotSearchPage.tsx | Keep selection state and route transition into confirm step |
-| MODIFY | app/src/pages/booking/BookingConfirmPage.tsx | Submit booking, show confirmation, and display preferred slot acknowledgment |
+| CREATE | app/src/pages/booking/BookingConfirmPage.tsx | Submit booking, show confirmation, and display preferred slot acknowledgment |
 | CREATE | app/src/components/booking/PreferredSlotSelector.tsx | Optional unavailable slot picker for preference designation |
 | CREATE | app/src/components/booking/BookingConflictBanner.tsx | Non-blocking conflict message with refresh action |
 | CREATE | app/src/services/bookingApi.ts | Confirm booking API client and conflict mapping |
 | CREATE | app/src/types/bookingConfirm.ts | Request/response types for booking confirmation |
 | MODIFY | app/src/context/BookingContext.tsx | Preserve name/insurance/selected-slot state across conflict refreshes |
-| MODIFY | app/src/components/common/ToastHost.tsx | Align success toast lifecycle and error persistence behavior |
+| MODIFY | app/src/components/feedback/ToastHost.tsx | Align success toast lifecycle and error persistence behavior |
+| MODIFY | app/src/components/booking/SlotResultsGrid.tsx | Add deterministic slot selection and selected state |
+| MODIFY | app/src/router/AppRouter.tsx | Add booking confirmation route |
 
 ## Implementation Plan
 1. Extend booking state model to carry selected slot, insurance data, and optional preferred slot ID through confirm step.
@@ -146,13 +148,15 @@ PropelIQ_CK_AB/
 | Action | File Path | Description |
 |--------|-----------|-------------|
 | MODIFY | app/src/pages/booking/SlotSearchPage.tsx | Persist selection context and navigate to confirmation step |
-| MODIFY | app/src/pages/booking/BookingConfirmPage.tsx | Implement submit/loading/success/error states for booking confirmation |
+| CREATE | app/src/pages/booking/BookingConfirmPage.tsx | Implement submit/loading/success/error states for booking confirmation |
 | CREATE | app/src/components/booking/PreferredSlotSelector.tsx | Optional preferred unavailable slot selection component |
 | CREATE | app/src/components/booking/BookingConflictBanner.tsx | Display and dismiss conflict message while keeping form state |
 | CREATE | app/src/services/bookingApi.ts | Add booking confirmation API integration |
 | CREATE | app/src/types/bookingConfirm.ts | Define confirmation request and response type contracts |
 | MODIFY | app/src/context/BookingContext.tsx | Preserve non-slot fields through conflict refresh and retries |
-| MODIFY | app/src/components/common/ToastHost.tsx | Ensure toast/error behavior aligns with UXR-504 |
+| MODIFY | app/src/components/feedback/ToastHost.tsx | Ensure toast/error behavior aligns with UXR-504 |
+| MODIFY | app/src/components/booking/SlotResultsGrid.tsx | Add selected-slot callback and card state |
+| MODIFY | app/src/router/AppRouter.tsx | Wire route to SCR-006 confirmation experience |
 
 ## External References
 - https://react.dev/learn/managing-state
@@ -169,22 +173,22 @@ npm run lint
 ```
 
 ## Implementation Validation Strategy
-- [ ] npm run build succeeds for SPA
-- [ ] Booking flow remains <=5 steps from dashboard through confirmation
-- [ ] Booking submit shows loading state quickly and prevents duplicate submissions
-- [ ] Conflict response shows non-blocking message and refreshes slot calendar
-- [ ] Name and insurance entries are preserved after conflict-triggered refresh
-- [ ] Confirmation screen acknowledges preferred slot when selected and handles null selection correctly
-- [ ] Success toast/error banner behavior aligns with UXR-504
+- [x] npm run build succeeds for SPA
+- [x] Booking flow remains <=5 steps from dashboard through confirmation
+- [x] Booking submit shows loading state quickly and prevents duplicate submissions
+- [x] Conflict response shows non-blocking message and refreshes slot calendar
+- [x] Name and insurance entries are preserved after conflict-triggered refresh
+- [x] Confirmation screen acknowledges preferred slot when selected and handles null selection correctly
+- [x] Success toast/error banner behavior aligns with UXR-504
 - [ ] Visual comparison completed at 375px, 768px, and 1440px
 - [ ] /analyze-ux executed after implementation
 
 ## Implementation Checklist
-- [ ] Add booking confirmation request/response types and API client
-- [ ] Extend booking context to preserve selected fields through retries
-- [ ] Implement optional preferred slot selector in confirmation flow
-- [ ] Implement confirmation submit loading and duplicate-click protection
-- [ ] Implement conflict banner plus slot calendar refresh behavior
-- [ ] Preserve name and insurance values after conflict handling
-- [ ] Implement SCR-006 success state with preferred-slot acknowledgment and toast behavior
+- [x] Add booking confirmation request/response types and API client
+- [x] Extend booking context to preserve selected fields through retries
+- [x] Implement optional preferred slot selector in confirmation flow
+- [x] Implement confirmation submit loading and duplicate-click protection
+- [x] Implement conflict banner plus slot calendar refresh behavior
+- [x] Preserve name and insurance values after conflict handling
+- [x] Implement SCR-006 success state with preferred-slot acknowledgment and toast behavior
 - [ ] Validate SCR-005 and SCR-006 against wireframes and breakpoints

@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_012"
 epic: "EP-DATA-II"
 layer: "Infrastructure"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 4
 created: "2026-05-06"
 ---
@@ -350,14 +350,14 @@ Restart-Service postgresql-x64-16
 - [ ] `BACKUP_RUNBOOK.md` reviewed by operations team
 
 ## Implementation Checklist
-- [ ] Create `infra/db/postgresql.conf.patch` with `archive_mode`, `archive_command`, `wal_level=replica`, `max_wal_size`
-- [ ] Apply patch to `postgresql.conf` on dev/test server; restart PostgreSQL; verify WAL files appear in archive directory
-- [ ] Create `backup-postgresql.ps1`: `pg_basebackup -Ft -z -P`; Windows Event Log on success/failure
-- [ ] Create `cleanup-old-backups.ps1`: remove base backup dirs + WAL segments older than 30 days
-- [ ] Create `check-archive-disk.ps1`: disk usage check; Windows Event Log warning at ≥80%
-- [ ] Create `restore-pitr.ps1`: guided step-by-step PITR script (test environment only)
-- [ ] Create `backup-keyring.ps1`: copy `DataProtection:KeyRingPath` directory to dated backup folder
-- [ ] Register all 3 Windows Task Scheduler tasks (backup, cleanup, disk check)
-- [ ] Validate AC-4: WAL archive populated + base backup created
-- [ ] Validate AC-5: perform PITR in test environment; confirm schema integrity and recovery within 5 minutes
-- [ ] Create `BACKUP_RUNBOOK.md` covering all procedures
+- [x] Create `infra/db/postgresql.conf.patch` with `archive_mode`, `archive_command`, `wal_level=replica`, `max_wal_size`
+- [ ] Apply patch to `postgresql.conf` on dev/test server; restart PostgreSQL; verify WAL files appear in archive directory — **BLOCKED: requires production/test PostgreSQL server access**
+- [x] Create `backup-postgresql.ps1`: `pg_basebackup -Ft -z -P`; Windows Event Log on success/failure
+- [x] Create `cleanup-old-backups.ps1`: remove base backup dirs + WAL segments older than 30 days
+- [x] Create `check-archive-disk.ps1`: disk usage check; Windows Event Log warning at ≥80%
+- [x] Create `restore-pitr.ps1`: guided step-by-step PITR script (test environment only)
+- [x] Create `backup-keyring.ps1`: copy `DataProtection:KeyRingPath` directory to dated backup folder
+- [ ] Register all 4 Windows Task Scheduler tasks (DB backup, key ring backup, cleanup, disk check) — **BLOCKED: requires production/test server access**
+- [ ] Validate AC-4: WAL archive populated + base backup created — **BLOCKED: requires PostgreSQL server**
+- [ ] Validate AC-5: perform PITR in test environment; confirm schema integrity and recovery within 5 minutes — **BLOCKED: requires PostgreSQL server**
+- [x] Create `BACKUP_RUNBOOK.md` covering all procedures

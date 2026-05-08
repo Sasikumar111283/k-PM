@@ -1,0 +1,54 @@
+# ============================================================
+# postgresql.conf.patch — PropelIQ WAL Archiving Settings
+# ============================================================
+# Merge these settings into the PostgreSQL data directory's postgresql.conf
+# Default location on Windows: C:\Program Files\PostgreSQL\16\data\postgresql.conf
+#
+# After editing postgresql.conf, restart the PostgreSQL service:
+#   Restart-Service -Name postgresql-x64-16
+#
+# IMPORTANT: archive_command is Windows-native 'copy'. The command must return
+# exit code 0 ONLY on successful copy. PostgreSQL retries on non-zero exit code.
+# If the archive directory is full, archiving halts; PostgreSQL stops accepting
+# new WAL after max_wal_size is reached. Monitor disk usage (see check-archive-disk.ps1).
+# ============================================================
+
+# --- WAL Level ---
+# 'replica' is required for WAL archiving and streaming replication.
+# Default may be 'minimal' on some installations — change to 'replica'.
+wal_level = replica
+
+# --- WAL Archiving ---
+archive_mode = on
+archive_command = 'copy "%p" "C:\\PropelIQ\\WALArchive\\%f"'
+# %p = full path to WAL segment file on the server
+# %f = WAL segment filename (no directory component)
+# The 'copy' command on Windows returns 0 on success, non-zero on failure.
+# PostgreSQL will NOT advance past a segment until archive_command returns 0.
+
+# --- WAL Size Limits ---
+max_wal_size = 1GB        # Force a checkpoint if WAL grows beyond this (default: 1GB)
+min_wal_size = 80MB       # Keep at least this much WAL space reserved
+wal_keep_size = 512MB     # Retain local WAL for streaming replication (future proofing)
+
+# --- Checkpoint Tuning ---
+checkpoint_completion_target = 0.9   # Spread checkpoint I/O over 90% of the interval
+
+# ============================================================
+# PITR RECOVERY SETTINGS
+# Applied ONLY during point-in-time recovery — add to postgresql.conf then start PG.
+# Remove or comment out once recovery is complete and instance is promoted.
+# See infra/db/scripts/restore-pitr.ps1 for the full guided recovery procedure.
+# ============================================================
+# restore_command = 'copy "C:\\PropelIQ\\WALArchive\\%f" "%p"'
+# recovery_target_time = '2026-05-06 03:00:00 UTC'
+# recovery_target_action = 'promote'
+# ============================================================
+# After applying these settings, create the WAL archive directory:
+#   New-Item -ItemType Directory -Force -Path "C:\PropelIQ\WALArchive"
+#   New-Item -ItemType Directory -Force -Path "C:\PropelIQ\Backups\DB"
+#   New-Item -ItemType Directory -Force -Path "C:\PropelIQ\Backups\KeyRing"
+# Ensure the PostgreSQL service account (typically 'NT SERVICE\postgresql-x64-16')
+# has write access to the WALArchive directory:
+#   icacls "C:\PropelIQ\WALArchive" /grant "NT SERVICE\postgresql-x64-16:(OI)(CI)F"
+# ============================================================

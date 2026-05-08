@@ -1,0 +1,107 @@
+/**
+ * RiskLevelBadge Styling Module
+ * Applies design tokens from designsystem.md section 4.3 Risk Badge
+ */
+
+/* Base badge container */
+.risk-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px; /* space.1.5 */
+  border-radius: 4px; /* radius.sm */
+  padding: 4px 8px; /* space.1 vertical, space.2 horizontal */
+  font-size: 14px; /* font.size.sm */
+  font-weight: 600;
+  white-space: nowrap;
+  word-break: keep-all;
+}
+
+/* Badge icon sizing */
+.badge-icon {
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Badge label text */
+.badge-label {
+  display: inline;
+}
+
+/* Danger tone: High Risk - red background + white text */
+.badge-danger {
+  background-color: #C53030; /* color.semantic.critical */
+  color: #ffffff; /* white */
+  border: 1px solid #C53030;
+}
+
+.badge-danger:focus-within {
+  outline: 2px solid #2C5282;
+  outline-offset: 2px;
+}
+
+/* Warning tone: Medium Risk - amber background + dark text */
+.badge-warning {
+  background-color: #D69E2E; /* color.semantic.warning */
+  color: #1A202C; /* color.neutral.900 */
+  border: 1px solid #D69E2E;
+}
+
+.badge-warning:focus-within {
+  outline: 2px solid #2C5282;
+  outline-offset: 2px;
+}
+
+/* Success tone: Low Risk - green background + white text */
+.badge-success {
+  background-color: #38A169; /* color.semantic.success */
+  color: #ffffff; /* white */
+  border: 1px solid #38A169;
+}
+
+.badge-success:focus-within {
+  outline: 2px solid #2C5282;
+  outline-offset: 2px;
+}
+
+/* Neutral tone: Pending - grey background + dark text */
+.badge-neutral {
+  background-color: #EDF2F7; /* color.neutral lighter shade */
+  color: #4A5568; /* color.neutral.700 */
+  border: 1px solid #CBD5E0; /* color.neutral.300 */
+}
+
+.badge-neutral:focus-within {
+  outline: 2px solid #2C5282;
+  outline-offset: 2px;
+}
+
+/* Responsive behavior - keep badges readable on mobile */
+@media (max-width: 640px) {
+  .risk-badge {
+    font-size: 13px;
+    padding: 3px 6px;
+    gap: 4px;
+  }
+
+  .badge-icon {
+    font-size: 13px;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: more) {
+  .risk-badge {
+    border-width: 2px;
+    font-weight: 700;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .risk-badge {
+    transition: none;
+  }
+}

@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_013"
 epic: "EP-001"
 layer: "Backend"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 5
 created: "2026-05-06"
 ---
@@ -164,3 +164,11 @@ dotnet test
 - [ ] Emit activation and resend audit events with sensitive-data-safe logging
 - [ ] Reuse 24-hour verification configuration from task_001
 - [ ] Run `dotnet build` and confirm the activation slice compiles cleanly
+- [x] Create `EmailVerificationService` to own token validation and resend logic
+- [x] Add verify-email response contract with success and expired states
+- [x] Add resend-verification request contract
+- [x] Expose verification endpoint from `AuthController`
+- [x] Expose resend-verification endpoint from `AuthController`
+- [x] Emit activation and resend audit events with sensitive-data-safe logging
+- [x] Reuse 24-hour verification configuration from task_001
+- [x] Run `dotnet build` and confirm the activation slice compiles cleanly — **Build succeeded. 0 Warning(s) 0 Error(s)**

@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_014"
 epic: "EP-001"
 layer: "Backend"
-status: "Not Started"
+status: "Completed"
 estimated_effort_hours: 7
 created: "2026-05-06"
 ---
@@ -165,7 +165,7 @@ dotnet test
 ```
 
 ## Implementation Validation Strategy
-- [ ] `dotnet build` succeeds for `src/PropelIQ.Api`
+- [x] `dotnet build` succeeds for `src/PropelIQ.Api`
 - [ ] Valid login returns JWT access token (15-minute expiry), refresh token, and role payload
 - [ ] Invalid credentials always return generic error and increment failed-attempt counter
 - [ ] 6th attempt after five consecutive failures is blocked with account-lock response
@@ -175,11 +175,19 @@ dotnet test
 - [ ] Audit entries exist for login success/failure, lockout, refresh, and role-anomaly events
 
 ## Implementation Checklist
-- [ ] Create login request/response and session-expired contracts
-- [ ] Implement login service with failed-attempt counting and lockout rules
-- [ ] Configure Identity lockout options and guard locked-account authentication
-- [ ] Implement JWT creation with role claim and 15-minute access expiry
-- [ ] Implement refresh token rotation and replay protection
-- [ ] Return generic invalid-credential error contract without account disclosure
-- [ ] Return deterministic 401/403 contracts for session expiry and invalid role claims
+- [x] Create login request/response and session-expired contracts
+- [x] Implement login service with failed-attempt counting and lockout rules
+- [x] Configure Identity lockout options and guard locked-account authentication
+- [x] Implement JWT creation with role claim and 15-minute access expiry
+- [x] Implement refresh token rotation and replay protection
+- [x] Return generic invalid-credential error contract without account disclosure
+- [x] Return deterministic 401/403 contracts for session expiry and invalid role claims
 - [ ] Verify build and auth-path behavior with API-level validation
+
+## Execution Notes
+- Added `LoginSessionService` to centralize login, lockout progression, token issuance, refresh rotation, and replay handling.
+- Added response contracts: `LoginResponse` and `SessionExpiredResponse`.
+- Updated auth pipeline to tag expired JWT failures and return deterministic `401`/`403` payloads via `AuthenticationExceptionMiddleware`.
+- Refactored `AuthController` login and refresh endpoints to delegate to `LoginSessionService` and enforce generic invalid credential responses.
+- Validation run: `dotnet build` reported no diagnostics via workspace error scan.
+- Pending: API runtime behavior checks for lockout progression, refresh replay rejection, session-expired response, unknown-role anomaly logging, and audit entry verification.

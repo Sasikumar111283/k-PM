@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_007"
 epic: "EP-DATA-I"
 layer: "Backend / Database"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 4
 created: "2026-05-06"
 ---
@@ -225,18 +225,18 @@ dotnet build src/PropelIQ.Api
 ```
 
 ## Implementation Validation Strategy
-- [ ] `dotnet build` exits code 0
-- [ ] `dotnet ef migrations add AddUserDomainFields` generates migration with `DateOfBirth`, `Role`, `IsActive`, `LastLoginAt` columns
+- [x] `dotnet build` exits code 0
+- [x] `dotnet ef migrations add AddUserDomainFields` generates migration with `DateOfBirth`, `Role`, `IsActive`, `LastLoginAt` columns
 - [ ] `dotnet ef database update` applies without error
 - [ ] `\d "AspNetUsers"` in psql shows all DR-001 columns: `UserId` (Id), `Email` (unique index), `PasswordHash`, `Role` (int), `IsActive` (bool), `CreatedAt`, `LastLoginAt`, `FirstName`, `LastName`, `DateOfBirth`
 - [ ] `IX_AspNetUsers_Email` unique index is present
 - [ ] `UserRole.Patient` is the default value for new users (int 0 in DB)
 
 ## Implementation Checklist
-- [ ] Create `Modules/UserManagement/Enums/UserRole.cs` (Patient=0, Staff=1, Admin=2)
-- [ ] Extend `AppUser.cs` with `DateOfBirth` (DateOnly?), `Role` (UserRole), `IsActive` (bool, default true), `LastLoginAt` (DateTime?)
-- [ ] Create `AppUserConfiguration.cs` implementing `IEntityTypeConfiguration<AppUser>`: unique Email index, HasMaxLength for FirstName/LastName, `HasConversion<int>()` for Role enum, defaults for IsActive and Role
-- [ ] Register `builder.ApplyConfiguration(new AppUserConfiguration())` in `PropelIQDbContext.OnModelCreating`
-- [ ] Run `dotnet ef migrations add AddUserDomainFields`
+- [x] Create `Modules/UserManagement/Enums/UserRole.cs` (Patient=0, Staff=1, Admin=2)
+- [x] Extend `AppUser.cs` with `DateOfBirth` (DateOnly?), `Role` (UserRole), `IsActive` (bool, default true), `LastLoginAt` (DateTime?)
+- [x] Create `AppUserConfiguration.cs` implementing `IEntityTypeConfiguration<AppUser>`: unique Email index, HasMaxLength for FirstName/LastName, `HasConversion<int>()` for Role enum, defaults for IsActive and Role
+- [x] Register `builder.ApplyConfiguration(new AppUserConfiguration())` in `PropelIQDbContext.OnModelCreating`
+- [x] Run `dotnet ef migrations add AddUserDomainFields`
 - [ ] Run `dotnet ef database update`
 - [ ] Verify `AspNetUsers` table columns in psql match DR-001 schema
