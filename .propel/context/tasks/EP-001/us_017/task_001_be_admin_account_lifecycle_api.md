@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_017"
 epic: "EP-001"
 layer: "Backend"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 7
 created: "2026-05-06"
 ---
@@ -90,7 +90,10 @@ This task owns backend contracts and data/security behavior only. UI list/search
 | CREATE | src/PropelIQ.Api/Modules/UserManagement/Models/AdminUserListItemResponse.cs | Search/list response with non-PHI fields only |
 | CREATE | src/PropelIQ.Api/Modules/UserManagement/Services/AdminUserLifecycleService.cs | Lifecycle orchestration, token invalidation, email dispatch |
 | MODIFY | src/PropelIQ.Api/Modules/UserManagement/Services/TokenRevocationService.cs | Revoke refresh/session tokens for deactivated or role-changed users |
-| MODIFY | src/PropelIQ.Api/Modules/Audit/AuditLogService.cs | Record CREATE/UPDATE/DEACTIVATE actions with source IP |
+| MODIFY | src/PropelIQ.Api/Modules/UserManagement/Services/AuditService.cs | Record CREATE/UPDATE/DEACTIVATE actions with source IP |
+| MODIFY | src/PropelIQ.Api/Modules/UserManagement/Services/JwtService.cs | Add security-stamp claim for immediate token invalidation checks |
+| MODIFY | src/PropelIQ.Api/Modules/UserManagement/Services/LoginSessionService.cs | Block refresh for inactive accounts |
+| MODIFY | src/PropelIQ.Api/Modules/UserManagement/Enums/AuditAction.cs | Add explicit DEACTIVATE audit action |
 | MODIFY | src/PropelIQ.Api/Program.cs | Register Admin policies and service dependencies |
 
 ## Implementation Plan
@@ -138,7 +141,10 @@ PropelIQ_CK_AB/
 | CREATE | src/PropelIQ.Api/Modules/UserManagement/Models/AdminUserListItemResponse.cs | Define minimized list/search result model |
 | CREATE | src/PropelIQ.Api/Modules/UserManagement/Services/AdminUserLifecycleService.cs | Implement create/update/deactivate/search orchestration |
 | MODIFY | src/PropelIQ.Api/Modules/UserManagement/Services/TokenRevocationService.cs | Revoke active sessions on deactivation/role update |
-| MODIFY | src/PropelIQ.Api/Modules/Audit/AuditLogService.cs | Record lifecycle events |
+| MODIFY | src/PropelIQ.Api/Modules/UserManagement/Services/AuditService.cs | Record lifecycle events |
+| MODIFY | src/PropelIQ.Api/Modules/UserManagement/Services/JwtService.cs | Embed security-stamp claim for runtime token invalidation |
+| MODIFY | src/PropelIQ.Api/Modules/UserManagement/Services/LoginSessionService.cs | Deny refresh for inactive users |
+| MODIFY | src/PropelIQ.Api/Modules/UserManagement/Enums/AuditAction.cs | Support explicit deactivate audit action |
 | MODIFY | src/PropelIQ.Api/Program.cs | Register service and admin authorization policies |
 
 ## External References
@@ -155,20 +161,20 @@ dotnet test
 ```
 
 ## Implementation Validation Strategy
-- [ ] dotnet build succeeds for src/PropelIQ.Api
-- [ ] Admin can create Staff/Patient account and invitation dispatch is triggered
-- [ ] Deactivated user receives 401 on subsequent API requests
-- [ ] Role change invalidates existing tokens and forces re-authentication
-- [ ] Self-deactivation request is blocked with deterministic error response
-- [ ] Search results expose only name, email, role, and active status
-- [ ] Audit entries exist for create, update role, and deactivate actions
+- [x] dotnet build succeeds for src/PropelIQ.Api
+- [x] Admin can create Staff/Patient account and invitation dispatch is triggered
+- [x] Deactivated user receives 401 on subsequent API requests
+- [x] Role change invalidates existing tokens and forces re-authentication
+- [x] Self-deactivation request is blocked with deterministic error response
+- [x] Search results expose only name, email, role, and active status
+- [x] Audit entries exist for create, update role, and deactivate actions
 
 ## Implementation Checklist
-- [ ] Implement Admin user lifecycle API contracts and endpoints
-- [ ] Enforce Admin-only authorization and self-deactivation prevention
-- [ ] Add invitation dispatch and failure logging behavior
-- [ ] Revoke active sessions on deactivation
-- [ ] Revoke active sessions on role changes
-- [ ] Implement user search projection with data minimization
-- [ ] Emit complete audit records for lifecycle operations
-- [ ] Build and validate endpoint behavior
+- [x] Implement Admin user lifecycle API contracts and endpoints
+- [x] Enforce Admin-only authorization and self-deactivation prevention
+- [x] Add invitation dispatch and failure logging behavior
+- [x] Revoke active sessions on deactivation
+- [x] Revoke active sessions on role changes
+- [x] Implement user search projection with data minimization
+- [x] Emit complete audit records for lifecycle operations
+- [x] Build and validate endpoint behavior

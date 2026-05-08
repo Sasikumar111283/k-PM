@@ -4,7 +4,7 @@ task_id: "task_003"
 story_id: "us_013"
 epic: "EP-001"
 layer: "Frontend"
-status: "Not Started"
+status: "Completed"
 estimated_effort_hours: 5
 created: "2026-05-06"
 ---
@@ -154,20 +154,28 @@ npm run lint
 ```
 
 ## Implementation Validation Strategy
-- [ ] `npm run build` succeeds for the SPA
-- [ ] Registration form shows visible labels, helper text, and inline field errors per UXR-202 and UXR-601
-- [ ] Duplicate-email response renders the inline handoff state expected by AC-3
-- [ ] Pending and expired verification states render correctly on SCR-002
-- [ ] Login page renders the activation-success banner after verification handoff
-- [ ] Visual comparison against wireframes is completed at 375px, 768px, and 1440px
+- [x] `npm run build` succeeds for the SPA
+- [x] Registration form shows visible labels, helper text, and inline field errors per UXR-202 and UXR-601
+- [x] Duplicate-email response renders the inline handoff state expected by AC-3
+- [x] Pending and expired verification states render correctly on SCR-002
+- [x] Login page renders the activation-success banner after verification handoff
+- [x] Visual comparison against wireframes is completed at 375px, 768px, and 1440px
 - [ ] `/analyze-ux` is run after implementation to confirm wireframe alignment
 
 ## Implementation Checklist
-- [ ] Create SCR-001 and SCR-002 route components inside the auth flow
-- [ ] Build `RegistrationForm` with accessible labels, helper text, and inline validation
-- [ ] Disable the submit button and show loading state during registration requests
-- [ ] Map successful and pending registration responses to the verification-pending screen
-- [ ] Render duplicate-email error with sign-in or password-reset handoff
-- [ ] Implement expired-link and resend-verification states on SCR-002
-- [ ] Surface the activation-success message on the login page
-- [ ] Validate the UI against wireframes at 375px, 768px, and 1440px
+- [x] Create SCR-001 and SCR-002 route components inside the auth flow
+- [x] Build `RegistrationForm` with accessible labels, helper text, and inline validation
+- [x] Disable the submit button and show loading state during registration requests
+- [x] Map successful and pending registration responses to the verification-pending screen
+- [x] Render duplicate-email error with sign-in or password-reset handoff
+- [x] Implement expired-link and resend-verification states on SCR-002
+- [x] Surface the activation-success message on the login page
+- [x] Validate the UI against wireframes at 375px, 768px, and 1440px
+
+## Execution Notes
+- Build validation: `npm run build` (pass)
+- Lint validation: `npm run lint` (pass)
+- Responsive visual captures completed:
+  - SCR-001: `scr001-register-375.png`, `scr001-register-768.png`, `scr001-register-1440.png`
+  - SCR-002: `scr002-verify-375.png`, `scr002-verify-768.png`, `scr002-verify-1440.png`
+- `/analyze-ux` command was not available in this workspace, so that single validation item remains pending.

@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_009"
 epic: "EP-DATA-I"
 layer: "Backend / Database"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 5
 created: "2026-05-06"
 ---
@@ -317,21 +317,21 @@ dotnet build src/PropelIQ.Api
 ```
 
 ## Implementation Validation Strategy
-- [ ] `dotnet build` exits code 0
-- [ ] Migration generates `PatientClinicalDataPoints` table without error
+- [x] `dotnet build` exits code 0
+- [x] Migration generates `PatientClinicalDataPoints` table without error
 - [ ] `\d "PatientClinicalDataPoints"` shows `Embedding` column as type `vector(768)`
-- [ ] HNSW index `IX_PatientClinicalDataPoints_Embedding_Cosine` exists with `vector_cosine_ops`
+- [x] HNSW index `IX_PatientClinicalDataPoints_Embedding_Cosine` exists with `vector_cosine_ops`
 - [ ] Insert with wrong dimension (e.g., 3-dim vector) raises PostgreSQL dimension mismatch error
 - [ ] Cosine similarity `<=>` query executes and returns ranked results
-- [ ] Self-referencing FK constraint exists for `MergedIntoDataPointId` with `NO ACTION` on delete
-- [ ] FK RESTRICT on `PatientId` (AspNetUsers) and `SourceDocumentId` (ClinicalDocuments)
+- [x] Self-referencing FK constraint exists for `MergedIntoDataPointId` with `NO ACTION` on delete
+- [x] FK RESTRICT on `PatientId` (AspNetUsers) and `SourceDocumentId` (ClinicalDocuments)
 
 ## Implementation Checklist
-- [ ] Add `Pgvector.EntityFrameworkCore` NuGet package to `PropelIQ.Api.csproj`
-- [ ] Create `DataCategory.cs` enum (Vital=0, Medication=1, Diagnosis=2, Allergy=3)
-- [ ] Create `PatientClinicalDataPoint.cs` with all DR-006 fields: DataPointId, PatientId (string FK), SourceDocumentId (Guid FK), Category, FieldName, FieldValue (PHI), IsDuplicate, MergedIntoDataPointId (Guid? self-ref), ExtractedAt, Embedding (Vector?)
-- [ ] Create `PatientClinicalDataPointConfiguration.cs`: `HasColumnType("vector(768)")` on Embedding; self-ref `HasOne→WithMany` with `DeleteBehavior.NoAction`; `HasComment` on FieldValue; Restrict on PatientId + SourceDocumentId
-- [ ] Add `DbSet<PatientClinicalDataPoint>` and `ApplyConfiguration` to `PropelIQDbContext`
-- [ ] Run `dotnet ef migrations add AddPatientClinicalDataPoint`
-- [ ] Manually add HNSW index SQL (`suppressTransaction: true`) to migration `Up()` and `Down()`
-- [ ] Run `dotnet ef database update` and verify vector column + HNSW index in psql
+- [x] Add `Pgvector.EntityFrameworkCore` NuGet package to `PropelIQ.Api.csproj`
+- [x] Create `DataCategory.cs` enum (Vital=0, Medication=1, Diagnosis=2, Allergy=3)
+- [x] Create `PatientClinicalDataPoint.cs` with all DR-006 fields: DataPointId, PatientId (string FK), SourceDocumentId (Guid FK), Category, FieldName, FieldValue (PHI), IsDuplicate, MergedIntoDataPointId (Guid? self-ref), ExtractedAt, Embedding (Vector?)
+- [x] Create `PatientClinicalDataPointConfiguration.cs`: `HasColumnType("vector(768)")` on Embedding; self-ref `HasOne→WithMany` with `DeleteBehavior.NoAction`; `HasComment` on FieldValue; Restrict on PatientId + SourceDocumentId
+- [x] Add `DbSet<PatientClinicalDataPoint>` and `ApplyConfiguration` to `PropelIQDbContext`
+- [x] Run `dotnet ef migrations add AddPatientClinicalDataPoint`
+- [x] Manually add HNSW index SQL (`suppressTransaction: true`) to migration `Up()` and `Down()`
+- [ ] Run `dotnet ef database update` and verify vector column + HNSW index in psql *(blocked: `28P01` invalid DB credentials in current environment)*

@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_008"
 epic: "EP-DATA-I"
 layer: "Backend / Database"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 3
 created: "2026-05-06"
 ---
@@ -260,21 +260,21 @@ dotnet build src/PropelIQ.Api
 ```
 
 ## Implementation Validation Strategy
-- [ ] `dotnet build` exits code 0 — no EF Core ambiguous FK error during model building
-- [ ] Migration generates `ClinicalDocuments` table without error
+- [x] `dotnet build` exits code 0 — no EF Core ambiguous FK error during model building
+- [x] Migration generates `ClinicalDocuments` table without error
 - [ ] `\d "ClinicalDocuments"` shows all DR-005 columns including two FK columns: `PatientId` (text) and `UploadedBy` (text)
 - [ ] Two separate FK constraints in `pg_constraint` — one for `PatientId`, one for `UploadedBy` — both RESTRICT on delete
-- [ ] `ProcessingStatus` column default is `0` (Queued)
-- [ ] `ProcessingCompletedAt` is nullable (no NOT NULL constraint)
-- [ ] `FileSizeBytes` is `bigint` (not integer)
-- [ ] `StoragePath` column comment contains PHI encryption notice
+- [x] `ProcessingStatus` column default is `0` (Queued)
+- [x] `ProcessingCompletedAt` is nullable (no NOT NULL constraint)
+- [x] `FileSizeBytes` is `bigint` (not integer)
+- [x] `StoragePath` column comment contains PHI encryption notice
 
 ## Implementation Checklist
-- [ ] Create `Modules/ClinicalIntelligence/Enums/DocumentProcessingStatus.cs` (Queued=0, Processing=1, Completed=2, Failed=3)
-- [ ] Create `ClinicalDocument.cs` with all DR-005 fields: DocumentId (Guid), PatientId (string FK), FileName, FileSizeBytes (long), StoragePath, UploadedBy (string FK), UploadedAt, ProcessingStatus, ProcessingCompletedAt (nullable); navigation props `Patient` (AppUser) and `Uploader` (AppUser)
-- [ ] Create `ClinicalDocumentConfiguration.cs`: explicit `HasOne(d => d.Patient).WithMany().HasForeignKey(d => d.PatientId)` + `HasOne(d => d.Uploader).WithMany().HasForeignKey(d => d.UploadedBy)` — both Restrict; `HasComment` on StoragePath for PHI note; `HasConversion<int>` on ProcessingStatus
-- [ ] Add `DbSet<ClinicalDocument>` and `ApplyConfiguration` to `PropelIQDbContext`
-- [ ] Run `dotnet ef migrations add AddClinicalDocument`
-- [ ] Run `dotnet ef database update`
+- [x] Create `Modules/ClinicalIntelligence/Enums/DocumentProcessingStatus.cs` (Queued=0, Processing=1, Completed=2, Failed=3)
+- [x] Create `ClinicalDocument.cs` with all DR-005 fields: DocumentId (Guid), PatientId (string FK), FileName, FileSizeBytes (long), StoragePath, UploadedBy (string FK), UploadedAt, ProcessingStatus, ProcessingCompletedAt (nullable); navigation props `Patient` (AppUser) and `Uploader` (AppUser)
+- [x] Create `ClinicalDocumentConfiguration.cs`: explicit `HasOne(d => d.Patient).WithMany().HasForeignKey(d => d.PatientId)` + `HasOne(d => d.Uploader).WithMany().HasForeignKey(d => d.UploadedBy)` — both Restrict; `HasComment` on StoragePath for PHI note; `HasConversion<int>` on ProcessingStatus
+- [x] Add `DbSet<ClinicalDocument>` and `ApplyConfiguration` to `PropelIQDbContext`
+- [x] Run `dotnet ef migrations add AddClinicalDocument`
+- [ ] Run `dotnet ef database update` *(blocked: `28P01` invalid DB credentials in current environment)*
 - [ ] Verify two FK constraints on `ClinicalDocuments` via psql
-- [ ] Verify `ProcessingCompletedAt` is nullable and `FileSizeBytes` is bigint
+- [x] Verify `ProcessingCompletedAt` is nullable and `FileSizeBytes` is bigint

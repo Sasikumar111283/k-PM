@@ -9,6 +9,8 @@ namespace PropelIQ.Api.Modules.UserManagement.Services;
 
 public class JwtService
 {
+    public const string SecurityStampClaimType = "security_stamp";
+
     private readonly IConfiguration _config;
 
     public JwtService(IConfiguration config) => _config = config;
@@ -26,6 +28,7 @@ public class JwtService
             new(JwtRegisteredClaimNames.Sub, user.Id),
             new(JwtRegisteredClaimNames.Email, user.Email!),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+            new(SecurityStampClaimType, user.SecurityStamp ?? string.Empty),
         };
         claims.AddRange(roles.Select(r => new Claim(ClaimTypes.Role, r)));
 

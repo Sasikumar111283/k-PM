@@ -18,7 +18,8 @@ public class NotificationRetryPolicy
     public async Task<NotificationResult> ExecuteAsync(
         Func<int, Task<NotificationResult>> operation,
         Action<int, TimeSpan, Exception> onRetry,
-        Func<Exception, NotificationResult> onExhausted)
+        Func<Exception, NotificationResult> onExhausted,
+        CancellationToken cancellationToken = default)
     {
         Exception? lastException = null;
 
@@ -35,7 +36,7 @@ public class NotificationRetryPolicy
                 {
                     var delay = Backoffs[attempt - 1];
                     onRetry(attempt, delay, ex);
-                    await Task.Delay(delay);
+                    await Task.Delay(delay, cancellationToken);
                 }
             }
         }

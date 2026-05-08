@@ -1,0 +1,81 @@
+.swap-upgrade-notice {
+  border-left: 4px solid #d69e2e;
+  border-radius: 8px;
+  background: #fffff0;
+  color: #1a202c;
+  padding: 14px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.swap-upgrade-notice-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.swap-upgrade-notice-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #744210;
+}
+
+.swap-upgrade-notice-message {
+  margin: 0;
+  color: #4a5568;
+}
+
+.swap-upgrade-notice-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.swap-upgrade-action-link,
+.swap-upgrade-action-button {
+  min-height: 40px;
+  border-radius: 8px;
+  padding: 8px 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.swap-upgrade-action-link {
+  border: 1px solid #1e3a5f;
+  color: #1e3a5f;
+  background: #ffffff;
+}
+
+.swap-upgrade-action-link:hover {
+  background: #f8fbff;
+}
+
+.swap-upgrade-action-button {
+  border: none;
+  color: #ffffff;
+  background: #1e3a5f;
+  cursor: pointer;
+}
+
+.swap-upgrade-action-button:hover {
+  background: #2c5282;
+}
+
+@media (max-width: 768px) {
+  .swap-upgrade-notice {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .swap-upgrade-notice-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+}

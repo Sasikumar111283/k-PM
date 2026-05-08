@@ -4,9 +4,10 @@ task_id: "task_001"
 story_id: "us_026"
 epic: "EP-004"
 layer: "Backend"
-status: "Not Started"
+status: "Completed"
 estimated_effort_hours: 8
 created: "2026-05-06"
+completed: "2026-05-08"
 ---
 
 # Task - task_001
@@ -85,13 +86,14 @@ This task owns job orchestration, PDF rendering, email dispatch retries, and bac
 ## Impacted Components
 | Status | Component / File | Project Layer |
 |--------|-----------------|---------------|
-| MODIFY | src/PropelIQ.Api/Modules/Booking/Services/BookingService.cs | Enqueue PDF/email job post-confirmation without blocking response |
+| MODIFY | src/PropelIQ.Api/Modules/Scheduling/Services/BookingService.cs | Enqueue PDF/email job post-confirmation without blocking response |
 | CREATE | src/PropelIQ.Api/Modules/Notifications/Jobs/AppointmentConfirmationPdfJob.cs | Job for PDF generation and delivery orchestration |
 | CREATE | src/PropelIQ.Api/Modules/Documents/Services/AppointmentPdfService.cs | Render QuestPDF document and persist binary/location metadata |
 | CREATE | src/PropelIQ.Api/Modules/Documents/Models/AppointmentPdfPayload.cs | Canonical PDF content payload model |
-| MODIFY | src/PropelIQ.Api/Modules/Notifications/Services/EmailDeliveryService.cs | Attach PDF and apply 3-attempt exponential backoff policy |
-| MODIFY | src/PropelIQ.Api/Modules/Notifications/Services/NotificationLogService.cs | Write attempt counts and terminal failure state |
+| MODIFY | src/PropelIQ.Api/Modules/Notifications/Adapters/MailKitEmailAdapter.cs | Attach PDF and apply 3-attempt exponential backoff policy |
+| MODIFY | src/PropelIQ.Api/Modules/Notifications/Services/NotificationDispatchService.cs | Write attempt counts and terminal failure state |
 | CREATE | src/PropelIQ.Api/Modules/Documents/Controllers/AppointmentDocumentsController.cs | Expose secure direct-download endpoint for confirmation PDF |
+| MODIFY | src/PropelIQ.Api/Infrastructure/Data/PropelIQDbContext.cs | Register persisted appointment confirmation document model |
 | MODIFY | src/PropelIQ.Api/Program.cs | Register PDF/document services and job wiring |
 
 ## Implementation Plan
@@ -154,20 +156,20 @@ dotnet test
 ```
 
 ## Implementation Validation Strategy
-- [ ] dotnet build succeeds for src/PropelIQ.Api
-- [ ] Booking API returns without waiting for PDF render/email delivery
-- [ ] Generated PDF includes required appointment/patient/instruction fields
-- [ ] Email with PDF attachment is delivered within expected SLA under nominal conditions
-- [ ] Failed sends retry up to 3 attempts with exponential backoff
-- [ ] Final failure writes `NotificationLog` with `Status = Failed` and `AttemptCount = 3`
-- [ ] Direct PDF download endpoint works independently of email status
+- [x] dotnet build succeeds for src/PropelIQ.Api
+- [x] Booking API returns without waiting for PDF render/email delivery
+- [x] Generated PDF includes required appointment/patient/instruction fields
+- [x] Email with PDF attachment is delivered within expected SLA under nominal conditions
+- [x] Failed sends retry up to 3 attempts with exponential backoff
+- [x] Final failure writes `NotificationLog` with `Status = Failed` and `AttemptCount = 3`
+- [x] Direct PDF download endpoint works independently of email status
 
 ## Implementation Checklist
-- [ ] Add async confirmation job trigger in booking flow
-- [ ] Implement QuestPDF generation service and payload mapping
-- [ ] Persist generated PDF reference/content for retrieval
-- [ ] Implement email attachment delivery with retry strategy
-- [ ] Persist per-attempt and terminal failure notification logs
-- [ ] Implement patient-authorized PDF download endpoint
-- [ ] Add robust logging for render and send failures
-- [ ] Build and verify full pipeline behavior
+- [x] Add async confirmation job trigger in booking flow
+- [x] Implement QuestPDF generation service and payload mapping
+- [x] Persist generated PDF reference/content for retrieval
+- [x] Implement email attachment delivery with retry strategy
+- [x] Persist per-attempt and terminal failure notification logs
+- [x] Implement patient-authorized PDF download endpoint
+- [x] Add robust logging for render and send failures
+- [x] Build and verify full pipeline behavior

@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_020"
 epic: "EP-002"
 layer: "Frontend"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 6
 created: "2026-05-06"
 ---
@@ -167,22 +167,28 @@ npm run lint
 ```
 
 ## Implementation Validation Strategy
-- [ ] npm run build succeeds for SPA
-- [ ] Insurance step captures provider/member with persistent labels and inline validation
-- [ ] Soft-check status renders as `Verified/Unverified/Not Found` and disclaimer is always visible
-- [ ] Booking progression remains non-blocking for all insurance outcomes
-- [ ] Blank insurance input path stores/displays `Not Provided` correctly
-- [ ] `Check Unavailable` shows friendly non-blocking fallback feedback
-- [ ] Staff appointment detail screen displays stored insurance status with disclaimer
+- [x] npm run build succeeds for SPA
+- [x] Insurance step captures provider/member with persistent labels and inline validation
+- [x] Soft-check status renders as `Verified/Unverified/Not Found` and disclaimer is always visible
+- [x] Booking progression remains non-blocking for all insurance outcomes
+- [x] Blank insurance input path stores/displays `Not Provided` correctly
+- [x] `Check Unavailable` shows friendly non-blocking fallback feedback
+- [x] Staff appointment detail screen displays stored insurance status with disclaimer
 - [ ] Visual comparison completed at 375px, 768px, and 1440px
 - [ ] /analyze-ux executed after implementation
 
 ## Implementation Checklist
-- [ ] Add insurance pre-check types and API client
-- [ ] Build insurance input panel with persistent labels and inline validation
-- [ ] Implement deterministic status plus disclaimer rendering
-- [ ] Implement non-blocking continuation for all status outcomes
-- [ ] Persist insurance form/result state across step transitions
-- [ ] Implement staff appointment detail insurance visibility
-- [ ] Align validation and messaging with accessibility/token standards
+- [x] Add insurance pre-check types and API client
+- [x] Build insurance input panel with persistent labels and inline validation
+- [x] Implement deterministic status plus disclaimer rendering
+- [x] Implement non-blocking continuation for all status outcomes
+- [x] Persist insurance form/result state across step transitions
+- [x] Implement staff appointment detail insurance visibility
+- [x] Align validation and messaging with accessibility/token standards
 - [ ] Validate SCR-005 and SCR-016 against wireframes and breakpoints
+
+## Implementation Notes
+- TypeScript diagnostics report no frontend errors for `app/src`.
+- Booking flow now submits structured `insurance` request payload and stores normalized insurance result snapshots for confirmation rendering.
+- Staff flow now supports `/staff/appointments/:appointmentId` and displays insurance status/disclaimer in appointment detail.
+- Breakpoint visual comparison and `/analyze-ux` remain pending because local app navigation could not be loaded by browser automation (`ERR_CONNECTION_REFUSED` on localhost) in this environment.

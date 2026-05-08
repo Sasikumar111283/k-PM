@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_008"
 epic: "EP-DATA-I"
 layer: "Backend / Database"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 3
 created: "2026-05-06"
 ---
@@ -262,19 +262,19 @@ dotnet build src/PropelIQ.Api
 ```
 
 ## Implementation Validation Strategy
-- [ ] `dotnet build` exits code 0
-- [ ] Migration generates `IntakeRecords` table without error
+- [x] `dotnet build` exits code 0
+- [x] Migration generates `IntakeRecords` table without error
 - [ ] `\d "IntakeRecords"` in psql shows: `IntakeId` (uuid PK), `AppointmentId` (uuid FK), `Source` (int), `Vitals`/`MedicalHistory`/`Medications`/`Allergies` (jsonb, nullable), `IsConfirmedByPatient` (bool, default false), `SubmittedAt` (timestamptz), `LastEditedAt` (timestamptz)
 - [ ] FK to `Appointments` exists and is RESTRICT on delete
 - [ ] JSONB insert with nested JSON succeeds and JSON path query returns correct values (AC-4)
 - [ ] Inserting an IntakeRecord with `Source=0` and `IsConfirmedByPatient=false` retrieves correctly without modification (AC-3)
 
 ## Implementation Checklist
-- [ ] Create `Modules/ClinicalIntelligence/Enums/IntakeSource.cs` (AI=0, Manual=1)
-- [ ] Create `IntakeRecord.cs` with all DR-004 fields: IntakeId (Guid), AppointmentId (Guid FK), Source (IntakeSource), 4 JSONB string? properties, IsConfirmedByPatient (bool default false), SubmittedAt, LastEditedAt
-- [ ] Create `IntakeRecordConfiguration.cs`: `.HasColumnType("jsonb")` on 4 JSONB columns, `.HasDefaultValue(false)` on `IsConfirmedByPatient`, `HasOne→WithOne` with `DeleteBehavior.Restrict`
-- [ ] Add `DbSet<IntakeRecord>` and `ApplyConfiguration` to `PropelIQDbContext`
-- [ ] Run `dotnet ef migrations add AddIntakeRecord`
+- [x] Create `Modules/ClinicalIntelligence/Enums/IntakeSource.cs` (AI=0, Manual=1)
+- [x] Create `IntakeRecord.cs` with all DR-004 fields: IntakeId (Guid), AppointmentId (Guid FK), Source (IntakeSource), 4 JSONB string? properties, IsConfirmedByPatient (bool default false), SubmittedAt, LastEditedAt
+- [x] Create `IntakeRecordConfiguration.cs`: `.HasColumnType("jsonb")` on 4 JSONB columns, `.HasDefaultValue(false)` on `IsConfirmedByPatient`, `HasOne→WithOne` with `DeleteBehavior.Restrict`
+- [x] Add `DbSet<IntakeRecord>` and `ApplyConfiguration` to `PropelIQDbContext`
+- [x] Run `dotnet ef migrations add AddIntakeRecord`
 - [ ] Run `dotnet ef database update`
 - [ ] Verify JSONB round-trip: insert nested JSON, query with `->` and `->>` operators
 - [ ] Verify FK RESTRICT: attempt to delete Appointment with linked IntakeRecord → DB error

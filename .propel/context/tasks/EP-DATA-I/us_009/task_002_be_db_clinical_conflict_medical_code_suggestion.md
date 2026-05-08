@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_009"
 epic: "EP-DATA-I"
 layer: "Backend / Database"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 5
 created: "2026-05-06"
 ---
@@ -384,22 +384,22 @@ dotnet build src/PropelIQ.Api
 ```
 
 ## Implementation Validation Strategy
-- [ ] `dotnet build` exits code 0 — no EF Core FK ambiguity errors
+- [x] `dotnet build` exits code 0 — no EF Core FK ambiguity errors
 - [ ] `ClinicalConflicts` migration applied; psql `\d "ClinicalConflicts"` shows 4 FK columns
-- [ ] `ClinicalConflicts` has `DataPointId_A` and `DataPointId_B` with separate FK constraints both pointing to `PatientClinicalDataPoints`
-- [ ] `AcknowledgedBy` is nullable; no NOT NULL constraint
+- [x] `ClinicalConflicts` has `DataPointId_A` and `DataPointId_B` with separate FK constraints both pointing to `PatientClinicalDataPoints`
+- [x] `AcknowledgedBy` is nullable; no NOT NULL constraint
 - [ ] `MedicalCodeSuggestions` migration applied; `ConfidenceScore` is `numeric(5,4)`
-- [ ] `ReviewedBy`, `ReviewedAt`, `StaffSubstituteCode` are all nullable in `MedicalCodeSuggestions`
-- [ ] `StaffAction` default value is `0` (Pending) in `MedicalCodeSuggestions`
-- [ ] FK RESTRICT on `PatientId` for both tables
-- [ ] FK NoAction on DataPointId_A, DataPointId_B (ClinicalConflict) and ReviewedBy (MedicalCodeSuggestion)
+- [x] `ReviewedBy`, `ReviewedAt`, `StaffSubstituteCode` are all nullable in `MedicalCodeSuggestions`
+- [x] `StaffAction` default value is `0` (Pending) in `MedicalCodeSuggestions`
+- [x] FK RESTRICT on `PatientId` for both tables
+- [x] FK NoAction on DataPointId_A, DataPointId_B (ClinicalConflict) and ReviewedBy (MedicalCodeSuggestion)
 
 ## Implementation Checklist
-- [ ] Create 4 enum files: ConflictType, ConflictSeverity, MedicalCodeType, StaffCodeAction
-- [ ] Create `ClinicalConflict.cs` with all DR-007 fields: DataPointId_A + DataPointId_B (Guid FKs), AcknowledgedBy (string? FK); navigation props DataPointA, DataPointB (PatientClinicalDataPoint), Acknowledger (AppUser?)
-- [ ] Create `ClinicalConflictConfiguration.cs`: explicit 4 FK relationships; Restrict on PatientId; NoAction on both DataPoint FKs and AcknowledgedBy
-- [ ] Create `MedicalCodeSuggestion.cs` with all DR-008 fields: ConfidenceScore (decimal), StaffSubstituteCode (string?), ReviewedBy (string? FK), ReviewedAt (DateTime?)
-- [ ] Create `MedicalCodeSuggestionConfiguration.cs`: `HasColumnType("decimal(5,4)")` on ConfidenceScore; `HasDefaultValue(StaffCodeAction.Pending)` on StaffAction; Restrict on PatientId+SourceDocumentId; NoAction on ReviewedBy
-- [ ] Add both `DbSet<T>` properties and both `ApplyConfiguration` calls to `PropelIQDbContext`
-- [ ] Run `dotnet ef migrations add AddClinicalConflict` → `dotnet ef database update`
-- [ ] Run `dotnet ef migrations add AddMedicalCodeSuggestion` → `dotnet ef database update`
+- [x] Create 4 enum files: ConflictType, ConflictSeverity, MedicalCodeType, StaffCodeAction
+- [x] Create `ClinicalConflict.cs` with all DR-007 fields: DataPointId_A + DataPointId_B (Guid FKs), AcknowledgedBy (string? FK); navigation props DataPointA, DataPointB (PatientClinicalDataPoint), Acknowledger (AppUser?)
+- [x] Create `ClinicalConflictConfiguration.cs`: explicit 4 FK relationships; Restrict on PatientId; NoAction on both DataPoint FKs and AcknowledgedBy
+- [x] Create `MedicalCodeSuggestion.cs` with all DR-008 fields: ConfidenceScore (decimal), StaffSubstituteCode (string?), ReviewedBy (string? FK), ReviewedAt (DateTime?)
+- [x] Create `MedicalCodeSuggestionConfiguration.cs`: `HasColumnType("decimal(5,4)")` on ConfidenceScore; `HasDefaultValue(StaffCodeAction.Pending)` on StaffAction; Restrict on PatientId+SourceDocumentId; NoAction on ReviewedBy
+- [x] Add both `DbSet<T>` properties and both `ApplyConfiguration` calls to `PropelIQDbContext`
+- [ ] Run `dotnet ef migrations add AddClinicalConflict` → `dotnet ef database update` *(migration add done; db update blocked by `28P01` credentials)*
+- [ ] Run `dotnet ef migrations add AddMedicalCodeSuggestion` → `dotnet ef database update` *(migration add done; db update blocked by `28P01` credentials)*

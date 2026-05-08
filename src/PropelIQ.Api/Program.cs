@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 using System.Text;
 using PropelIQ.Api.Infrastructure.Data;
 using PropelIQ.Api.Infrastructure.Cache;
@@ -13,12 +15,23 @@ using PropelIQ.Api.Infrastructure.Jobs;
 using PropelIQ.Api.Infrastructure.Logging;
 using PropelIQ.Api.Infrastructure.Security;
 using PropelIQ.Api.Modules.Notifications;
+using PropelIQ.Api.Modules.Insurance.Services;
+using PropelIQ.Api.Modules.Risk;
+using PropelIQ.Api.Modules.Documents;
+using PropelIQ.Api.Modules.Risk.Configuration;
+using PropelIQ.Api.Modules.Scheduling;
+using PropelIQ.Api.Modules.Swap;
+using PropelIQ.Api.Modules.UserManagement.Middleware;
+using PropelIQ.Api.Modules.UserManagement.Extensions;
 using PropelIQ.Api.Modules.UserManagement.Entities;
 using PropelIQ.Api.Modules.UserManagement.Services;
+using PropelIQ.Api.Modules.Waitlist;
+using PropelIQ.Api.Modules.Waitlist.Jobs;
 using Microsoft.EntityFrameworkCore;
 using Hangfire;
 using Hangfire.PostgreSql;
 using Npgsql;
+using Pgvector.EntityFrameworkCore;
 using Pgvector.Npgsql;
 
 // Stage 1: Bootstrap logger captures startup errors (CompactJsonFormatter for consistent JSON from first line)
@@ -63,6 +76,22 @@ try
     });
 
     builder.Services.AddControllers();
+    builder.Services.AddSchedulingModule();
+    builder.Services.AddRiskModule();
+    builder.Services.AddSwapModule();
+    builder.Services.AddWaitlistModule();
+    builder.Services.AddDocumentsModule();
+    builder.Services.Configure<InsurancePreCheckOptions>(builder.Configuration.GetSection("InsurancePreCheck"));
+    builder.Services.Configure<NoShowRiskRuleConfig>(builder.Configuration.GetSection("NoShowRisk"));
+    builder.Services.PostConfigure<InsurancePreCheckOptions>(options =>
+    {
+        options.LookupTimeoutSeconds = Math.Clamp(options.LookupTimeoutSeconds, 1, 10);
+    });
+    builder.Services.PostConfigure<NoShowRiskRuleConfig>(options =>
+    {
+        options.DefaultLowRiskScore = Math.Clamp(options.DefaultLowRiskScore, 0.0m, 1.0m);
+        options.NewPatientDefaultScore = Math.Clamp(options.NewPatientDefaultScore, 0.0m, 1.0m);
+    });
 
     builder.Services.AddCors(options =>
     {
@@ -74,6 +103,8 @@ try
         });
     });
 
+    builder.Services.AddEncryptionService(builder.Configuration);
+
     // Register EF Core DbContext with PostgreSQL + pgvector support
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
         ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
@@ -83,8 +114,20 @@ try
     dataSourceBuilder.UseVector(); // enables vector(768) columns for Clinical BERT embeddings
     var dataSource = dataSourceBuilder.Build();
 
-    builder.Services.AddDbContext<PropelIQDbContext>(options =>
-        options.UseNpgsql(dataSource));
+    builder.Services.AddScoped<IntakeCompletionRiskRescoreInterceptor>();
+
+    builder.Services.AddDbContext<PropelIQDbContext>((serviceProvider, options) =>
+        options
+            .UseNpgsql(dataSource, npgsqlOptions => npgsqlOptions.UseVector())
+            .AddInterceptors(serviceProvider.GetRequiredService<IntakeCompletionRiskRescoreInterceptor>()));
+
+    builder.Services.AddDbContextFactory<PropelIQDbContext>((serviceProvider, options) =>
+        options
+            .UseNpgsql(dataSource, npgsqlOptions => npgsqlOptions.UseVector())
+            .AddInterceptors(serviceProvider.GetRequiredService<IntakeCompletionRiskRescoreInterceptor>()),
+        ServiceLifetime.Scoped);
+
+    builder.Services.AddAuditService();
 
     Log.Information("PostgreSQL DbContext configured for PropelIQ API.");
 
@@ -114,6 +157,13 @@ try
     .AddEntityFrameworkStores<PropelIQDbContext>()
     .AddDefaultTokenProviders();
 
+    // Reuse registration-configured verification window for Identity email tokens.
+    builder.Services.Configure<DataProtectionTokenProviderOptions>(options =>
+    {
+        var expiryHours = builder.Configuration.GetValue<int>("Registration:VerificationTokenExpiryHours", 24);
+        options.TokenLifespan = TimeSpan.FromHours(expiryHours);
+    });
+
     // Register JWT Bearer authentication (NFR-008: HS256, 15-min expiry, ClockSkew=Zero)
     var jwtSecret = builder.Configuration["Jwt:SecretKey"]
         ?? throw new InvalidOperationException("Jwt:SecretKey must be configured.");
@@ -136,11 +186,83 @@ try
             ValidateLifetime = true,
             ClockSkew = TimeSpan.Zero  // Strict 15-min; no drift tolerance (NFR-008)
         };
+
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                var jti = context.Principal?.FindFirst(JwtRegisteredClaimNames.Jti)?.Value;
+                var userId = context.Principal?.FindFirst(JwtRegisteredClaimNames.Sub)?.Value
+                    ?? context.Principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                var stamp = context.Principal?.FindFirst(JwtService.SecurityStampClaimType)?.Value;
+                if (string.IsNullOrWhiteSpace(jti))
+                {
+                    context.Fail("TOKEN_MISSING_JTI");
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(userId))
+                {
+                    context.Fail("TOKEN_MISSING_SUB");
+                    return;
+                }
+
+                try
+                {
+                    var userManager = context.HttpContext.RequestServices.GetRequiredService<UserManager<AppUser>>();
+                    var tokenRevocationService = context.HttpContext.RequestServices.GetRequiredService<ITokenRevocationService>();
+
+                    var user = await userManager.FindByIdAsync(userId);
+                    if (user is null || !user.IsActive)
+                    {
+                        context.HttpContext.Items["AuthTokenRevoked"] = true;
+                        context.Fail("ACCOUNT_INACTIVE");
+                        return;
+                    }
+
+                    if (!string.Equals(user.SecurityStamp, stamp, StringComparison.Ordinal))
+                    {
+                        context.HttpContext.Items["AuthTokenRevoked"] = true;
+                        context.Fail("SESSION_STAMP_CHANGED");
+                        return;
+                    }
+
+                    var isRevoked = await tokenRevocationService.IsTokenRevokedAsync(jti, context.HttpContext.RequestAborted);
+                    if (isRevoked)
+                    {
+                        context.HttpContext.Items["AuthTokenExpired"] = true;
+                        context.HttpContext.Items["AuthTokenRevoked"] = true;
+                        context.Fail("TOKEN_REVOKED");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    var logger = context.HttpContext.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("JwtBearer");
+                    logger.LogError(ex, "Session validation failed while checking token revocation.");
+                    context.Fail("SESSION_VALIDATION_FAILED");
+                }
+            },
+            OnAuthenticationFailed = context =>
+            {
+                if (context.Exception is SecurityTokenExpiredException)
+                {
+                    context.HttpContext.Items["AuthTokenExpired"] = true;
+                }
+
+                return Task.CompletedTask;
+            },
+        };
     });
 
     builder.Services.AddAuthorization();
-    builder.Services.AddSingleton<IAuthorizationMiddlewareResultHandler, LockoutResponseHandler>();
     builder.Services.AddScoped<JwtService>();
+    builder.Services.AddScoped<LoginSessionService>();
+    builder.Services.AddScoped<ITokenRevocationService, TokenRevocationService>();
+    builder.Services.AddScoped<PasswordPolicyValidator>();
+    builder.Services.AddScoped<IPatientRegistrationService, PatientRegistrationService>();
+    builder.Services.AddScoped<IEmailVerificationService, EmailVerificationService>();
+    builder.Services.AddScoped<IProfileService, ProfileService>();
+    builder.Services.AddScoped<IAdminUserLifecycleService, AdminUserLifecycleService>();
 
     // Register Hangfire with PostgreSQL durable storage (TR-010)
     var hangfireConnectionString = builder.Configuration.GetConnectionString("DefaultConnection")
@@ -207,6 +329,11 @@ try
         pingLogger.LogInformation("Hangfire startup ping job enqueued. Expect execution within 30 seconds.");
     }
 
+    RecurringJob.AddOrUpdate<IWaitlistAvailabilityJob>(
+        "waitlist-availability-scan",
+        job => job.ExecuteAsync(CancellationToken.None),
+        Cron.Minutely);
+
     app.UseExceptionHandler(exceptionHandlerApp =>
     {
         exceptionHandlerApp.Run(async context =>
@@ -240,6 +367,8 @@ try
     });
 
     app.UseCors("AllowAll");
+
+    app.UseMiddleware<AuthenticationExceptionMiddleware>();
 
     app.UseAuthentication();
     app.UseAuthorization();

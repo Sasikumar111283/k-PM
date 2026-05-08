@@ -1,0 +1,287 @@
+/**
+ * Staff Dashboard Page Styling
+ * Includes table layout, risk badge integration, and responsive behavior
+ */
+
+.staff-dashboard-page {
+  /* Inherit from slot-search-page base styles */
+}
+
+/* Filter chips row */
+.staff-filter-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  align-items: center;
+}
+
+.filter-chip {
+  padding: 8px 16px;
+  border-radius: 24px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid #CBD5E0;
+  background: white;
+  color: #1A202C;
+  transition: all 150ms ease-in-out;
+}
+
+.filter-chip:hover {
+  background: #F7FAFC;
+  border-color: #1E3A5F;
+}
+
+.filter-chip:focus {
+  outline: 2px solid #2C5282;
+  outline-offset: 2px;
+}
+
+.filter-chip.active {
+  background: #1E3A5F;
+  color: white;
+  border-color: #1E3A5F;
+}
+
+/* Appointments table wrapper with horizontal scroll on mobile */
+.staff-appointments-table-wrapper {
+  overflow-x: auto;
+  border-radius: 8px;
+  border: 1px solid #CBD5E0;
+  background: white;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* Table styling */
+.staff-appointments-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.staff-appointments-table thead {
+  background: #F7FAFC;
+  border-bottom: 2px solid #CBD5E0;
+}
+
+.staff-appointments-table th {
+  padding: 12px 16px;
+  text-align: left;
+  font-weight: 600;
+  color: #1A202C;
+  white-space: nowrap;
+}
+
+.staff-appointments-table tbody tr {
+  border-bottom: 1px solid #E2E8F0;
+  transition: background-color 150ms ease-in-out;
+}
+
+.staff-appointments-table tbody tr:hover {
+  background-color: #F7FAFC;
+}
+
+.staff-appointments-table td {
+  padding: 12px 16px;
+  vertical-align: middle;
+}
+
+/* Table cells - specific styling */
+.cell-patient-name {
+  font-weight: 500;
+  color: #1A202C;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  position: relative;
+}
+
+.cell-patient-name span {
+  display: inline-block;
+}
+
+.badge-new-patient {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #EBF8FF;
+  color: #2B6CB0;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cell-appt-type {
+  color: #4A5568;
+  font-size: 13px;
+}
+
+.cell-appt-time {
+  color: #4A5568;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.cell-risk-badge {
+  padding: 8px 12px;
+}
+
+.cell-status {
+  color: #4A5568;
+  font-size: 13px;
+}
+
+.cell-actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.cell-actions button {
+  font-size: 13px;
+  padding: 6px 12px;
+}
+
+/* Refresh indicator */
+.staff-refresh-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  margin-top: 16px;
+  border-radius: 4px;
+  background: #EBF8FF;
+  color: #2B6CB0;
+  font-size: 14px;
+  animation: pulse-bg 1.5s ease-in-out infinite;
+}
+
+.staff-refresh-indicator .spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #2B6CB0;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 600ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse-bg {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+/* Responsive behavior - desktop first per UXR-302 */
+@media (max-width: 1024px) {
+  /* Tablet: reduce padding */
+  .staff-appointments-table th,
+  .staff-appointments-table td {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  .cell-patient-name {
+    max-width: 140px;
+  }
+
+  .filter-chip {
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Mobile: read-only summary per UXR-302 */
+  .staff-dashboard-page::before {
+    content: 'Staff dashboard optimized for desktop. Use a larger screen for full functionality.';
+    display: block;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    border-radius: 8px;
+    background: #FFFFF0;
+    border: 1px solid #D69E2E;
+    color: #744210;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .staff-appointments-table {
+    font-size: 12px;
+  }
+
+  .staff-appointments-table th,
+  .staff-appointments-table td {
+    padding: 8px;
+  }
+
+  .cell-patient-name {
+    max-width: 100px;
+    font-weight: 600;
+  }
+
+  .cell-appt-type,
+  .cell-appt-time,
+  .cell-status {
+    display: none;
+  }
+
+  .cell-risk-badge {
+    padding: 4px 6px;
+  }
+
+  .cell-actions button {
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+
+  .filter-chip {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+}
+
+/* Accessibility: high contrast mode */
+@media (prefers-contrast: more) {
+  .filter-chip {
+    border-width: 2px;
+  }
+
+  .staff-appointments-table {
+    border-width: 2px;
+  }
+
+  .staff-appointments-table th {
+    border-bottom-width: 3px;
+  }
+}
+
+/* Accessibility: reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .staff-appointments-table tbody tr {
+    transition: none;
+  }
+
+  .filter-chip {
+    transition: none;
+  }
+
+  .staff-refresh-indicator {
+    animation: none;
+  }
+
+  .staff-refresh-indicator .spinner {
+    animation: none;
+    border-top-color: #2B6CB0;
+  }
+}

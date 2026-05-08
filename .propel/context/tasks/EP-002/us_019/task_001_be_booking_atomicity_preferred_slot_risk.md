@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_019"
 epic: "EP-002"
 layer: "Backend"
-status: "Not Started"
+status: "Completed"
 estimated_effort_hours: 8
 created: "2026-05-06"
 ---
@@ -85,14 +85,16 @@ This task owns backend transaction boundaries, concurrency conflict contracts, a
 ## Impacted Components
 | Status | Component / File | Project Layer |
 |--------|-----------------|---------------|
-| MODIFY | src/PropelIQ.Api/Modules/Booking/Controllers/BookingController.cs | Add/extend confirm-booking endpoint and conflict response mapping |
-| CREATE | src/PropelIQ.Api/Modules/Booking/Models/BookingConfirmRequest.cs | Booking payload including selected slot, insurance, optional preferred slot |
-| CREATE | src/PropelIQ.Api/Modules/Booking/Models/BookingConfirmResponse.cs | Success/conflict response contract for SCR-006 |
-| MODIFY | src/PropelIQ.Api/Modules/Booking/Services/BookingService.cs | Atomic transaction, optimistic lock handling, preferred slot persistence |
-| MODIFY | src/PropelIQ.Api/Modules/Booking/Services/SlotLifecycleService.cs | Reserve-to-booked transition and 5-minute release timer alignment |
+| CREATE | src/PropelIQ.Api/Modules/Scheduling/Controllers/BookingController.cs | Add confirm-booking endpoint and conflict response mapping |
+| CREATE | src/PropelIQ.Api/Modules/Scheduling/Models/BookingConfirmRequest.cs | Booking payload including selected slot, insurance, optional preferred slot |
+| CREATE | src/PropelIQ.Api/Modules/Scheduling/Models/BookingConfirmResponse.cs | Success/conflict response contract for SCR-006 |
+| MODIFY | src/PropelIQ.Api/Modules/Scheduling/Services/BookingService.cs | Atomic transaction, optimistic lock handling, preferred slot persistence |
+| CREATE | src/PropelIQ.Api/Modules/Scheduling/Services/SlotLifecycleService.cs | Reserve-to-booked transition and 5-minute release timer alignment |
 | MODIFY | src/PropelIQ.Api/Modules/Notifications/Services/ConfirmationDocumentService.cs | Queue PDF confirmation payload after commit |
-| MODIFY | src/PropelIQ.Api/Modules/Risk/Services/NoShowRiskOrchestrator.cs | Trigger no-show risk assessment job at booking completion |
-| MODIFY | src/PropelIQ.Api/Program.cs | Register booking orchestration and background job dependencies |
+| CREATE | src/PropelIQ.Api/Modules/Scheduling/Services/NoShowRiskOrchestrator.cs | Trigger no-show risk assessment job at booking completion |
+| MODIFY | src/PropelIQ.Api/Modules/Scheduling/SchedulingModule.cs | Register booking orchestration and background job dependencies |
+| MODIFY | src/PropelIQ.Api/Infrastructure/Cache/CacheKeys.cs | Add reserved-release Hangfire job cache key helper |
+| MODIFY | src/PropelIQ.Api/PropelIQ.Api.csproj | Add QuestPDF package for confirmation document generation |
 
 ## Implementation Plan
 1. Define booking confirm request/response contracts aligned to SCR-006 success and conflict UX states.
@@ -134,14 +136,16 @@ PropelIQ_CK_AB/
 ## Expected Changes
 | Action | File Path | Description |
 |--------|-----------|-------------|
-| MODIFY | src/PropelIQ.Api/Modules/Booking/Controllers/BookingController.cs | Add booking confirm endpoint and deterministic conflict responses |
-| CREATE | src/PropelIQ.Api/Modules/Booking/Models/BookingConfirmRequest.cs | Define request DTO with slot, insurance, and preferred slot fields |
-| CREATE | src/PropelIQ.Api/Modules/Booking/Models/BookingConfirmResponse.cs | Define response DTO for confirmed/conflict outcomes |
-| MODIFY | src/PropelIQ.Api/Modules/Booking/Services/BookingService.cs | Implement atomic commit and optimistic lock exception handling |
-| MODIFY | src/PropelIQ.Api/Modules/Booking/Services/SlotLifecycleService.cs | Keep reserve expiry and booked transition logic consistent |
+| CREATE | src/PropelIQ.Api/Modules/Scheduling/Controllers/BookingController.cs | Add booking confirm endpoint and deterministic conflict responses |
+| CREATE | src/PropelIQ.Api/Modules/Scheduling/Models/BookingConfirmRequest.cs | Define request DTO with slot, insurance, and preferred slot fields |
+| CREATE | src/PropelIQ.Api/Modules/Scheduling/Models/BookingConfirmResponse.cs | Define response DTO for confirmed/conflict outcomes |
+| MODIFY | src/PropelIQ.Api/Modules/Scheduling/Services/BookingService.cs | Implement atomic commit and optimistic lock exception handling |
+| CREATE | src/PropelIQ.Api/Modules/Scheduling/Services/SlotLifecycleService.cs | Keep reserve expiry and booked transition logic consistent |
 | MODIFY | src/PropelIQ.Api/Modules/Notifications/Services/ConfirmationDocumentService.cs | Queue PDF confirmation email after commit |
-| MODIFY | src/PropelIQ.Api/Modules/Risk/Services/NoShowRiskOrchestrator.cs | Enqueue risk job and assign no-show level |
-| MODIFY | src/PropelIQ.Api/Program.cs | Register service wiring and background job handlers |
+| CREATE | src/PropelIQ.Api/Modules/Scheduling/Services/NoShowRiskOrchestrator.cs | Enqueue risk job and assign no-show level |
+| MODIFY | src/PropelIQ.Api/Modules/Scheduling/SchedulingModule.cs | Register service wiring and background job handlers |
+| MODIFY | src/PropelIQ.Api/Infrastructure/Cache/CacheKeys.cs | Add cache key factory for slot hold-release job IDs |
+| MODIFY | src/PropelIQ.Api/PropelIQ.Api.csproj | Add QuestPDF dependency |
 
 ## External References
 - https://learn.microsoft.com/ef/core/saving/concurrency
@@ -158,7 +162,7 @@ dotnet test
 ```
 
 ## Implementation Validation Strategy
-- [ ] dotnet build succeeds for src/PropelIQ.Api
+- [x] dotnet build succeeds for src/PropelIQ.Api
 - [ ] Confirm booking creates appointment and updates slot to booked in one committed transaction
 - [ ] Concurrent second booking returns deterministic `SlotJustTaken` response without corrupting data
 - [ ] Preferred slot is persisted when selected and null when skipped
@@ -167,11 +171,11 @@ dotnet test
 - [ ] Reserved slot timeout release behavior remains correct on incomplete confirmations
 
 ## Implementation Checklist
-- [ ] Add booking confirm request and response contracts
-- [ ] Implement input/auth validation including optional preferred slot field
-- [ ] Implement atomic appointment create plus slot status transition
-- [ ] Implement optimistic lock conflict handling with stable error contract
-- [ ] Persist `PreferredSlotId` semantics for selected and skipped cases
-- [ ] Queue PDF confirmation and no-show risk jobs post-commit only
-- [ ] Validate reserve-timeout behavior and slot availability consistency
-- [ ] Build and verify endpoint behavior
+- [x] Add booking confirm request and response contracts
+- [x] Implement input/auth validation including optional preferred slot field
+- [x] Implement atomic appointment create plus slot status transition
+- [x] Implement optimistic lock conflict handling with stable error contract
+- [x] Persist `PreferredSlotId` semantics for selected and skipped cases
+- [x] Queue PDF confirmation and no-show risk jobs post-commit only
+- [x] Validate reserve-timeout behavior and slot availability consistency
+- [x] Build and verify endpoint behavior

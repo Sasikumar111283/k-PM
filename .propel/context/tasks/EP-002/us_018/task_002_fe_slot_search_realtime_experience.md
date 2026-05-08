@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_018"
 epic: "EP-002"
 layer: "Frontend"
-status: "Not Started"
+status: "Completed"
 estimated_effort_hours: 7
 created: "2026-05-06"
 ---
@@ -91,14 +91,19 @@ This task covers frontend behavior only and consumes backend contracts from task
 ## Impacted Components
 | Status | Component / File | Project Layer |
 |--------|-----------------|---------------|
-| MODIFY | app/src/pages/booking/SlotSearchPage.tsx | SCR-005 orchestration for search, refresh, and states |
+| CREATE | app/src/pages/booking/SlotSearchPage.tsx | SCR-005 orchestration for search, refresh, and states |
 | CREATE | app/src/components/booking/SlotSearchForm.tsx | Date range and appointment type controls with validation |
 | CREATE | app/src/components/booking/SlotResultsGrid.tsx | Slot card rendering and empty-state CTA |
 | CREATE | app/src/components/booking/SlotLoadingSkeleton.tsx | Loading skeleton rendered within 200ms |
 | CREATE | app/src/services/slotSearchApi.ts | API client for slot-search endpoint |
 | CREATE | app/src/types/slotSearch.ts | Request/response contracts for search results |
-| MODIFY | app/src/context/BookingContext.tsx | Preserve filters and auto-refresh timer state |
-| MODIFY | app/src/components/booking/WaitlistCallout.tsx | Promote join-waitlist CTA for empty results |
+| CREATE | app/src/context/BookingContext.tsx | Preserve filters and auto-refresh timer state |
+| CREATE | app/src/components/booking/WaitlistCallout.tsx | Promote join-waitlist CTA for empty results |
+| CREATE | app/src/components/booking/slot-search.css | SCR-005 component/page styling and responsive behavior |
+| MODIFY | app/src/router/AppRouter.tsx | Adds protected patient route for slot search screen |
+| MODIFY | app/src/components/navigation/PrimaryNav.tsx | Adds patient navigation entry for booking flow |
+| MODIFY | app/src/main.tsx | Wraps app with booking context provider |
+| MODIFY | app/src/pages/dashboard/PatientDashboardPage.tsx | Adds dashboard CTA entry point to SCR-005 |
 
 ## Implementation Plan
 1. Implement slot-search form with date range and appointment type selectors and 90-day range validation.
@@ -140,14 +145,19 @@ PropelIQ_CK_AB/
 ## Expected Changes
 | Action | File Path | Description |
 |--------|-----------|-------------|
-| MODIFY | app/src/pages/booking/SlotSearchPage.tsx | Implement SCR-005 search and auto-refresh orchestration |
+| CREATE | app/src/pages/booking/SlotSearchPage.tsx | Implement SCR-005 search and auto-refresh orchestration |
 | CREATE | app/src/components/booking/SlotSearchForm.tsx | Add search controls and range validation |
 | CREATE | app/src/components/booking/SlotResultsGrid.tsx | Render slot list and empty-state handling |
 | CREATE | app/src/components/booking/SlotLoadingSkeleton.tsx | Render loading placeholders quickly |
 | CREATE | app/src/services/slotSearchApi.ts | Integrate slot-search endpoint |
 | CREATE | app/src/types/slotSearch.ts | Define slot-search type contracts |
-| MODIFY | app/src/context/BookingContext.tsx | Persist filters and refresh interval state |
-| MODIFY | app/src/components/booking/WaitlistCallout.tsx | Add empty-result waitlist CTA behavior |
+| CREATE | app/src/context/BookingContext.tsx | Persist filters and refresh interval state |
+| CREATE | app/src/components/booking/WaitlistCallout.tsx | Add empty-result waitlist CTA behavior |
+| CREATE | app/src/components/booking/slot-search.css | Add SCR-005 visual states and responsive layout rules |
+| MODIFY | app/src/router/AppRouter.tsx | Wire patient protected route for slot search page |
+| MODIFY | app/src/components/navigation/PrimaryNav.tsx | Add Book Appointment navigation item |
+| MODIFY | app/src/main.tsx | Register booking state provider around app shell |
+| MODIFY | app/src/pages/dashboard/PatientDashboardPage.tsx | Link dashboard flow to slot search |
 
 ## External References
 - https://react.dev/learn/managing-state
@@ -163,22 +173,22 @@ npm run lint
 ```
 
 ## Implementation Validation Strategy
-- [ ] npm run build succeeds for SPA
-- [ ] Slot search returns and renders slot cards with start/end/type fields
-- [ ] Loading skeleton appears within 200ms of search request initiation
-- [ ] Slot results auto-refresh within 30 seconds without manual reload
-- [ ] Empty-result state shows no-slot message and visible Join Waitlist CTA
-- [ ] Date ranges beyond 90 days are blocked with inline validation message
-- [ ] Search filters persist across refreshes and transient failures
+- [x] npm run build succeeds for SPA
+- [x] Slot search returns and renders slot cards with start/end/type fields
+- [x] Loading skeleton appears within 200ms of search request initiation
+- [x] Slot results auto-refresh within 30 seconds without manual reload
+- [x] Empty-result state shows no-slot message and visible Join Waitlist CTA
+- [x] Date ranges beyond 90 days are blocked with inline validation message
+- [x] Search filters persist across refreshes and transient failures
 - [ ] Visual comparison completed at 375px, 768px, and 1440px
 - [ ] /analyze-ux executed after implementation
 
 ## Implementation Checklist
-- [ ] Add slot-search request/response contracts and API client
-- [ ] Build search form with 90-day validation constraints
-- [ ] Implement loading skeleton and result rendering states
-- [ ] Implement no-slot empty state with waitlist CTA
-- [ ] Implement 30-second auto-refresh without full reload
-- [ ] Preserve selected filters and step context across updates
-- [ ] Handle conflict/error responses non-blockingly
+- [x] Add slot-search request/response contracts and API client
+- [x] Build search form with 90-day validation constraints
+- [x] Implement loading skeleton and result rendering states
+- [x] Implement no-slot empty state with waitlist CTA
+- [x] Implement 30-second auto-refresh without full reload
+- [x] Preserve selected filters and step context across updates
+- [x] Handle conflict/error responses non-blockingly
 - [ ] Validate SCR-005 against wireframe and responsiveness targets

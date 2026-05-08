@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_020"
 epic: "EP-002"
 layer: "Backend"
-status: "Not Started"
+status: "Completed"
 estimated_effort_hours: 6
 created: "2026-05-06"
 ---
@@ -82,13 +82,15 @@ This task owns lookup rules, timeout handling, and booking data persistence. UI 
 ## Impacted Components
 | Status | Component / File | Project Layer |
 |--------|-----------------|---------------|
-| MODIFY | src/PropelIQ.Api/Modules/Booking/Controllers/BookingController.cs | Add insurance pre-check invocation and response projection |
+| MODIFY | src/PropelIQ.Api/Modules/Scheduling/Controllers/BookingController.cs | Add insurance pre-check invocation and response projection |
 | CREATE | src/PropelIQ.Api/Modules/Insurance/Models/InsurancePreCheckRequest.cs | Define provider/member input contract |
 | CREATE | src/PropelIQ.Api/Modules/Insurance/Models/InsurancePreCheckResult.cs | Define deterministic status/disclaimer payload |
 | CREATE | src/PropelIQ.Api/Modules/Insurance/Services/InsurancePreCheckService.cs | Implement case-insensitive exact/prefix matching and timeout mapping |
-| MODIFY | src/PropelIQ.Api/Modules/Booking/Services/BookingService.cs | Persist `InsurancePreCheckResult` including `Not Provided` and `Check Unavailable` |
-| MODIFY | src/PropelIQ.Api/Modules/Staff/Services/AppointmentDetailService.cs | Surface insurance pre-check status/disclaimer in SCR-016 payload |
-| MODIFY | src/PropelIQ.Api/Infrastructure/Persistence/Configurations/AppointmentConfiguration.cs | Map pre-check enum/value field constraints |
+| MODIFY | src/PropelIQ.Api/Modules/Scheduling/Services/BookingService.cs | Persist `InsurancePreCheckResult` including `Not Provided` and `Check Unavailable` |
+| CREATE | src/PropelIQ.Api/Modules/Scheduling/Services/AppointmentDetailService.cs | Surface insurance pre-check status/disclaimer in SCR-016 payload |
+| CREATE | src/PropelIQ.Api/Modules/Scheduling/Controllers/AppointmentController.cs | Add Staff/Admin appointment detail endpoint |
+| MODIFY | src/PropelIQ.Api/Modules/Scheduling/Configuration/AppointmentConfiguration.cs | Map pre-check enum/value field constraints |
+| MODIFY | src/PropelIQ.Api/Modules/Scheduling/SchedulingModule.cs | Register insurance and appointment detail services |
 | MODIFY | src/PropelIQ.Api/Program.cs | Register insurance pre-check service and timeout settings |
 
 ## Implementation Plan
@@ -131,14 +133,19 @@ PropelIQ_CK_AB/
 ## Expected Changes
 | Action | File Path | Description |
 |--------|-----------|-------------|
-| MODIFY | src/PropelIQ.Api/Modules/Booking/Controllers/BookingController.cs | Extend booking endpoint with insurance pre-check output fields |
+| MODIFY | src/PropelIQ.Api/Modules/Scheduling/Controllers/BookingController.cs | Extend booking endpoint with insurance pre-check output fields |
 | CREATE | src/PropelIQ.Api/Modules/Insurance/Models/InsurancePreCheckRequest.cs | Define insurance lookup request DTO |
 | CREATE | src/PropelIQ.Api/Modules/Insurance/Models/InsurancePreCheckResult.cs | Define result DTO with status and disclaimer |
 | CREATE | src/PropelIQ.Api/Modules/Insurance/Services/InsurancePreCheckService.cs | Implement lookup and timeout orchestration |
-| MODIFY | src/PropelIQ.Api/Modules/Booking/Services/BookingService.cs | Persist pre-check result on appointment creation |
-| MODIFY | src/PropelIQ.Api/Modules/Staff/Services/AppointmentDetailService.cs | Return insurance result in staff appointment detail payload |
-| MODIFY | src/PropelIQ.Api/Infrastructure/Persistence/Configurations/AppointmentConfiguration.cs | Configure pre-check persistence columns/enums |
+| MODIFY | src/PropelIQ.Api/Modules/Scheduling/Services/BookingService.cs | Persist pre-check result on appointment creation |
+| CREATE | src/PropelIQ.Api/Modules/Scheduling/Services/AppointmentDetailService.cs | Return insurance result in staff appointment detail payload |
+| CREATE | src/PropelIQ.Api/Modules/Scheduling/Controllers/AppointmentController.cs | Expose GET appointment detail for staff consumers |
+| MODIFY | src/PropelIQ.Api/Modules/Scheduling/Configuration/AppointmentConfiguration.cs | Configure pre-check persistence columns/enums |
+| MODIFY | src/PropelIQ.Api/Modules/Scheduling/SchedulingModule.cs | Register service dependencies |
 | MODIFY | src/PropelIQ.Api/Program.cs | Register insurance pre-check service/settings |
+| MODIFY | src/PropelIQ.Api/appsettings.json | Add insurance pre-check timeout settings |
+| MODIFY | src/PropelIQ.Api/appsettings.Development.json | Add insurance pre-check timeout settings |
+| MODIFY | src/PropelIQ.Api/appsettings.Production.json | Add insurance pre-check timeout settings |
 
 ## External References
 - https://learn.microsoft.com/ef/core/querying/
@@ -154,20 +161,20 @@ dotnet test
 ```
 
 ## Implementation Validation Strategy
-- [ ] dotnet build succeeds for src/PropelIQ.Api
-- [ ] Case-insensitive exact lookup returns deterministic `Verified/Unverified/Not Found` status
-- [ ] Prefix fallback uses alphabetical-first deterministic match behavior
-- [ ] Insurance lookup timeout beyond 2 seconds maps to `Check Unavailable` and booking still succeeds
-- [ ] Blank insurance fields persist `Not Provided` and do not block booking
-- [ ] Staff appointment detail payload includes insurance status with soft-check disclaimer
-- [ ] Logs capture timeout and fallback behavior without exposing sensitive data
+- [x] dotnet build succeeds for src/PropelIQ.Api
+- [x] Case-insensitive exact lookup returns deterministic `Verified/Unverified/Not Found` status
+- [x] Prefix fallback uses alphabetical-first deterministic match behavior
+- [x] Insurance lookup timeout beyond 2 seconds maps to `Check Unavailable` and booking still succeeds
+- [x] Blank insurance fields persist `Not Provided` and do not block booking
+- [x] Staff appointment detail payload includes insurance status with soft-check disclaimer
+- [x] Logs capture timeout and fallback behavior without exposing sensitive data
 
 ## Implementation Checklist
-- [ ] Add insurance pre-check request and response contracts
-- [ ] Implement exact-first and prefix-fallback lookup logic
-- [ ] Implement 2-second timeout handling with `Check Unavailable` mapping
-- [ ] Integrate non-blocking pre-check execution into booking flow
-- [ ] Persist `InsurancePreCheckResult` including `Not Provided`
-- [ ] Expose insurance result and disclaimer for staff appointment detail
-- [ ] Add safe structured logging for lookup outcomes
-- [ ] Build and verify endpoint behavior
+- [x] Add insurance pre-check request and response contracts
+- [x] Implement exact-first and prefix-fallback lookup logic
+- [x] Implement 2-second timeout handling with `Check Unavailable` mapping
+- [x] Integrate non-blocking pre-check execution into booking flow
+- [x] Persist `InsurancePreCheckResult` including `Not Provided`
+- [x] Expose insurance result and disclaimer for staff appointment detail
+- [x] Add safe structured logging for lookup outcomes
+- [x] Build and verify endpoint behavior

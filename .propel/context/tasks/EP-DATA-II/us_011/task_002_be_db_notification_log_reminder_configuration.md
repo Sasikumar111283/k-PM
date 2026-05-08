@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_011"
 epic: "EP-DATA-II"
 layer: "Backend / Database"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 4
 created: "2026-05-06"
 ---
@@ -327,20 +327,20 @@ dotnet build src/PropelIQ.Api
 ```
 
 ## Implementation Validation Strategy
-- [ ] `dotnet build` exits code 0
-- [ ] `NotificationLogs` table created; FK to Appointments has `RESTRICT` delete rule
-- [ ] `IX_NotificationLogs_AppointmentId` index exists
-- [ ] `AttemptCount` default is 0; `LastAttemptAt` is nullable; `Status` default is 0 (Pending)
-- [ ] `ReminderConfigurations` table created with `UX_ReminderConfigurations_Type_Interval_Channel` unique index
-- [ ] Duplicate insert on `(AppointmentType, ReminderIntervalHours, Channel)` raises unique constraint error
-- [ ] `MessageTemplate` column type is `text` (no length limit)
+- [x] `dotnet build` exits code 0
+- [x] `NotificationLogs` table created; FK to Appointments has `RESTRICT` delete rule *(verified in migration definition)*
+- [x] `IX_NotificationLogs_AppointmentId` index exists *(verified in migration definition)*
+- [x] `AttemptCount` default is 0; `LastAttemptAt` is nullable; `Status` default is 0 (Pending) *(verified in migration definition)*
+- [x] `ReminderConfigurations` table created with `UX_ReminderConfigurations_Type_Interval_Channel` unique index *(verified in migration definition)*
+- [ ] Duplicate insert on `(AppointmentType, ReminderIntervalHours, Channel)` raises unique constraint error *(blocked: DB update failed with `28P01` invalid credentials in current environment)*
+- [x] `MessageTemplate` column type is `text` (no length limit) *(verified in migration definition)*
 
 ## Implementation Checklist
-- [ ] Create 3 enum files in `Modules/Notifications/Enums/`: NotificationChannel (SMS/Email/Both), MessageType (Confirmation/Reminder/SwapAlert/Waitlist), NotificationStatus (Pending/Sent/Failed)
-- [ ] Create `NotificationLog.cs` with all DR-011 fields: NotificationId, AppointmentId (Guid FK), Channel (NotificationChannel), RecipientContact (string), MessageType, Status (default Pending), AttemptCount (int default 0), LastAttemptAt (DateTime? nullable)
-- [ ] Create `NotificationLogConfiguration.cs`: HasConversion<int> on Channel/MessageType/Status; HasDefaultValue(0) on AttemptCount; IsRequired(false) on LastAttemptAt; HasOne→WithMany Restrict FK; HasIndex on AppointmentId
-- [ ] Create `ReminderConfiguration.cs` with: ConfigId, AppointmentType (AppointmentType enum), ReminderIntervalHours (int), Channel (NotificationChannel — includes Both), MessageTemplate (string), IsActive (bool default true)
-- [ ] Create `ReminderConfigurationConfiguration.cs`: HasColumnType("text") on MessageTemplate; HasDefaultValue(true) on IsActive; unique composite HasIndex on (AppointmentType, ReminderIntervalHours, Channel)
-- [ ] Add both `DbSet<T>` properties and both `ApplyConfiguration` calls to `PropelIQDbContext`
-- [ ] Run `dotnet ef migrations add AddNotificationLog` → `dotnet ef database update`
-- [ ] Run `dotnet ef migrations add AddReminderConfiguration` → `dotnet ef database update`
+- [x] Create 3 enum files in `Modules/Notifications/Enums/`: NotificationChannel (SMS/Email/Both), MessageType (Confirmation/Reminder/SwapAlert/Waitlist), NotificationStatus (Pending/Sent/Failed)
+- [x] Create `NotificationLog.cs` with all DR-011 fields: NotificationId, AppointmentId (Guid FK), Channel (NotificationChannel), RecipientContact (string), MessageType, Status (default Pending), AttemptCount (int default 0), LastAttemptAt (DateTime? nullable)
+- [x] Create `NotificationLogConfiguration.cs`: HasConversion<int> on Channel/MessageType/Status; HasDefaultValue(0) on AttemptCount; IsRequired(false) on LastAttemptAt; HasOne→WithMany Restrict FK; HasIndex on AppointmentId
+- [x] Create `ReminderConfiguration.cs` with: ConfigId, AppointmentType (AppointmentType enum), ReminderIntervalHours (int), Channel (NotificationChannel — includes Both), MessageTemplate (string), IsActive (bool default true)
+- [x] Create `ReminderConfigurationConfiguration.cs`: HasColumnType("text") on MessageTemplate; HasDefaultValue(true) on IsActive; unique composite HasIndex on (AppointmentType, ReminderIntervalHours, Channel)
+- [x] Add both `DbSet<T>` properties and both `ApplyConfiguration` calls to `PropelIQDbContext`
+- [ ] Run `dotnet ef migrations add AddNotificationLog` → `dotnet ef database update` *(migration added; DB update blocked by `28P01` invalid credentials)*
+- [ ] Run `dotnet ef migrations add AddReminderConfiguration` → `dotnet ef database update` *(migration added; DB update blocked by `28P01` invalid credentials)*

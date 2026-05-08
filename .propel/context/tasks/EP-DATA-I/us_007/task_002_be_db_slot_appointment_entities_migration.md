@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_007"
 epic: "EP-DATA-I"
 layer: "Backend / Database"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 5
 created: "2026-05-06"
 ---
@@ -346,8 +346,8 @@ dotnet build src/PropelIQ.Api
 ```
 
 ## Implementation Validation Strategy
-- [ ] `dotnet build` exits code 0
-- [ ] Migration generates `AppointmentSlots` and `Appointments` tables without error
+- [x] `dotnet build` exits code 0
+- [x] Migration generates `AppointmentSlots` and `Appointments` tables without error
 - [ ] `\d "AppointmentSlots"` in psql shows: `SlotId` (uuid PK), `StartDateTime` (timestamptz), `EndDateTime` (timestamptz), `Status` (int, default 0) — no explicit `RowVersion` column (xmin is system column)
 - [ ] `\d "Appointments"` shows all DR-002 columns including `PatientId` (text FK), `SlotId` (uuid FK), `PreferredSlotId` (uuid, nullable FK), `NoShowRiskScore` (numeric(5,4)), `CreatedAt`
 - [ ] `IX_AppointmentSlots_StartDateTime_Status` composite index exists in psql `\di`
@@ -356,14 +356,14 @@ dotnet build src/PropelIQ.Api
 - [ ] Two concurrent EF Core updates to the same `AppointmentSlot` result in `DbUpdateConcurrencyException` on the second commit (AC-4)
 
 ## Implementation Checklist
-- [ ] Create 4 enum files in `Modules/Scheduling/Enums/`: SlotStatus, AppointmentStatus, NoShowRiskLevel, AppointmentType
-- [ ] Create `AppointmentSlot.cs` with all DR-003 fields + `uint RowVersion` (xmin placeholder) + navigation collections
-- [ ] Create `Appointment.cs` with all DR-002 fields (PatientId as string FK, PreferredSlotId as nullable Guid) + `uint RowVersion`
-- [ ] Create `AppointmentSlotConfiguration.cs`: `UseXminAsConcurrencyToken()`, `gen_random_uuid()` default, composite index `(StartDateTime, Status)`
-- [ ] Create `AppointmentConfiguration.cs`: FK configs (Restrict/SetNull), `decimal(5,4)` for NoShowRiskScore, int enum conversions for Status/Type/RiskLevel
-- [ ] Add `DbSet<AppointmentSlot>` and `DbSet<Appointment>` to `PropelIQDbContext`
-- [ ] Register both configurations via `builder.ApplyConfiguration(...)` in `OnModelCreating`
-- [ ] Run `dotnet ef migrations add AddAppointmentSlotAndAppointment`
+- [x] Create 4 enum files in `Modules/Scheduling/Enums/`: SlotStatus, AppointmentStatus, NoShowRiskLevel, AppointmentType
+- [x] Create `AppointmentSlot.cs` with all DR-003 fields + `uint RowVersion` (xmin placeholder) + navigation collections
+- [x] Create `Appointment.cs` with all DR-002 fields (PatientId as string FK, PreferredSlotId as nullable Guid) + `uint RowVersion`
+- [x] Create `AppointmentSlotConfiguration.cs`: `UseXminAsConcurrencyToken()`, `gen_random_uuid()` default, composite index `(StartDateTime, Status)`
+- [x] Create `AppointmentConfiguration.cs`: FK configs (Restrict/SetNull), `decimal(5,4)` for NoShowRiskScore, int enum conversions for Status/Type/RiskLevel
+- [x] Add `DbSet<AppointmentSlot>` and `DbSet<Appointment>` to `PropelIQDbContext`
+- [x] Register both configurations via `builder.ApplyConfiguration(...)` in `OnModelCreating`
+- [x] Run `dotnet ef migrations add AddAppointmentSlotAndAppointment`
 - [ ] Run `dotnet ef database update`
 - [ ] Verify composite index and FK constraints in psql
 - [ ] Verify `DbUpdateConcurrencyException` is raised on concurrent slot update (AC-4)
