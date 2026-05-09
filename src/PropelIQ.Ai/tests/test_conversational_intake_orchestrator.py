@@ -32,6 +32,7 @@ class TimeoutClient:
 def guardrails() -> Guardrails:
     return Guardrails(
         model_name="llama3.1:8b",
+        model_version="1.0.0-pinned",
         base_url="http://localhost:11434",
         token_budget=4096,
         chunk_token_size=20,

@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using PropelIQ.Api.Modules.AiResilience.Configuration;
+using PropelIQ.Api.Modules.AiResilience.Entities;
 using PropelIQ.Api.Modules.CalendarSync.Configuration;
 using PropelIQ.Api.Modules.CalendarSync.Models;
 using PropelIQ.Api.Infrastructure.Security;
@@ -54,6 +56,8 @@ public class PropelIQDbContext : IdentityDbContext<AppUser>
     public DbSet<PatientClinicalDataPoint> PatientClinicalDataPoints => Set<PatientClinicalDataPoint>();
     public DbSet<ClinicalConflict> ClinicalConflicts => Set<ClinicalConflict>();
     public DbSet<MedicalCodeSuggestion> MedicalCodeSuggestions => Set<MedicalCodeSuggestion>();
+    public DbSet<AiPipelineSloMetric> AiPipelineSloMetrics => Set<AiPipelineSloMetric>();
+    public DbSet<AiPipelineHealthState> AiPipelineHealthStates => Set<AiPipelineHealthState>();
     public DbSet<WaitlistEntry> WaitlistEntries => Set<WaitlistEntry>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -75,6 +79,8 @@ public class PropelIQDbContext : IdentityDbContext<AppUser>
         modelBuilder.ApplyConfiguration(new PatientClinicalDataPointConfiguration(_phiEncryptedConverter));
         modelBuilder.ApplyConfiguration(new ClinicalConflictConfiguration());
         modelBuilder.ApplyConfiguration(new MedicalCodeSuggestionConfiguration());
+        modelBuilder.ApplyConfiguration(new AiPipelineSloMetricConfiguration());
+        modelBuilder.ApplyConfiguration(new AiPipelineHealthStateConfiguration());
         modelBuilder.ApplyConfiguration(new WaitlistEntryConfiguration());
 
         // Unique index on token hash — enables O(1) lookup and prevents duplicate storage
@@ -85,5 +91,67 @@ public class PropelIQDbContext : IdentityDbContext<AppUser>
         // Non-unique index on FamilyId — enables efficient family-wide revocation on replay
         modelBuilder.Entity<RefreshToken>()
             .HasIndex(t => t.FamilyId);
+
+        // Supports efficient claim/query of queued documents ordered by upload time.
+        modelBuilder.Entity<ClinicalDocument>()
+            .HasIndex(d => new { d.ProcessingStatus, d.UploadedAt });
+
+        // Ensures idempotent persistence scope per patient/source document field identity.
+        modelBuilder.Entity<PatientClinicalDataPoint>()
+            .HasIndex(d => new { d.PatientId, d.SourceDocumentId, d.Category, d.FieldName, d.FieldValue })
+            .IsUnique();
+
+        // Supports chunked aggregation scans by patient/category ordered by recency.
+        modelBuilder.Entity<PatientClinicalDataPoint>()
+            .HasIndex(d => new { d.PatientId, d.Category, d.ExtractedAt });
+
+        // Supports canonical pointer traversals for dedup chain projection.
+        modelBuilder.Entity<PatientClinicalDataPoint>()
+            .HasIndex(d => new { d.PatientId, d.MergedIntoDataPointId });
+
+        // Supports lookup of data points awaiting embedding/dedup evaluation.
+        modelBuilder.Entity<PatientClinicalDataPoint>()
+            .HasIndex(d => new { d.PatientId, d.IsDedupPending });
+
+        // Prevents invalid self-referential merge pointers.
+        modelBuilder.Entity<PatientClinicalDataPoint>()
+            .ToTable(table => table.HasCheckConstraint(
+                "CK_PatientClinicalDataPoint_NoSelfMerge",
+                "\"MergedIntoDataPointId\" IS NULL OR \"MergedIntoDataPointId\" <> \"DataPointId\""));
+
+        // Run-scoped idempotency: prevents duplicate suggestions within the same processing run.
+        // Partial index (WHERE ProcessingRunId IS NOT NULL) preserves backward compatibility for legacy rows.
+        modelBuilder.Entity<MedicalCodeSuggestion>()
+            .HasIndex(s => new { s.PatientId, s.SourceDocumentId, s.CodeType, s.CodeValue, s.ProcessingRunId })
+            .IsUnique()
+            .HasFilter("\"ProcessingRunId\" IS NOT NULL")
+            .HasDatabaseName("idx_medical_code_suggestion_run_dedup");
+
+        // Supports efficient lookup of all suggestions for a patient ordered by recency.
+        modelBuilder.Entity<MedicalCodeSuggestion>()
+            .HasIndex(s => new { s.PatientId, s.SuggestedAt });
+
+        // Supports staff review queue filtered by action status.
+        modelBuilder.Entity<MedicalCodeSuggestion>()
+            .HasIndex(s => new { s.PatientId, s.StaffAction });
+
+        // Supports pending review queue ordered by confidence score descending (highest-confidence first).
+        // Enables efficient retrieval of Pending suggestions for a patient ranked by confidence.
+        modelBuilder.Entity<MedicalCodeSuggestion>()
+            .HasIndex(s => new { s.PatientId, s.StaffAction, s.ConfidenceScore, s.ReviewedAt })
+            .IsDescending(false, false, true, false)
+            .HasDatabaseName("idx_medical_code_suggestion_staff_review");
+
+        // Agreement-rate admin dashboard projection indexes (SCR-023 / us_045).
+        // Supports efficient per-provider GroupBy aggregation for the by-staff breakdown.
+        modelBuilder.Entity<MedicalCodeSuggestion>()
+            .HasIndex(s => new { s.ReviewedBy, s.StaffAction })
+            .HasDatabaseName("idx_medical_code_suggestion_provider_rate");
+
+        // Supports recently-rejected slice: filters by Rejected action, ordered by ReviewedAt desc.
+        modelBuilder.Entity<MedicalCodeSuggestion>()
+            .HasIndex(s => new { s.StaffAction, s.ReviewedAt })
+            .IsDescending(false, true)
+            .HasDatabaseName("idx_medical_code_suggestion_recent_rejected");
     }
 }

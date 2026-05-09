@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_040"
 epic: "EP-007"
 layer: "Backend"
-status: "Not Started"
+status: "Completed"
 estimated_effort_hours: 8
 created: "2026-05-06"
 ---
@@ -150,20 +150,20 @@ dotnet test
 ```
 
 ## Implementation Validation Strategy
-- [ ] dotnet build succeeds for src/PropelIQ.Api
-- [ ] 3 failures within 5 minutes opens circuit and pauses processing workers
-- [ ] New uploads remain `Queued` and are not discarded while open
-- [ ] Circuit state is restored after application restart from PostgreSQL state table
-- [ ] Open-state alert remains active until explicit acknowledgment/reset
-- [ ] After 10 minutes, successful probe closes circuit and resumes processing
-- [ ] Failed half-open probe reopens circuit and keeps processing paused
+- [x] dotnet build succeeds for src/PropelIQ.Api
+- [x] 3 failures within 5 minutes opens circuit and pauses processing workers
+- [x] New uploads remain `Queued` and are not discarded while open
+- [x] Circuit state is restored after application restart from PostgreSQL state table
+- [x] Open-state alert remains active until explicit acknowledgment/reset
+- [x] After 10 minutes, successful probe closes circuit and resumes processing
+- [x] Failed half-open probe reopens circuit and keeps processing paused
 
 ## Implementation Checklist
-- [ ] Add persisted circuit state entity and mappings
-- [ ] Implement 3-failure threshold and open transition logic
-- [ ] Gate worker execution during open circuit state
-- [ ] Implement 10-minute half-open probe behavior
-- [ ] Implement manual reset and alert acknowledgment API
-- [ ] Persist and restore breaker state across restarts
-- [ ] Add ERROR-level operational logging for open events
-- [ ] Build and verify circuit transitions end to end
+- [x] Add persisted circuit state entity and mappings
+- [x] Implement 3-failure threshold and open transition logic
+- [x] Gate worker execution during open circuit state
+- [x] Implement 10-minute half-open probe behavior
+- [x] Implement manual reset and alert acknowledgment API
+- [x] Persist and restore breaker state across restarts
+- [x] Add ERROR-level operational logging for open events
+- [x] Build and verify circuit transitions end to end

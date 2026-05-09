@@ -1,0 +1,183 @@
+name: Deploy
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      active_model_version:
+        description: Pinned active model version (for example 1.0.0-pinned)
+        required: true
+        type: string
+      active_model_hash:
+        description: SHA-256 hash for the active model artifact
+        required: true
+        type: string
+      previous_model_version:
+        description: Previous pinned model version for rollback
+        required: false
+        type: string
+      previous_model_hash:
+        description: SHA-256 hash for previous model artifact
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore
+        run: dotnet restore src/PropelIQ.Api/PropelIQ.Api.csproj
+
+      - name: Build
+        run: dotnet build src/PropelIQ.Api/PropelIQ.Api.csproj --configuration Release --no-restore
+
+  lint:
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Lint format checks
+        run: dotnet format src/PropelIQ.Api/PropelIQ.Api.csproj --verify-no-changes
+
+  test:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Test
+        run: dotnet test src/PropelIQ.Api/PropelIQ.Api.csproj --configuration Release
+
+  scan:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Dependency vulnerability scan
+        run: dotnet list src/PropelIQ.Api/PropelIQ.Api.csproj package --vulnerable --include-transitive
+
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v2
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: scan
+    environment: staging
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve model pin inputs
+        id: model-inputs
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            active_version='${{ github.event.inputs.active_model_version }}'
+            active_hash='${{ github.event.inputs.active_model_hash }}'
+            previous_version='${{ github.event.inputs.previous_model_version }}'
+            previous_hash='${{ github.event.inputs.previous_model_hash }}'
+          else
+            active_version='1.0.0-pinned'
+            active_hash='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+            previous_version='0.9.5-pinned'
+            previous_hash='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
+          fi
+
+          echo "active_version=$active_version" >> "$GITHUB_OUTPUT"
+          echo "active_hash=$active_hash" >> "$GITHUB_OUTPUT"
+          echo "previous_version=$previous_version" >> "$GITHUB_OUTPUT"
+          echo "previous_hash=$previous_hash" >> "$GITHUB_OUTPUT"
+
+      - name: Enforce pinned model requirement
+        shell: bash
+        run: |
+          active_version='${{ steps.model-inputs.outputs.active_version }}'
+          active_hash='${{ steps.model-inputs.outputs.active_hash }}'
+          previous_version='${{ steps.model-inputs.outputs.previous_version }}'
+          previous_hash='${{ steps.model-inputs.outputs.previous_hash }}'
+
+          if [[ -z "$active_version" ]] || [[ -z "$active_hash" ]]; then
+            echo "Missing required pinned active model inputs."
+            exit 1
+          fi
+
+          normalized_active="$(echo "$active_version" | tr '[:upper:]' '[:lower:]')"
+          if [[ "$normalized_active" == "latest" || "$normalized_active" == "main" || "$normalized_active" == "master" ]]; then
+            echo "Active model version must be pinned and immutable."
+            exit 1
+          fi
+
+          if ! [[ "$active_hash" =~ ^[a-fA-F0-9]{64}$ ]]; then
+            echo "Active model hash must be a SHA-256 hex string."
+            exit 1
+          fi
+
+          if [[ -n "$previous_version" ]]; then
+            normalized_previous="$(echo "$previous_version" | tr '[:upper:]' '[:lower:]')"
+            if [[ "$normalized_previous" == "latest" || "$normalized_previous" == "main" || "$normalized_previous" == "master" ]]; then
+              echo "Previous model version must be pinned and immutable."
+              exit 1
+            fi
+          fi
+
+          if [[ -n "$previous_hash" ]] && ! [[ "$previous_hash" =~ ^[a-fA-F0-9]{64}$ ]]; then
+            echo "Previous model hash must be a SHA-256 hex string."
+            exit 1
+          fi
+
+      - name: Publish model version manifest
+        shell: bash
+        run: |
+          mkdir -p artifacts
+          cat > artifacts/ai-model-manifest.json <<EOF
+          {
+            "active_model_version": "${{ steps.model-inputs.outputs.active_version }}",
+            "active_model_hash": "${{ steps.model-inputs.outputs.active_hash }}",
+            "previous_model_version": "${{ steps.model-inputs.outputs.previous_version }}",
+            "previous_model_hash": "${{ steps.model-inputs.outputs.previous_hash }}",
+            "deployed_at_utc": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "rollback_window_hours": 24
+          }
+          EOF
+
+      - name: Upload model manifest artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-model-manifest
+          path: artifacts/ai-model-manifest.json
+
+      - name: Deploy application artifact
+        run: echo "Deploy step placeholder. Hook this to the environment-specific deployment command."

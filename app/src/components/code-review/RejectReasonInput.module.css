@@ -1,0 +1,122 @@
+.reject-wrap {
+  margin-top: 0.75rem;
+  padding: 0.875rem 1rem;
+  background: #fff5f5;
+  border: 1px solid #feb2b2;
+  border-radius: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.reject-label {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #1a202c;
+}
+
+.reject-code {
+  font-family: ui-monospace, monospace;
+  font-size: 0.875rem;
+  color: #c53030;
+}
+
+.reason-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #4a5568;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.optional-hint {
+  font-weight: 400;
+  font-size: 0.75rem;
+  color: #a0aec0;
+}
+
+.reason-textarea {
+  width: 100%;
+  padding: 0.5rem 0.625rem;
+  font-size: 0.875rem;
+  border: 1px solid #fed7d7;
+  border-radius: 0.375rem;
+  resize: vertical;
+  min-height: 72px;
+  outline: none;
+  font-family: inherit;
+  transition: border-color 0.15s;
+  box-sizing: border-box;
+}
+
+.reason-textarea:focus {
+  border-color: #c53030;
+  box-shadow: 0 0 0 2px rgba(197, 48, 48, 0.15);
+}
+
+.reason-textarea:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.reject-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.char-count {
+  font-size: 0.6875rem;
+  color: #a0aec0;
+}
+
+.reject-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.rej-btn {
+  padding: 0.375rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  border: 1px solid transparent;
+}
+
+.rej-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-reject {
+  background: #c53030;
+  color: #ffffff;
+  border-color: #c53030;
+}
+
+.btn-reject:hover:not(:disabled) {
+  background: #9b2c2c;
+}
+
+.btn-cancel {
+  background: #f7fafc;
+  color: #4a5568;
+  border-color: #e2e8f0;
+}
+
+.btn-cancel:hover:not(:disabled) {
+  background: #edf2f7;
+}
+
+.rej-hint {
+  margin: 0;
+  font-size: 0.6875rem;
+  color: #a0aec0;
+  font-style: italic;
+}

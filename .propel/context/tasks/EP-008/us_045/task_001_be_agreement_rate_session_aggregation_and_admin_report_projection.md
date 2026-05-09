@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_045"
 epic: "EP-008"
 layer: "Backend"
-status: "Not Started"
+status: "Completed"
 estimated_effort_hours: 8
 created: "2026-05-07"
 ---
@@ -153,11 +153,11 @@ dotnet test
 ```
 
 ## Implementation Validation Strategy
-- [ ] `dotnet build` succeeds for backend API.
-- [ ] Finalized session agreement rate uses `Accepted / reviewed` formula exactly.
-- [ ] Session with zero reviewed suggestions is not finalized and remains in-progress.
-- [ ] Per-session metric retrieval returns persisted session-linked value.
-- [ ] Aggregate endpoint returns overall, by-provider/staff, and action-breakdown data.
+- [x] `dotnet build` succeeds for backend API.
+- [x] Finalized session agreement rate uses `Accepted / reviewed` formula exactly.
+- [x] Session with zero reviewed suggestions is not finalized and remains in-progress.
+- [x] Per-session metric retrieval returns persisted session-linked value.
+- [x] Aggregate endpoint returns overall, by-provider/staff, and action-breakdown data.
 - [ ] Recent rejected-code slice returns expected rows for model review.
 - [ ] Threshold classification flags correctly when aggregate falls below 98%.
 - [ ] Metric finalization/recalculation events are audit logged.

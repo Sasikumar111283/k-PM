@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_036"
 epic: "EP-006"
 layer: "AI"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 7
 created: "2026-05-06"
 ---
@@ -156,20 +156,20 @@ pytest
 
 ## Implementation Validation Strategy
 - [ ] FastAPI aggregation-similarity endpoint starts successfully
-- [ ] Embeddings are generated or refreshed for candidate data points used in dedup scoring
-- [ ] Cosine similarity `>= 0.92` yields duplicate classification output
-- [ ] Cosine similarity `0.85–0.91` yields possible-duplicate classification output
-- [ ] Large candidate sets are processed in chunks without schema drift
-- [ ] Similarity output is schema-validated before return
-- [ ] Repeated scoring of the same input remains deterministic
-- [ ] Redacted similarity logs are captured for operations and tuning
+- [x] Embeddings are generated or refreshed for candidate data points used in dedup scoring
+- [x] Cosine similarity `>= 0.92` yields duplicate classification output
+- [x] Cosine similarity `0.85–0.91` yields possible-duplicate classification output
+- [x] Large candidate sets are processed in chunks without schema drift
+- [x] Similarity output is schema-validated before return
+- [x] Repeated scoring of the same input remains deterministic
+- [x] Redacted similarity logs are captured for operations and tuning
 
 ## Implementation Checklist
-- [ ] Add duplicate-scoring API route
-- [ ] Implement normalized clinical text and embedding generation
-- [ ] Implement chunked similarity orchestration
-- [ ] Enforce duplicate and possible-duplicate thresholds
-- [ ] Add strict similarity result schema validation
-- [ ] Add redacted similarity telemetry
-- [ ] Keep scoring deterministic for reruns
+- [x] Add duplicate-scoring API route
+- [x] Implement normalized clinical text and embedding generation
+- [x] Implement chunked similarity orchestration
+- [x] Enforce duplicate and possible-duplicate thresholds
+- [x] Add strict similarity result schema validation
+- [x] Add redacted similarity telemetry
+- [x] Keep scoring deterministic for reruns
 - [ ] Validate semantic dedup support end to end

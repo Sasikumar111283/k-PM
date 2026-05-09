@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_035"
 epic: "EP-006"
 layer: "Backend"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 8
 created: "2026-05-06"
 ---
@@ -153,20 +153,20 @@ dotnet test
 
 ## Implementation Validation Strategy
 - [ ] dotnet build succeeds for src/PropelIQ.Api
-- [ ] Queued documents transition to `Processing` when claimed by Hangfire
-- [ ] Successful sidecar responses persist `PatientClinicalDataPoint` rows linked to `SourceDocumentId`
-- [ ] Retries do not duplicate extracted data points for the same document
-- [ ] Retry exhaustion or terminal extraction failure marks document `Failed` and manual-review-required
-- [ ] Schema-invalid sidecar responses are discarded without partial persistence
-- [ ] Completed documents set `ProcessingCompletedAt` and contribute timing metrics
-- [ ] Processing pipeline supports 10-minute 95th percentile observability for standard PDFs
+- [x] Queued documents transition to `Processing` when claimed by Hangfire
+- [x] Successful sidecar responses persist `PatientClinicalDataPoint` rows linked to `SourceDocumentId`
+- [x] Retries do not duplicate extracted data points for the same document
+- [x] Retry exhaustion or terminal extraction failure marks document `Failed` and manual-review-required
+- [x] Schema-invalid sidecar responses are discarded without partial persistence
+- [x] Completed documents set `ProcessingCompletedAt` and contribute timing metrics
+- [x] Processing pipeline supports 10-minute 95th percentile observability for standard PDFs
 
 ## Implementation Checklist
-- [ ] Add Hangfire worker for queued document processing
-- [ ] Add AI sidecar client and processing orchestration service
-- [ ] Implement atomic status transitions per document
-- [ ] Persist extracted data points idempotently by source document
-- [ ] Handle retry exhaustion and manual-review-required failures
-- [ ] Reject schema-invalid extraction results safely
-- [ ] Record processing timing metrics for SLA monitoring
+- [x] Add Hangfire worker for queued document processing
+- [x] Add AI sidecar client and processing orchestration service
+- [x] Implement atomic status transitions per document
+- [x] Persist extracted data points idempotently by source document
+- [x] Handle retry exhaustion and manual-review-required failures
+- [x] Reject schema-invalid extraction results safely
+- [x] Record processing timing metrics for SLA monitoring
 - [ ] Build and verify end-to-end processing lifecycle behavior

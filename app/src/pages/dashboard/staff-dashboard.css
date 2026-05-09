@@ -136,6 +136,8 @@
 .cell-actions {
   text-align: right;
   white-space: nowrap;
+  display: inline-flex;
+  gap: 0.5rem;
 }
 
 .cell-actions button {

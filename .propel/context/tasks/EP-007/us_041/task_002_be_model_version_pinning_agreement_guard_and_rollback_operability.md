@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_041"
 epic: "EP-007"
 layer: "Backend"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 8
 created: "2026-05-06"
 ---
@@ -149,19 +149,19 @@ dotnet test
 
 ## Implementation Validation Strategy
 - [ ] dotnet build succeeds for src/PropelIQ.Api
-- [ ] Deployment fails when model version pin is missing or invalid
-- [ ] Active and previous model versions are persisted and queryable
-- [ ] Agreement-rate monitor raises alert when post-change metric drops below 95%
-- [ ] Rollback workflow can restore previous model artifact within 24 hours
-- [ ] Governance state and alerts are logged for compliance traceability
-- [ ] Corrupt pinned model hash triggers manual-mode fallback
+- [x] Deployment fails when model version pin is missing or invalid
+- [x] Active and previous model versions are persisted and queryable
+- [x] Agreement-rate monitor raises alert when post-change metric drops below 95%
+- [x] Rollback workflow can restore previous model artifact within 24 hours
+- [x] Governance state and alerts are logged for compliance traceability
+- [x] Corrupt pinned model hash triggers manual-mode fallback
 
 ## Implementation Checklist
-- [ ] Add model version manifest and pinning policy service
-- [ ] Add agreement-rate post-deploy monitoring service
-- [ ] Add governance API for version status and rollback readiness
-- [ ] Add CI/CD rollback workflow for previous model artifact
-- [ ] Enforce pinned-model requirement in deployment workflow
-- [ ] Add configuration for thresholds and rollback window
-- [ ] Add hash validation hook for pinned artifacts
+- [x] Add model version manifest and pinning policy service
+- [x] Add agreement-rate post-deploy monitoring service
+- [x] Add governance API for version status and rollback readiness
+- [x] Add CI/CD rollback workflow for previous model artifact
+- [x] Enforce pinned-model requirement in deployment workflow
+- [x] Add configuration for thresholds and rollback window
+- [x] Add hash validation hook for pinned artifacts
 - [ ] Build and verify rollback operability end to end

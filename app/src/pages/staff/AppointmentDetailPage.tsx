@@ -148,6 +148,21 @@ export default function AppointmentDetailPage() {
           </dl>
 
           <InsurancePreCheckResultBadge result={insuranceResult} />
+
+          <div className="booking-next-row">
+            <Link
+              to={`/documents/upload?patientId=${encodeURIComponent(detail.patientId)}`}
+              className="slot-button-primary"
+            >
+              Upload patient documents
+            </Link>
+            <Link
+              to={`/staff/patients/${encodeURIComponent(detail.patientId)}/360`}
+              className="slot-button-secondary"
+            >
+              Open Patient 360
+            </Link>
+          </div>
         </article>
       )}
     </section>

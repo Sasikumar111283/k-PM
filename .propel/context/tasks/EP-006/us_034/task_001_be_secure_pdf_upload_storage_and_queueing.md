@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_034"
 epic: "EP-006"
 layer: "Backend"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 8
 created: "2026-05-06"
 ---
@@ -154,21 +154,21 @@ dotnet test
 
 ## Implementation Validation Strategy
 - [ ] dotnet build succeeds for src/PropelIQ.Api
-- [ ] PDF-only validation rejects non-PDF files with file-specific messages
-- [ ] Files over 20 MB are rejected without interrupting valid files in the same batch
-- [ ] Upload requests reject files beyond the 10-file batch limit with per-file feedback
-- [ ] Successful uploads persist `ClinicalDocument` rows with `ProcessingStatus = Queued`
-- [ ] Persisted `StoragePath` values are encrypted before database write
-- [ ] Interrupted or partial uploads do not create `ClinicalDocument` rows
-- [ ] Successful uploads write append-only `AuditLog` CREATE entries with required fields
-- [ ] Upload response includes estimated processing time notice when queue backlog exists
+- [x] PDF-only validation rejects non-PDF files with file-specific messages
+- [x] Files over 20 MB are rejected without interrupting valid files in the same batch
+- [x] Upload requests reject files beyond the 10-file batch limit with per-file feedback
+- [x] Successful uploads persist `ClinicalDocument` rows with `ProcessingStatus = Queued`
+- [x] Persisted `StoragePath` values are encrypted before database write
+- [x] Interrupted or partial uploads do not create `ClinicalDocument` rows
+- [x] Successful uploads write append-only `AuditLog` CREATE entries with required fields
+- [x] Upload response includes estimated processing time notice when queue backlog exists
 
 ## Implementation Checklist
-- [ ] Add secure multi-file upload endpoint and contracts
-- [ ] Enforce PDF, size, and batch-count validation per file
-- [ ] Persist files only after successful storage writes
-- [ ] Encrypt storage paths before saving metadata
-- [ ] Create queued `ClinicalDocument` records and enqueue processing
-- [ ] Return mixed-result batch responses without all-or-nothing failure
-- [ ] Append immutable audit log entries for successful files
+- [x] Add secure multi-file upload endpoint and contracts
+- [x] Enforce PDF, size, and batch-count validation per file
+- [x] Persist files only after successful storage writes
+- [x] Encrypt storage paths before saving metadata
+- [x] Create queued `ClinicalDocument` records and enqueue processing
+- [x] Return mixed-result batch responses without all-or-nothing failure
+- [x] Append immutable audit log entries for successful files
 - [ ] Build and verify upload consistency under failure scenarios

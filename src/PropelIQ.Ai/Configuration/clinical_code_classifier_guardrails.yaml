@@ -1,0 +1,21 @@
+limits:
+  token_budget: 4096
+
+confidence:
+  low_confidence_threshold: 0.70
+  minimum_confidence_threshold: 0.50
+
+classifier:
+  model_name: clinical-bert-local
+  model_version: 1.0.0-pinned
+  max_candidates: 500
+
+fallback:
+  retry_safe_message: Code classifier is temporarily unavailable. Please retry processing.
+  manual_review_message: No high-confidence code suggestions available. Manual coding required.
+
+audit:
+  redact_patterns:
+    - '\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b'
+    - '\\b(?:\\+?1[-. ]?)?(?:\\(?\\d{3}\\)?[-. ]?)\\d{3}[-. ]?\\d{4}\\b'
+    - '\\b\\d{3}-\\d{2}-\\d{4}\\b'

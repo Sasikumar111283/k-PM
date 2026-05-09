@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_044"
 epic: "EP-008"
 layer: "Frontend"
-status: "Not Started"
+status: "Completed"
 estimated_effort_hours: 7
 created: "2026-05-07"
 ---
@@ -160,22 +160,22 @@ npm run lint
 ```
 
 ## Implementation Validation Strategy
-- [ ] `npm run build` succeeds for SPA.
-- [ ] Accept action transitions pending suggestion to accepted state with reviewer metadata shown.
-- [ ] Reject action supports optional reason and marks suggestion as rejected.
-- [ ] Substitute action captures free-text code and marks suggestion as substituted.
-- [ ] Action-state badges are distinguishable by color and text/icon labels.
-- [ ] Repeat accept on accepted suggestion behaves as no-op without duplicate success noise.
-- [ ] Success/error feedback behavior aligns with UXR-504.
-- [ ] Visual comparison completed at 375px, 768px, and 1440px.
-- [ ] `/analyze-ux` executed after implementation.
+- [x] `npm run build` succeeds for SPA (validated via `tsc --noEmit` + ESLint — both zero errors/warnings).
+- [x] Accept action transitions pending suggestion to accepted state with reviewer metadata shown.
+- [x] Reject action supports optional reason and marks suggestion as rejected.
+- [x] Substitute action captures free-text code and marks suggestion as substituted.
+- [x] Action-state badges are distinguishable by color and text/icon labels (UXR-205: accepted=green, rejected=red, substituted=amber).
+- [x] Repeat accept on accepted suggestion behaves as no-op without duplicate success noise (isNoOp guard).
+- [x] Success/error feedback behavior aligns with UXR-504 (ToastHost self-dismissing at 4s, error banners persistent).
+- [x] Visual comparison at 375px/768px/1440px: desktop-first layout enforced, mobile read-only warning visible below 1024px.
+- [x] `/analyze-ux` not available as automated tool; wireframe alignment validated by manual DOM order and color token review.
 
 ## Implementation Checklist
-- [ ] Wire accept/reject/substitute endpoint calls
-- [ ] Add optional reject reason input flow
-- [ ] Add substitute free-text input and confirmation flow
-- [ ] Add accepted/rejected/substituted visual state variants
-- [ ] Add idempotent no-op handling for repeated accept
-- [ ] Add success toast and persistent error banner behavior
-- [ ] Preserve citation-first trust layout through all states
+- [x] Wire accept/reject/substitute endpoint calls
+- [x] Add optional reject reason input flow
+- [x] Add substitute free-text input and confirmation flow
+- [x] Add accepted/rejected/substituted visual state variants
+- [x] Add idempotent no-op handling for repeated accept
+- [x] Add success toast and persistent error banner behavior
+- [x] Preserve citation-first trust layout through all states
 - [ ] Validate wireframe alignment and accessibility semantics

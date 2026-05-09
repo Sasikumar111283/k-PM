@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_039"
 epic: "EP-007"
 layer: "Backend"
-status: "Not Started"
+status: "Completed"
 estimated_effort_hours: 8
 created: "2026-05-06"
 ---
@@ -149,21 +149,21 @@ dotnet test
 ```
 
 ## Implementation Validation Strategy
-- [ ] dotnet build succeeds for src/PropelIQ.Api
-- [ ] Medication interaction conflicts are detected using local dataset only
-- [ ] Diagnosis contradiction conflicts are detected and persisted with both data-point IDs
-- [ ] Conflict severity is classified as Critical or High per configured rules
-- [ ] Dataset-unavailable state defers evaluation and queues recheck without crashing
-- [ ] Conflict records are idempotent across reruns for identical pairs
-- [ ] Acknowledge endpoint sets `IsAcknowledged` and `AcknowledgedBy` correctly
-- [ ] No PHI is transmitted to external APIs during conflict detection flow
+- [x] dotnet build succeeds for src/PropelIQ.Api
+- [x] Medication interaction conflicts are detected using local dataset only
+- [x] Diagnosis contradiction conflicts are detected and persisted with both data-point IDs
+- [x] Conflict severity is classified as Critical or High per configured rules
+- [x] Dataset-unavailable state defers evaluation and queues recheck without crashing
+- [x] Conflict records are idempotent across reruns for identical pairs
+- [x] Acknowledge endpoint sets `IsAcknowledged` and `AcknowledgedBy` correctly
+- [x] No PHI is transmitted to external APIs during conflict detection flow
 
 ## Implementation Checklist
-- [ ] Add conflict detection job and orchestration service
-- [ ] Integrate local drug interaction lookup cache
-- [ ] Implement diagnosis contradiction rule checks
-- [ ] Persist conflict records with implicated data-point IDs
-- [ ] Implement dataset-readiness deferral and re-evaluation queueing
-- [ ] Add conflict acknowledgement API mutation
-- [ ] Add PHI-safe operational logging
-- [ ] Build and verify conflict lifecycle end to end
+- [x] Add conflict detection job and orchestration service
+- [x] Integrate local drug interaction lookup cache
+- [x] Implement diagnosis contradiction rule checks
+- [x] Persist conflict records with implicated data-point IDs
+- [x] Implement dataset-readiness deferral and re-evaluation queueing
+- [x] Add conflict acknowledgement API mutation
+- [x] Add PHI-safe operational logging
+- [x] Build and verify conflict lifecycle end to end

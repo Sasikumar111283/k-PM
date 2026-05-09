@@ -1,0 +1,28 @@
+limits:
+  token_budget: 4096
+  min_source_text_chars: 20
+
+confidence:
+  minimum_threshold: 0.70
+
+tika:
+  server_endpoint: http://localhost:9998
+  timeout_seconds: 15
+
+ocr:
+  max_pages: 8
+  timeout_seconds: 15
+
+nlp:
+  model_name: en_core_sci_lg
+  max_items_per_category: 40
+
+fallback:
+  manual_review_message: Unable to reliably extract clinical data. Manual review required.
+  retry_safe_message: Extraction service is currently unavailable. Please retry processing.
+
+audit:
+  redact_patterns:
+    - '\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b'
+    - '\\b(?:\\+?1[-. ]?)?(?:\\(?\\d{3}\\)?[-. ]?)\\d{3}[-. ]?\\d{4}\\b'
+    - '\\b\\d{3}-\\d{2}-\\d{4}\\b'

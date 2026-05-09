@@ -1,0 +1,105 @@
+.substitute-wrap {
+  margin-top: 0.75rem;
+  padding: 0.875rem 1rem;
+  background: #fffff0;
+  border: 1px solid #f6e05e;
+  border-radius: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.substitute-label {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #1a202c;
+}
+
+.orig-code {
+  font-family: ui-monospace, monospace;
+  font-size: 0.875rem;
+  color: #744210;
+}
+
+.substitute-note {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #718096;
+  font-style: italic;
+}
+
+.substitute-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.substitute-input {
+  flex: 1;
+  min-width: 120px;
+  padding: 0.375rem 0.625rem;
+  font-size: 0.875rem;
+  border: 1px solid #cbd5e0;
+  border-radius: 0.375rem;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.substitute-input:focus {
+  border-color: #3182ce;
+  box-shadow: 0 0 0 2px rgba(49, 130, 206, 0.2);
+}
+
+.input-invalid {
+  border-color: #c53030;
+}
+
+.input-error-msg {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #c53030;
+}
+
+.char-count {
+  margin: 0;
+  font-size: 0.6875rem;
+  color: #a0aec0;
+  text-align: right;
+}
+
+.sub-btn {
+  padding: 0.375rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  border: 1px solid transparent;
+}
+
+.sub-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-confirm {
+  background: #744210;
+  color: #ffffff;
+  border-color: #744210;
+}
+
+.btn-confirm:hover:not(:disabled) {
+  background: #975a16;
+}
+
+.btn-cancel {
+  background: #f7fafc;
+  color: #4a5568;
+  border-color: #cbd5e0;
+}
+
+.btn-cancel:hover:not(:disabled) {
+  background: #edf2f7;
+}

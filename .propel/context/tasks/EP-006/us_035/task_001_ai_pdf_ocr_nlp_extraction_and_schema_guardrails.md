@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_035"
 epic: "EP-006"
 layer: "AI"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 8
 created: "2026-05-06"
 ---
@@ -162,20 +162,20 @@ pytest
 
 ## Implementation Validation Strategy
 - [ ] FastAPI document-processing endpoint starts successfully
-- [ ] Apache Tika extracts text from text-based PDFs before OCR fallback is attempted
-- [ ] Tesseract OCR handles scanned PDFs when Tika output is unusable
-- [ ] medspaCy/spaCy output maps into valid categories with field-level confidence scores
-- [ ] Schema-invalid extraction output is discarded and logged without unhandled exceptions
-- [ ] Double-failure extraction returns manual-review-required response state
-- [ ] No corrupt `PatientClinicalDataPoint` candidate is returned on validation failure
+- [x] Apache Tika extracts text from text-based PDFs before OCR fallback is attempted
+- [x] Tesseract OCR handles scanned PDFs when Tika output is unusable
+- [x] medspaCy/spaCy output maps into valid categories with field-level confidence scores
+- [x] Schema-invalid extraction output is discarded and logged without unhandled exceptions
+- [x] Double-failure extraction returns manual-review-required response state
+- [x] No corrupt `PatientClinicalDataPoint` candidate is returned on validation failure
 - [ ] Extraction behavior stays within downstream 10-minute SLA assumptions for standard PDFs
 
 ## Implementation Checklist
-- [ ] Add FastAPI document extraction route
-- [ ] Implement Tika-first text extraction
-- [ ] Implement Tesseract OCR fallback flow
-- [ ] Implement clinical NLP category mapping with confidence scores
-- [ ] Add strict extraction schema validation
-- [ ] Add manual-review-required failure response path
-- [ ] Add redacted extraction audit and error logging
+- [x] Add FastAPI document extraction route
+- [x] Implement Tika-first text extraction
+- [x] Implement Tesseract OCR fallback flow
+- [x] Implement clinical NLP category mapping with confidence scores
+- [x] Add strict extraction schema validation
+- [x] Add manual-review-required failure response path
+- [x] Add redacted extraction audit and error logging
 - [ ] Validate deterministic extraction behavior end to end

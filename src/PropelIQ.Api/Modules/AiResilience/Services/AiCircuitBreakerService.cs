@@ -1,0 +1,268 @@
+using Microsoft.EntityFrameworkCore;
+using PropelIQ.Api.Infrastructure.Data;
+using PropelIQ.Api.Modules.AiResilience.Entities;
+using PropelIQ.Api.Modules.AiResilience.Models;
+using Serilog;
+
+namespace PropelIQ.Api.Modules.AiResilience.Services;
+
+/// <summary>
+/// Circuit breaker state machine for the AI clinical pipeline.
+/// Implements Closed → Open → HalfOpen → Closed transitions.
+/// Persists state to PostgreSQL so behavior survives restarts.
+/// </summary>
+public interface IAiCircuitBreakerService
+{
+    /// <summary>
+    /// Get current circuit breaker state and alert status.
+    /// </summary>
+    Task<AiCircuitStateDto> GetCurrentStateAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Record an AI pipeline failure. If 3 failures occur within 5 minutes, opens circuit.
+    /// </summary>
+    Task RecordFailureAsync(string failureReason, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Record successful processing. Resets failure streak if circuit is Closed.
+    /// </summary>
+    Task RecordSuccessAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Check if circuit is Open. Used by document processing workers to gate execution.
+    /// </summary>
+    Task<bool> IsCircuitOpenAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Check if circuit is HalfOpen and eligible for probe execution.
+    /// </summary>
+    Task<bool> IsHalfOpenEligibleAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Manually reset circuit to Closed state (operational intervention).
+    /// </summary>
+    Task ResetAsync(string? userId, string? reason, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Acknowledge operational alert (marks as acknowledged but does NOT reset circuit).
+    /// </summary>
+    Task AcknowledgeAlertAsync(string? userId, string? reason, CancellationToken cancellationToken = default);
+}
+
+/// <summary>
+/// Default implementation of circuit breaker state machine.
+/// </summary>
+public sealed class AiCircuitBreakerService : IAiCircuitBreakerService
+{
+    private readonly PropelIQDbContext _dbContext;
+    private readonly ILogger<AiCircuitBreakerService> _logger;
+
+    public AiCircuitBreakerService(PropelIQDbContext dbContext, ILogger<AiCircuitBreakerService> logger)
+    {
+        _dbContext = dbContext;
+        _logger = logger;
+    }
+
+    public async Task<AiCircuitStateDto> GetCurrentStateAsync(CancellationToken cancellationToken = default)
+    {
+        var state = await GetOrCreateStateAsync(cancellationToken);
+        return MapToDto(state);
+    }
+
+    public async Task RecordFailureAsync(string failureReason, CancellationToken cancellationToken = default)
+    {
+        var state = await GetOrCreateStateAsync(cancellationToken);
+
+        // Reset failure count if window has expired (>5 minutes since last failure)
+        if (state.LastFailureAtUtc.HasValue &&
+            DateTime.UtcNow.Subtract(state.LastFailureAtUtc.Value).TotalMinutes > 5)
+        {
+            state.ConsecutiveFailureCount = 0;
+        }
+
+        state.ConsecutiveFailureCount++;
+        state.LastFailureAtUtc = DateTime.UtcNow;
+        state.LastTransitionAtUtc = DateTime.UtcNow;
+
+        _logger.LogWarning(
+            "AI pipeline failure recorded. Count={FailureCount}, Reason={Reason}",
+            state.ConsecutiveFailureCount,
+            failureReason);
+
+        // Open circuit if threshold reached
+        if (state.ConsecutiveFailureCount >= 3 && state.State == "Closed")
+        {
+            state.State = "Open";
+            state.OpenedAtUtc = DateTime.UtcNow;
+            state.TransitionReason = $"Opened after {state.ConsecutiveFailureCount} consecutive failures within 5 minutes";
+            state.IsAlertActive = true;
+            state.AlertCreatedAtUtc = DateTime.UtcNow;
+
+            _logger.LogError(
+                "AI circuit breaker OPENED after {FailureCount} consecutive failures. Alert activated. Reason={Reason}",
+                state.ConsecutiveFailureCount,
+                state.TransitionReason);
+        }
+
+        await _dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task RecordSuccessAsync(CancellationToken cancellationToken = default)
+    {
+        var state = await GetOrCreateStateAsync(cancellationToken);
+
+        if (state.State == "Closed")
+        {
+            // Reset failure count on success in Closed state
+            state.ConsecutiveFailureCount = 0;
+            state.LastFailureAtUtc = null;
+            _logger.LogInformation("AI pipeline success recorded. Failure counter reset.");
+        }
+        else if (state.State == "HalfOpen")
+        {
+            // Successful probe in half-open closes circuit and resumes processing
+            state.State = "Closed";
+            state.ConsecutiveFailureCount = 0;
+            state.LastFailureAtUtc = null;
+            state.OpenedAtUtc = null;
+            state.TransitionReason = "Closed after successful half-open probe";
+            state.LastTransitionAtUtc = DateTime.UtcNow;
+            // Keep alert active until manually acknowledged
+            _logger.LogInformation("AI circuit breaker CLOSED after successful half-open probe. Processing resumes.");
+        }
+
+        await _dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<bool> IsCircuitOpenAsync(CancellationToken cancellationToken = default)
+    {
+        var state = await GetOrCreateStateAsync(cancellationToken);
+        return state.State == "Open";
+    }
+
+    public async Task<bool> IsHalfOpenEligibleAsync(CancellationToken cancellationToken = default)
+    {
+        var state = await GetOrCreateStateAsync(cancellationToken);
+
+        if (state.State != "Open" || !state.OpenedAtUtc.HasValue)
+        {
+            return false;
+        }
+
+        // Half-open eligible after 10 minutes in Open state
+        var timeInOpen = DateTime.UtcNow.Subtract(state.OpenedAtUtc.Value);
+        if (timeInOpen.TotalMinutes >= 10)
+        {
+            // Transition to half-open
+            state.State = "HalfOpen";
+            state.TransitionReason = "Transitioned to HalfOpen for health probe after 10 minutes";
+            state.LastTransitionAtUtc = DateTime.UtcNow;
+            await _dbContext.SaveChangesAsync(cancellationToken);
+
+            _logger.LogInformation("AI circuit breaker transitioned to HALF-OPEN. Health probe eligible.");
+            return true;
+        }
+
+        return false;
+    }
+
+    public async Task ResetAsync(string? userId, string? reason, CancellationToken cancellationToken = default)
+    {
+        var state = await GetOrCreateStateAsync(cancellationToken);
+
+        state.State = "Closed";
+        state.ConsecutiveFailureCount = 0;
+        state.LastFailureAtUtc = null;
+        state.OpenedAtUtc = null;
+        state.TransitionReason = "Manually reset to Closed";
+        state.LastTransitionAtUtc = DateTime.UtcNow;
+        state.AcknowledgedByUserId = userId;
+        state.AcknowledgedAtUtc = DateTime.UtcNow;
+        state.AcknowledgmentReason = reason ?? "Manual reset";
+        state.IsAlertActive = false;
+
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        _logger.LogInformation(
+            "AI circuit breaker manually RESET to Closed by {UserId}. Reason={Reason}",
+            userId ?? "unknown",
+            reason ?? "no reason provided");
+    }
+
+    public async Task AcknowledgeAlertAsync(string? userId, string? reason, CancellationToken cancellationToken = default)
+    {
+        var state = await GetOrCreateStateAsync(cancellationToken);
+
+        state.AcknowledgedByUserId = userId;
+        state.AcknowledgedAtUtc = DateTime.UtcNow;
+        state.AcknowledgmentReason = reason ?? "Alert acknowledged";
+        state.IsAlertActive = false;
+
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        _logger.LogInformation(
+            "AI circuit breaker alert acknowledged by {UserId}. Reason={Reason}",
+            userId ?? "unknown",
+            reason ?? "no reason provided");
+    }
+
+    private async Task<AiPipelineHealthState> GetOrCreateStateAsync(CancellationToken cancellationToken)
+    {
+        var state = await _dbContext.Set<AiPipelineHealthState>()
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (state != null)
+        {
+            return state;
+        }
+
+        // Create initial state on first access
+        state = new AiPipelineHealthState
+        {
+            Id = Guid.NewGuid(),
+            State = "Closed",
+            ConsecutiveFailureCount = 0,
+            LastFailureAtUtc = null,
+            OpenedAtUtc = null,
+            LastTransitionAtUtc = DateTime.UtcNow,
+            TransitionReason = "Initial state",
+            IsAlertActive = false,
+            AlertCreatedAtUtc = null,
+            AcknowledgedByUserId = null,
+            AcknowledgedAtUtc = null,
+            AcknowledgmentReason = null
+        };
+
+        _dbContext.Set<AiPipelineHealthState>().Add(state);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return state;
+    }
+
+    private static AiCircuitStateDto MapToDto(AiPipelineHealthState state)
+    {
+        int? minutesUntilHalfOpen = null;
+        if (state.State == "Open" && state.OpenedAtUtc.HasValue)
+        {
+            var timeInOpen = DateTime.UtcNow.Subtract(state.OpenedAtUtc.Value);
+            var remaining = 10 - (int)timeInOpen.TotalMinutes;
+            minutesUntilHalfOpen = Math.Max(0, remaining);
+        }
+
+        return new AiCircuitStateDto(
+            Id: state.Id,
+            State: state.State,
+            ConsecutiveFailureCount: state.ConsecutiveFailureCount,
+            LastFailureAtUtc: state.LastFailureAtUtc,
+            OpenedAtUtc: state.OpenedAtUtc,
+            LastTransitionAtUtc: state.LastTransitionAtUtc,
+            TransitionReason: state.TransitionReason,
+            IsAlertActive: state.IsAlertActive,
+            AlertCreatedAtUtc: state.AlertCreatedAtUtc,
+            AcknowledgedByUserId: state.AcknowledgedByUserId,
+            AcknowledgedAtUtc: state.AcknowledgedAtUtc,
+            AcknowledgmentReason: state.AcknowledgmentReason,
+            MinutesUntilHalfOpenEligible: minutesUntilHalfOpen
+        );
+    }
+}

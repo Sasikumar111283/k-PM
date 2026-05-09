@@ -9,10 +9,13 @@ import VerificationPendingPage from '../pages/auth/VerificationPendingPage'
 import AdminDashboardPage from '../pages/admin/AdminDashboardPage'
 import ReminderConfigurationPage from '../pages/admin/ReminderConfigurationPage'
 import UserAccountPage from '../pages/admin/UserAccountPage'
+import AiAgreementReportPage from '../pages/admin/AiAgreementReportPage'
 import PatientDashboardPage from '../pages/dashboard/PatientDashboardPage'
 import MyAppointmentsPage from '../pages/patient/MyAppointmentsPage'
 import StaffDashboardPage from '../pages/dashboard/StaffDashboardPage'
 import AppointmentDetailPage from '../pages/staff/AppointmentDetailPage'
+import Patient360Page from '../pages/staff/Patient360Page'
+import CodeVerificationPage from '../pages/staff/CodeVerificationPage'
 import SlotSearchPage from '../pages/booking/SlotSearchPage'
 import BookingConfirmPage from '../pages/booking/BookingConfirmPage'
 import CalendarAuthCallbackPage from '../pages/booking/CalendarAuthCallbackPage'
@@ -20,6 +23,7 @@ import WaitlistStatusPage from '../pages/booking/WaitlistStatusPage'
 import ProfilePage from '../pages/profile/ProfilePage'
 import AiConversationalIntakePage from '../pages/intake/AiConversationalIntakePage'
 import ManualIntakePage from '../pages/intake/ManualIntakePage'
+import DocumentUploadPage from '../pages/documents/DocumentUploadPage'
 import type { UserRole } from '../types/authSession'
 
 function RequireAuth({ children }: { children: React.ReactElement }) {
@@ -126,6 +130,16 @@ export default function AppRouter() {
         }
       />
       <Route
+        path="/documents/upload"
+        element={
+          <RequireAuth>
+            <RequireAnyRole roles={['Patient', 'Staff']}>
+              <DocumentUploadPage />
+            </RequireAnyRole>
+          </RequireAuth>
+        }
+      />
+      <Route
         path="/patient/intake/:appointmentId"
         element={
           <RequireAuth>
@@ -206,6 +220,26 @@ export default function AppRouter() {
         }
       />
       <Route
+        path="/staff/patients/:patientId/360"
+        element={
+          <RequireAuth>
+            <RequireRole role="Staff">
+              <Patient360Page />
+            </RequireRole>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/staff/patients/:patientId/code-verification"
+        element={
+          <RequireAuth>
+            <RequireRole role="Staff">
+              <CodeVerificationPage />
+            </RequireRole>
+          </RequireAuth>
+        }
+      />
+      <Route
         path="/staff/reminder-configurations"
         element={
           <RequireAuth>
@@ -251,6 +285,16 @@ export default function AppRouter() {
           <RequireAuth>
             <RequireRole role="Admin">
               <UserAccountPage />
+            </RequireRole>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/admin/ai-report"
+        element={
+          <RequireAuth>
+            <RequireRole role="Admin">
+              <AiAgreementReportPage />
             </RequireRole>
           </RequireAuth>
         }

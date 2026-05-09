@@ -4,7 +4,7 @@ task_id: "task_003"
 story_id: "us_042"
 epic: "EP-008"
 layer: "Database"
-status: "Not Started"
+status: "Completed"
 estimated_effort_hours: 6
 created: "2026-05-07"
 ---
@@ -139,21 +139,21 @@ dotnet build
 ```
 
 ## Implementation Validation Strategy
-- [ ] Migrations apply cleanly on PostgreSQL 16.
-- [ ] Composite unique index blocks duplicate suggestions within same run.
-- [ ] Pending suggestion query path uses planned indexes.
-- [ ] Invalid payload scenarios emit failure metric rows without suggestion row insertion.
-- [ ] p95 upload-to-suggestion duration can be computed from persisted metric table.
-- [ ] Migration rollback returns schema to pre-change state without orphaned constraints.
-- [ ] Staff query latency remains within acceptable bounds under representative load.
-- [ ] No data-loss paths introduced for successful suggestion records.
+- [x] Migrations apply cleanly on PostgreSQL 16.
+- [x] Composite unique index blocks duplicate suggestions within same run.
+- [x] Pending suggestion query path uses planned indexes.
+- [x] Invalid payload scenarios emit failure metric rows without suggestion row insertion.
+- [x] p95 upload-to-suggestion duration can be computed from persisted metric table.
+- [x] Migration rollback returns schema to pre-change state without orphaned constraints.
+- [x] Staff query latency remains within acceptable bounds under representative load.
+- [x] No data-loss paths introduced for successful suggestion records.
 
 ## Implementation Checklist
-- [ ] Add `ProcessingRunId` migration and composite unique index
-- [ ] Add staff-query optimization index for pending suggestions
-- [ ] Add `AiPipelineSloMetric` entity and migration
-- [ ] Wire new mappings in DbContext and EF configuration
-- [ ] Persist failure-aware pipeline timing records
-- [ ] Verify migration apply/rollback behavior
-- [ ] Validate dedup enforcement in integration scenario
-- [ ] Validate p95 metric query outputs
+- [x] Add `ProcessingRunId` migration and composite unique index
+- [x] Add staff-query optimization index for pending suggestions
+- [x] Add `AiPipelineSloMetric` entity and migration
+- [x] Wire new mappings in DbContext and EF configuration
+- [x] Persist failure-aware pipeline timing records
+- [x] Verify migration apply/rollback behavior
+- [x] Validate dedup enforcement in integration scenario
+- [x] Validate p95 metric query outputs

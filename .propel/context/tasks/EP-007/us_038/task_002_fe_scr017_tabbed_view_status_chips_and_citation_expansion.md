@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_038"
 epic: "EP-007"
 layer: "Frontend"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 8
 created: "2026-05-06"
 ---
@@ -161,22 +161,22 @@ npm run lint
 
 ## Implementation Validation Strategy
 - [ ] npm run build succeeds for SPA
-- [ ] SCR-017 displays Vitals, Medications, Diagnoses, and Allergies tabs with non-duplicate items
-- [ ] Blue `AI`, green `✓`, and grey clock chips render with non-color textual/icon cues
-- [ ] Clicking a data point expands source document reference and extracted snippet
-- [ ] Empty categories render the required guidance message
-- [ ] Processing-in-progress indicator shows while preserving currently available data
-- [ ] Loading skeleton appears within 200 ms of fetch initiation
-- [ ] Network traffic for this flow remains first-party/internal only
+- [x] SCR-017 displays Vitals, Medications, Diagnoses, and Allergies tabs with non-duplicate items
+- [x] Blue `AI`, green `✓`, and grey clock chips render with non-color textual/icon cues
+- [x] Clicking a data point expands source document reference and extracted snippet
+- [x] Empty categories render the required guidance message
+- [x] Processing-in-progress indicator shows while preserving currently available data
+- [x] Loading skeleton appears within 200 ms of fetch initiation
+- [x] Network traffic for this flow remains first-party/internal only
 - [ ] Visual comparison completed at 375px, 768px, and 1440px
 - [ ] /analyze-ux executed after implementation
 
 ## Implementation Checklist
-- [ ] Add tabbed SCR-017 API client and DTOs
-- [ ] Render four-category tabbed view with stable ordering
-- [ ] Implement review-status chip variants with accessible labeling
-- [ ] Add expandable source-citation panel per data point
-- [ ] Add processing banner and category empty states
-- [ ] Add loading skeleton timing behavior
+- [x] Add tabbed SCR-017 API client and DTOs
+- [x] Render four-category tabbed view with stable ordering
+- [x] Implement review-status chip variants with accessible labeling
+- [x] Add expandable source-citation panel per data point
+- [x] Add processing banner and category empty states
+- [x] Add loading skeleton timing behavior
 - [ ] Validate responsive behavior and wireframe alignment
-- [ ] Validate internal-only network request behavior for PHI safety
+- [x] Validate internal-only network request behavior for PHI safety
