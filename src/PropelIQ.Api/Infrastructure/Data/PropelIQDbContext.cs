@@ -11,6 +11,8 @@ using PropelIQ.Api.Modules.Documents.Configuration;
 using PropelIQ.Api.Modules.Documents.Entities;
 using PropelIQ.Api.Modules.Notifications.Configuration;
 using PropelIQ.Api.Modules.Notifications.Entities;
+using PropelIQ.Api.Modules.Queue.Configuration;
+using PropelIQ.Api.Modules.Queue.Entities;
 using PropelIQ.Api.Modules.Scheduling.Configuration;
 using PropelIQ.Api.Modules.Scheduling.Entities;
 using PropelIQ.Api.Modules.UserManagement.Configuration;
@@ -59,6 +61,7 @@ public class PropelIQDbContext : IdentityDbContext<AppUser>
     public DbSet<AiPipelineSloMetric> AiPipelineSloMetrics => Set<AiPipelineSloMetric>();
     public DbSet<AiPipelineHealthState> AiPipelineHealthStates => Set<AiPipelineHealthState>();
     public DbSet<WaitlistEntry> WaitlistEntries => Set<WaitlistEntry>();
+    public DbSet<SameDayQueueEntry> SameDayQueueEntries => Set<SameDayQueueEntry>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -82,6 +85,7 @@ public class PropelIQDbContext : IdentityDbContext<AppUser>
         modelBuilder.ApplyConfiguration(new AiPipelineSloMetricConfiguration());
         modelBuilder.ApplyConfiguration(new AiPipelineHealthStateConfiguration());
         modelBuilder.ApplyConfiguration(new WaitlistEntryConfiguration());
+        modelBuilder.ApplyConfiguration(new SameDayQueueEntryConfiguration());
 
         // Unique index on token hash — enables O(1) lookup and prevents duplicate storage
         modelBuilder.Entity<RefreshToken>()
@@ -153,5 +157,15 @@ public class PropelIQDbContext : IdentityDbContext<AppUser>
             .HasIndex(s => new { s.StaffAction, s.ReviewedAt })
             .IsDescending(false, true)
             .HasDatabaseName("idx_medical_code_suggestion_recent_rejected");
+
+        // Supports fast walk-in lane lookup by status and creation recency.
+        modelBuilder.Entity<Appointment>()
+            .HasIndex(appointment => new { appointment.Status, appointment.CreatedAt })
+            .HasDatabaseName("IX_Appointments_Status_CreatedAt");
+
+        // Supports stable ordered same-day queue retrieval by active status and creation recency.
+        modelBuilder.Entity<SameDayQueueEntry>()
+            .HasIndex(entry => new { entry.QueueDate, entry.Status, entry.CreatedAtUtc })
+            .HasDatabaseName("IX_SameDayQueue_Date_Status_CreatedAtUtc");
     }
 }

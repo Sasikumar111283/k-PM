@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_047"
 epic: "EP-009"
 layer: "Backend"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 8
 created: "2026-05-07"
 ---
@@ -88,7 +88,7 @@ This task owns queue list projection, reorder/remove mutation contracts, positio
 | MODIFY | src/PropelIQ.Api/Modules/Queue/Controllers/SameDayQueueController.cs | Add ordered list query and reorder/remove endpoints |
 | MODIFY | src/PropelIQ.Api/Modules/Queue/Queries/GetSameDayQueueQuery.cs | Return ordered queue projection with name/type/position |
 | MODIFY | src/PropelIQ.Api/Modules/Queue/Services/QueueRemovalService.cs | Enforce explicit confirm path before destructive remove |
-| MODIFY | src/PropelIQ.Api/Modules/Audit/AuditLogService.cs | Write QUEUE_ADD, QUEUE_REORDER, and QUEUE_REMOVE audit events |
+| MODIFY | src/PropelIQ.Api/Modules/Audit/Services/AuditLogService.cs | Write QUEUE_ADD, QUEUE_REORDER, and QUEUE_REMOVE audit events |
 | MODIFY | src/PropelIQ.Api/Infrastructure/Data/PropelIQDbContext.cs | Add queue ordering indexes/concurrency mapping updates |
 
 ## Implementation Plan
@@ -134,7 +134,7 @@ PropelIQ_CK_AB/
 | MODIFY | src/PropelIQ.Api/Modules/Queue/Controllers/SameDayQueueController.cs | Expose ordered list, reorder, and confirm-remove endpoints |
 | MODIFY | src/PropelIQ.Api/Modules/Queue/Queries/GetSameDayQueueQuery.cs | Return UI-ready ordered queue projection |
 | MODIFY | src/PropelIQ.Api/Modules/Queue/Services/QueueRemovalService.cs | Add explicit confirmation gate before remove |
-| MODIFY | src/PropelIQ.Api/Modules/Audit/AuditLogService.cs | Add queue action audit entries |
+| MODIFY | src/PropelIQ.Api/Modules/Audit/Services/AuditLogService.cs | Add queue action audit entries |
 | MODIFY | src/PropelIQ.Api/Infrastructure/Data/PropelIQDbContext.cs | Register index/concurrency updates for queue ordering |
 
 ## External References
@@ -160,11 +160,11 @@ dotnet test
 - [ ] Concurrent reorder requests do not produce duplicate queue positions.
 
 ## Implementation Checklist
-- [ ] Add reorder request contract and validation
-- [ ] Implement ordered queue retrieval projection
-- [ ] Implement transactional up/down reorder service
-- [ ] Add boundary no-op guards for first/last positions
-- [ ] Implement confirm-before-remove service flow
-- [ ] Expose queue reorder/remove controller endpoints
-- [ ] Add queue action audit event persistence
-- [ ] Validate queue consistency under concurrent updates
+- [x] Add reorder request contract and validation
+- [x] Implement ordered queue retrieval projection
+- [x] Implement transactional up/down reorder service
+- [x] Add boundary no-op guards for first/last positions
+- [x] Implement confirm-before-remove service flow
+- [x] Expose queue reorder/remove controller endpoints
+- [x] Add queue action audit event persistence
+- [x] Validate queue consistency under concurrent updates

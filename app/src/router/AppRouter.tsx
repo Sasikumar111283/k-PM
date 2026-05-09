@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { getDashboardRouteForRole } from '../constants/roleRoutes'
 import { useAuthSession } from '../context/AuthSessionContext'
 import AuthenticatedLayout from '../layouts/AuthenticatedLayout'
@@ -16,6 +16,8 @@ import StaffDashboardPage from '../pages/dashboard/StaffDashboardPage'
 import AppointmentDetailPage from '../pages/staff/AppointmentDetailPage'
 import Patient360Page from '../pages/staff/Patient360Page'
 import CodeVerificationPage from '../pages/staff/CodeVerificationPage'
+import WalkInBookingPage from '../pages/staff/WalkInBookingPage'
+import SameDayQueuePage from '../pages/staff/SameDayQueuePage'
 import SlotSearchPage from '../pages/booking/SlotSearchPage'
 import BookingConfirmPage from '../pages/booking/BookingConfirmPage'
 import CalendarAuthCallbackPage from '../pages/booking/CalendarAuthCallbackPage'
@@ -24,6 +26,7 @@ import ProfilePage from '../pages/profile/ProfilePage'
 import AiConversationalIntakePage from '../pages/intake/AiConversationalIntakePage'
 import ManualIntakePage from '../pages/intake/ManualIntakePage'
 import DocumentUploadPage from '../pages/documents/DocumentUploadPage'
+import ErrorBanner from '../components/common/ErrorBanner'
 import type { UserRole } from '../types/authSession'
 
 function RequireAuth({ children }: { children: React.ReactElement }) {
@@ -85,6 +88,39 @@ function RoleMismatchRedirect({
 
   return <Navigate to="/login?reason=unknown-role" replace state={{ from: locationState }} />
 }
+
+function StaffRouteWithFeedback({ children }: { children: React.ReactElement }) {
+  const navigate = useNavigate()
+  const { session } = useAuthSession()
+  const fallbackRoute = getDashboardRouteForRole(session?.role)
+
+  if (!session) {
+    return <Navigate to="/login" replace />
+  }
+
+  if (session.role !== 'Staff') {
+    return (
+      <AuthenticatedLayout role={session.role}>
+        <section className="slot-search-page" aria-labelledby="blocked-access-title">
+          <header className="slot-search-header">
+            <div>
+              <h1 id="blocked-access-title">Walk-in Booking</h1>
+              <p>Access check</p>
+            </div>
+          </header>
+          <ErrorBanner
+            title="Access blocked"
+            message="Only Staff users can access SCR-014 walk-in booking."
+            onDismiss={() => navigate(fallbackRoute ?? '/', { replace: true })}
+          />
+        </section>
+      </AuthenticatedLayout>
+    )
+  }
+
+  return <AuthenticatedLayout role="Staff">{children}</AuthenticatedLayout>
+}
+
 export default function AppRouter() {
   const { session, isAuthenticated } = useAuthSession()
   const homeRoute = getDashboardRouteForRole(session?.role)
@@ -205,6 +241,26 @@ export default function AppRouter() {
           <RequireAuth>
             <RequireRole role="Staff">
               <StaffDashboardPage />
+            </RequireRole>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/staff/walkin-booking"
+        element={
+          <RequireAuth>
+            <StaffRouteWithFeedback>
+              <WalkInBookingPage />
+            </StaffRouteWithFeedback>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/staff/queue"
+        element={
+          <RequireAuth>
+            <RequireRole role="Staff">
+              <SameDayQueuePage />
             </RequireRole>
           </RequireAuth>
         }

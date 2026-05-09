@@ -1,2 +1,3 @@
 - PowerShell blocks `npm.ps1` in this workspace; prefer `npm.cmd` when invoking npm from the terminal.
 - `npm.cmd run build` and `npm.cmd run lint` may still return `Command produced no output`; use `get_errors` as the reliable validation fallback.
+- `/analyze-ux` command is not available in this workspace shell (CommandNotFoundException).

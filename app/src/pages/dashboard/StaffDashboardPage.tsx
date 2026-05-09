@@ -7,6 +7,7 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuthSession } from '../../context/AuthSessionContext'
+import { useStaffQueue } from '../../context/StaffQueueContext'
 import { StaffDashboardProvider, useStaffDashboard } from '../../context/StaffDashboardContext'
 import RiskLevelBadge from '../../components/staff/RiskLevelBadge'
 import ErrorBanner from '../../components/common/ErrorBanner'
@@ -25,9 +26,11 @@ function StaffDashboardPageContent() {
     isRefreshing,
     error,
     dismissError,
+    refreshNow,
     activeFilter,
     setActiveFilter,
   } = useStaffDashboard()
+  const { queueRefreshVersion } = useStaffQueue()
 
   // Guard: redirect to login if not authenticated
   useEffect(() => {
@@ -35,6 +38,14 @@ function StaffDashboardPageContent() {
       navigate('/login', { replace: true })
     }
   }, [session?.accessToken, navigate])
+
+  useEffect(() => {
+    if (!session?.accessToken) {
+      return
+    }
+
+    void refreshNow()
+  }, [queueRefreshVersion, refreshNow, session?.accessToken])
 
   if (!session?.accessToken) {
     return null
