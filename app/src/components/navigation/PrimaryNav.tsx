@@ -48,6 +48,18 @@ const navItems: NavItem[] = [
     roles: ['Staff'],
   },
   {
+    id: 'staff-walkin-booking',
+    label: 'Walk-in Booking',
+    path: '/staff/walkin-booking',
+    roles: ['Staff'],
+  },
+  {
+    id: 'staff-same-day-queue',
+    label: 'Same-Day Queue',
+    path: '/staff/queue',
+    roles: ['Staff'],
+  },
+  {
     id: 'staff-reminder-configurations',
     label: 'Reminder Configuration',
     path: '/staff/reminder-configurations',

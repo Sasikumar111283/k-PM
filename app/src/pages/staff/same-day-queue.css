@@ -1,0 +1,90 @@
+.same-day-queue-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.same-day-queue-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.same-day-queue-header h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  color: #1e3a5f;
+}
+
+.same-day-queue-header p {
+  margin: 0.35rem 0 0;
+  color: #4a5568;
+}
+
+.same-day-queue-refresh {
+  border: 1px solid #cbd5e0;
+  border-radius: 999px;
+  color: #2b6cb0;
+  background: #ebf8ff;
+  font-size: 0.8rem;
+  padding: 0.25rem 0.6rem;
+}
+
+.same-day-queue-mobile-guidance {
+  display: none;
+}
+
+.same-day-queue-mobile-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  border: 1px solid #cbd5e0;
+  border-radius: 0.75rem;
+  background: #ffffff;
+  padding: 1rem;
+}
+
+.same-day-queue-mobile-list h2 {
+  margin: 0;
+  color: #1e3a5f;
+  font-size: 1.05rem;
+}
+
+.same-day-queue-mobile-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.same-day-queue-mobile-list li {
+  border: 1px solid #e2e8f0;
+  border-radius: 0.65rem;
+  padding: 0.65rem;
+  background: #f8fafc;
+}
+
+.same-day-queue-mobile-list strong,
+.same-day-queue-mobile-list span {
+  display: block;
+}
+
+.same-day-queue-mobile-list span {
+  margin-top: 0.2rem;
+  color: #4a5568;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 1023px) {
+  .same-day-queue-mobile-guidance {
+    display: block;
+    border: 1px solid #d69e2e;
+    border-radius: 0.65rem;
+    background: #fffff0;
+    color: #744210;
+    padding: 0.75rem 0.9rem;
+  }
+}

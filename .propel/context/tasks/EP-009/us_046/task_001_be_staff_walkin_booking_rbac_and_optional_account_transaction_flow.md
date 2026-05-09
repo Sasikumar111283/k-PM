@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_046"
 epic: "EP-009"
 layer: "Backend"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 8
 created: "2026-05-07"
 ---
@@ -161,11 +161,11 @@ dotnet test
 - [ ] Appointment CREATE audit entry is written with source IP.
 
 ## Implementation Checklist
-- [ ] Add walk-in create request contract and validator
-- [ ] Add Staff-only walk-in create/search endpoints
-- [ ] Implement appointment plus queue atomic persistence flow
-- [ ] Implement no-slot queue insertion behavior
-- [ ] Implement existing-patient match query projection
-- [ ] Implement optional account-create link branch
-- [ ] Isolate account-create failures from booking commit
-- [ ] Add immutable appointment CREATE audit event
+- [x] Add walk-in create request contract and validator
+- [x] Add Staff-only walk-in create/search endpoints
+- [x] Implement appointment plus queue atomic persistence flow
+- [x] Implement no-slot queue insertion behavior
+- [x] Implement existing-patient match query projection
+- [x] Implement optional account-create link branch
+- [x] Isolate account-create failures from booking commit
+- [x] Add immutable appointment CREATE audit event

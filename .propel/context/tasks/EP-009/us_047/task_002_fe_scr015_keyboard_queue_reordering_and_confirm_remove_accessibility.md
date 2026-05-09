@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_047"
 epic: "EP-009"
 layer: "Frontend"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 8
 created: "2026-05-07"
 ---
@@ -173,11 +173,11 @@ npm run lint
 - [ ] `/analyze-ux` executed after implementation.
 
 ## Implementation Checklist
-- [ ] Build SCR-015 state container and wireframe-aligned layout
-- [ ] Implement ARIA listbox keyboard reorder component
-- [ ] Implement Up/Down API-bound reorder interactions
-- [ ] Add boundary no-op handling and user feedback
-- [ ] Implement confirm-before-remove modal flow
-- [ ] Add live region announcements for reorder updates
-- [ ] Implement desktop functional mode and mobile read-only mode
-- [ ] Add queue action toast/error feedback semantics
+- [x] Build SCR-015 state container and wireframe-aligned layout
+- [x] Implement ARIA listbox keyboard reorder component
+- [x] Implement Up/Down API-bound reorder interactions
+- [x] Add boundary no-op handling and user feedback
+- [x] Implement confirm-before-remove modal flow
+- [x] Add live region announcements for reorder updates
+- [x] Implement desktop functional mode and mobile read-only mode
+- [x] Add queue action toast/error feedback semantics

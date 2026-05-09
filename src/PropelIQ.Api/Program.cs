@@ -32,6 +32,8 @@ using PropelIQ.Api.Modules.Waitlist;
 using PropelIQ.Api.Modules.Waitlist.Jobs;
 using PropelIQ.Api.Modules.AiResilience;
 using PropelIQ.Api.Modules.AiGovernance;
+using PropelIQ.Api.Modules.Queue;
+using PropelIQ.Api.Modules.WalkIn;
 using Microsoft.EntityFrameworkCore;
 using Hangfire;
 using Hangfire.PostgreSql;
@@ -87,10 +89,12 @@ try
     builder.Services.AddSwapModule();
     builder.Services.AddCalendarSyncModule();
     builder.Services.AddWaitlistModule();
+    builder.Services.AddQueueModule();
     builder.Services.AddClinicalIntelligenceModule(builder.Configuration);
     builder.Services.AddDocumentsModule(builder.Configuration);
     builder.Services.AddAiResilienceModule(builder.Configuration);
     builder.Services.AddAiGovernanceModule(builder.Configuration);
+    builder.Services.AddWalkInModule();
     builder.Services.Configure<InsurancePreCheckOptions>(builder.Configuration.GetSection("InsurancePreCheck"));
     builder.Services.Configure<NoShowRiskRuleConfig>(builder.Configuration.GetSection("NoShowRisk"));
     builder.Services.Configure<PropelIQ.Api.Modules.CalendarSync.Models.CalendarSyncOptions>(

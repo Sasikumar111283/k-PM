@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_046"
 epic: "EP-009"
 layer: "Frontend"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 8
 created: "2026-05-07"
 ---
@@ -173,11 +173,11 @@ npm run lint
 - [ ] `/analyze-ux` executed after implementation.
 
 ## Implementation Checklist
-- [ ] Build SCR-014 form screen and state container
-- [ ] Add persistent labels and inline validation behavior
-- [ ] Implement minimum-demographics submit flow
-- [ ] Implement optional account-create toggle and field set
-- [ ] Implement patient match lookup and link-or-create chooser
-- [ ] Add Staff-only route guard and blocked-access messaging
-- [ ] Handle split booking-success/account-failure UI feedback
-- [ ] Refresh queue state after walk-in booking success
+- [x] Build SCR-014 form screen and state container
+- [x] Add persistent labels and inline validation behavior
+- [x] Implement minimum-demographics submit flow
+- [x] Implement optional account-create toggle and field set
+- [x] Implement patient match lookup and link-or-create chooser
+- [x] Add Staff-only route guard and blocked-access messaging
+- [x] Handle split booking-success/account-failure UI feedback
+- [x] Refresh queue state after walk-in booking success

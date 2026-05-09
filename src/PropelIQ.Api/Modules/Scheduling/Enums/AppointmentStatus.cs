@@ -6,5 +6,6 @@ public enum AppointmentStatus
     Confirmed = 1,
     Arrived = 2,
     Completed = 3,
-    Cancelled = 4
+    Cancelled = 4,
+    WalkInConfirmed = 5
 }

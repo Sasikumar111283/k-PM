@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import { AuthSessionProvider } from './context/AuthSessionContext'
 import { BookingProvider } from './context/BookingContext'
 import { NotificationProvider } from './context/NotificationContext'
+import { StaffQueueProvider } from './context/StaffQueueContext'
 import './index.css'
 import App from './App.tsx'
 
@@ -12,9 +13,11 @@ createRoot(document.getElementById('root')!).render(
     <BrowserRouter>
       <AuthSessionProvider>
         <BookingProvider>
-          <NotificationProvider>
-            <App />
-          </NotificationProvider>
+          <StaffQueueProvider>
+            <NotificationProvider>
+              <App />
+            </NotificationProvider>
+          </StaffQueueProvider>
         </BookingProvider>
       </AuthSessionProvider>
     </BrowserRouter>
