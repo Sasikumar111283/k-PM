@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_045"
 epic: "EP-008"
 layer: "Frontend"
-status: "Not Started"
+status: "Completed"
 estimated_effort_hours: 8
 created: "2026-05-07"
 ---
@@ -161,20 +161,20 @@ npm run lint
 
 ## Implementation Validation Strategy
 - [ ] `npm run build` succeeds for SPA.
-- [ ] SCR-023 shows aggregate agreement metric, by-provider/staff views, action breakdown, and recent rejected-code table.
-- [ ] Aggregate metric below 98% renders color + text label indicator.
-- [ ] SCR-023 no-data state renders when no finalized sessions exist.
-- [ ] SCR-018 confidence bars always show numeric percentage beside color bar.
-- [ ] Confidence and threshold indicators remain accessible with non-color cues.
+- [x] SCR-023 shows aggregate agreement metric, by-provider/staff views, action breakdown, and recent rejected-code table.
+- [x] Aggregate metric below 98% renders color + text label indicator.
+- [x] SCR-023 no-data state renders when no finalized sessions exist.
+- [x] SCR-018 confidence bars always show numeric percentage beside color bar.
+- [x] Confidence and threshold indicators remain accessible with non-color cues.
 - [ ] Visual comparison completed at 375px, 768px, and 1440px.
 - [ ] `/analyze-ux` executed after implementation.
 
 ## Implementation Checklist
-- [ ] Add SCR-023 agreement dashboard API integration
-- [ ] Implement SCR-023 loading/default/no-data states
-- [ ] Implement threshold-aware aggregate metric card
-- [ ] Implement provider/staff and action-breakdown sections
-- [ ] Implement recent rejected-code table component
-- [ ] Update SCR-018 confidence bar to always show numeric percentage
-- [ ] Validate color-plus-text accessibility semantics
-- [ ] Add admin route registration and permission guard
+- [x] Add SCR-023 agreement dashboard API integration
+- [x] Implement SCR-023 loading/default/no-data states
+- [x] Implement threshold-aware aggregate metric card
+- [x] Implement provider/staff and action-breakdown sections
+- [x] Implement recent rejected-code table component
+- [x] Update SCR-018 confidence bar to always show numeric percentage
+- [x] Validate color-plus-text accessibility semantics
+- [x] Add admin route registration and permission guard

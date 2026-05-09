@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_036"
 epic: "EP-006"
 layer: "Backend"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 8
 created: "2026-05-06"
 ---
@@ -152,20 +152,20 @@ dotnet test
 
 ## Implementation Validation Strategy
 - [ ] dotnet build succeeds for src/PropelIQ.Api
-- [ ] Multi-document data points are grouped into a unified patient profile by category
-- [ ] Similarity-scored duplicates are linked with `IsDuplicate` and `MergedIntoDataPointId`
-- [ ] Most recent values are surfaced as primary while historical values remain queryable by date
-- [ ] Possible duplicates remain unmerged and are labeled for future review
-- [ ] Profiles over 1,000 data points process in 100-record chunks without data loss
-- [ ] Aggregation reruns remain idempotent for newly processed documents
-- [ ] The next 360-degree view request reflects refreshed aggregated state without stale per-document output
+- [x] Multi-document data points are grouped into a unified patient profile by category
+- [x] Similarity-scored duplicates are linked with `IsDuplicate` and `MergedIntoDataPointId`
+- [x] Most recent values are surfaced as primary while historical values remain queryable by date
+- [x] Possible duplicates remain unmerged and are labeled for future review
+- [x] Profiles over 1,000 data points process in 100-record chunks without data loss
+- [x] Aggregation reruns remain idempotent for newly processed documents
+- [x] The next 360-degree view request reflects refreshed aggregated state without stale per-document output
 
 ## Implementation Checklist
-- [ ] Add Hangfire aggregation worker
-- [ ] Implement category grouping and chunked profile processing
-- [ ] Integrate similarity-scoring service for duplicate detection
-- [ ] Implement canonical selection and historical value retention
-- [ ] Mark duplicate chains with `MergedIntoDataPointId`
-- [ ] Leave possible duplicates unmerged for future review
-- [ ] Refresh or invalidate 360-degree patient profile state
+- [x] Add Hangfire aggregation worker
+- [x] Implement category grouping and chunked profile processing
+- [x] Integrate similarity-scoring service for duplicate detection
+- [x] Implement canonical selection and historical value retention
+- [x] Mark duplicate chains with `MergedIntoDataPointId`
+- [x] Leave possible duplicates unmerged for future review
+- [x] Refresh or invalidate 360-degree patient profile state
 - [ ] Build and verify end-to-end aggregation behavior

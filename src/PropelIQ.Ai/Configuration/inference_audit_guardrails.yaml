@@ -1,0 +1,30 @@
+audit:
+  redact_patterns:
+    - '\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b'
+    - '\\b(?:\\+?1[-. ]?)?(?:\\(?\\d{3}\\)?[-. ]?)\\d{3}[-. ]?\\d{4}\\b'
+    - '\\b\\d{3}-\\d{2}-\\d{4}\\b'
+    - '\\b\\d{1,3} [A-Za-z0-9. ]+ (Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr)\\b'
+  phi_fields:
+    - patient_id
+    - patient_name
+    - source_excerpt
+    - field_value
+    - value
+    - phone
+    - email
+    - ssn
+    - dob
+  max_preview_chars: 600
+
+publisher:
+  logger_name: propeliq.ai.audit
+  sink_endpoint: ""
+  sink_timeout_seconds: 2
+
+model:
+  name: ollama-local
+  version: 1.0.0-pinned
+
+integrity:
+  manifest_path: Configuration/model_artifact_manifest.yaml
+  block_inference_on_failure: true

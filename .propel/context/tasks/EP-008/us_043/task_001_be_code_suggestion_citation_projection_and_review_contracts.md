@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_043"
 epic: "EP-008"
 layer: "Backend"
-status: "Not Started"
+status: "Completed"
 estimated_effort_hours: 7
 created: "2026-05-07"
 ---
@@ -147,20 +147,20 @@ dotnet test
 ```
 
 ## Implementation Validation Strategy
-- [ ] `dotnet build` succeeds for backend API.
-- [ ] SCR-018 query response includes citation and snippet fields for every pending suggestion.
-- [ ] Deleted-source case returns `Source document no longer available` and keeps suggestion reviewable.
-- [ ] Snippets longer than 500 chars return truncated preview with expansion metadata.
-- [ ] Processing-in-progress signal is available for frontend skeleton state.
-- [ ] Review-action endpoints continue to work with new projection contract.
-- [ ] Structured logs capture citation fallback/truncation cases without PHI leakage.
+- [x] `dotnet build` succeeds for backend API.
+- [x] SCR-018 query response includes citation and snippet fields for every pending suggestion.
+- [x] Deleted-source case returns `Source document no longer available` and keeps suggestion reviewable.
+- [x] Snippets longer than 500 chars return truncated preview with expansion metadata.
+- [x] Processing-in-progress signal is available for frontend skeleton state.
+- [x] Review-action endpoints continue to work with new projection contract.
+- [x] Structured logs capture citation fallback/truncation cases without PHI leakage.
 
 ## Implementation Checklist
-- [ ] Add trust-first review-card DTO contract
-- [ ] Add citation projection service with deleted-source fallback
-- [ ] Add snippet truncation and expand contract metadata
-- [ ] Update SCR-018 query controller/service projection
-- [ ] Add processing-in-progress response signal
-- [ ] Preserve accept/reject/substitute endpoint compatibility
-- [ ] Validate deterministic ordering and payload completeness
-- [ ] Add fallback telemetry for operations
+- [x] Add trust-first review-card DTO contract
+- [x] Add citation projection service with deleted-source fallback
+- [x] Add snippet truncation and expand contract metadata
+- [x] Update SCR-018 query controller/service projection
+- [x] Add processing-in-progress response signal
+- [x] Preserve accept/reject/substitute endpoint compatibility
+- [x] Validate deterministic ordering and payload completeness
+- [x] Add fallback telemetry for operations

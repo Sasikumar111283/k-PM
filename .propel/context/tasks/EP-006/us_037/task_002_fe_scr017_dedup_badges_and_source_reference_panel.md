@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_037"
 epic: "EP-006"
 layer: "Frontend"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 7
 created: "2026-05-06"
 ---
@@ -158,20 +158,20 @@ npm run lint
 
 ## Implementation Validation Strategy
 - [ ] npm run build succeeds for SPA
-- [ ] SCR-017 canonical entries render with clear dedup badge treatment
-- [ ] Source-reference expansion shows all contributing documents for canonical entries
-- [ ] Non-duplicate records remain independently visible and are not collapsed
-- [ ] Dedup-pending records show `De-duplication pending` indicator
-- [ ] Duplicate chain presentation remains one-level and non-nested in UI
+- [x] SCR-017 canonical entries render with clear dedup badge treatment
+- [x] Source-reference expansion shows all contributing documents for canonical entries
+- [x] Non-duplicate records remain independently visible and are not collapsed
+- [x] Dedup-pending records show `De-duplication pending` indicator
+- [x] Duplicate chain presentation remains one-level and non-nested in UI
 - [ ] Visual comparison completed at 375px, 768px, and 1440px
 - [ ] /analyze-ux executed after implementation
 
 ## Implementation Checklist
-- [ ] Add dedup-aware SCR-017 API contract and types
-- [ ] Render canonical cards with source-reference expansion
-- [ ] Keep non-duplicate records independent in each tab
-- [ ] Add dedup-pending indicator styling and copy
-- [ ] Prevent nested duplicate chain rendering
-- [ ] Preserve desktop-first layout and responsive behavior
-- [ ] Validate accessibility for disclosure and badges
+- [x] Add dedup-aware SCR-017 API contract and types
+- [x] Render canonical cards with source-reference expansion
+- [x] Keep non-duplicate records independent in each tab
+- [x] Add dedup-pending indicator styling and copy
+- [x] Prevent nested duplicate chain rendering
+- [x] Preserve desktop-first layout and responsive behavior
+- [x] Validate accessibility for disclosure and badges
 - [ ] Validate wireframe alignment and state coverage

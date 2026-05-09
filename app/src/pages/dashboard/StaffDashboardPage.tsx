@@ -136,7 +136,7 @@ function StaffDashboardPageContent() {
                   <td className="cell-risk-badge">
                     {appt.risk ? (
                       <RiskLevelBadge
-                        level={appt.risk.level as any}
+                        level={appt.risk.level}
                         label={appt.risk.label}
                         icon={appt.risk.icon}
                         tone={appt.risk.tone}
@@ -154,6 +154,14 @@ function StaffDashboardPageContent() {
                       aria-label={`View details for ${appt.patientName}`}
                     >
                       View
+                    </button>
+                    <button
+                      type="button"
+                      className="slot-button-ghost"
+                      onClick={() => navigate(`/staff/patients/${appt.patientId}/360`)}
+                      aria-label={`Open Patient 360 for ${appt.patientName}`}
+                    >
+                      Patient 360
                     </button>
                   </td>
                 </tr>

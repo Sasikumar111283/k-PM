@@ -22,6 +22,8 @@ public class PatientClinicalDataPoint
 
     public bool IsDuplicate { get; set; } = false;
 
+    public bool IsDedupPending { get; set; } = false;
+
     // Nullable self-reference to canonical data point in dedup chain
     public Guid? MergedIntoDataPointId { get; set; }
 

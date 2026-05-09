@@ -123,6 +123,9 @@ export default function PatientDashboardPage() {
         <Link to="/patient/appointments" className="patient-dashboard-link">
           Manage my appointments
         </Link>
+        <Link to="/documents/upload" className="patient-dashboard-link">
+          Upload clinical documents
+        </Link>
         <Link to="/patient/waitlist" className="patient-dashboard-link">
           View waitlist status
         </Link>

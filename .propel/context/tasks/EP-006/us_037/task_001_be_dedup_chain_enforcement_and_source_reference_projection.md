@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_037"
 epic: "EP-006"
 layer: "Backend"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 8
 created: "2026-05-06"
 ---
@@ -149,19 +149,19 @@ dotnet test
 
 ## Implementation Validation Strategy
 - [ ] dotnet build succeeds for src/PropelIQ.Api
-- [ ] Similarity `>= 0.92` marks one canonical and one duplicate with correct `MergedIntoDataPointId`
-- [ ] Similarity `< 0.92` keeps records independent with no merge pointer updates
-- [ ] Third matching record points to original canonical record (chain depth remains 1)
-- [ ] Canonical payload includes all contributing source document references
-- [ ] Null-embedding records are skipped and marked as dedup-pending
-- [ ] Rerunning dedup does not alter established canonical pointers unexpectedly
+- [x] Similarity `>= 0.92` marks one canonical and one duplicate with correct `MergedIntoDataPointId`
+- [x] Similarity `< 0.92` keeps records independent with no merge pointer updates
+- [x] Third matching record points to original canonical record (chain depth remains 1)
+- [x] Canonical payload includes all contributing source document references
+- [x] Null-embedding records are skipped and marked as dedup-pending
+- [x] Rerunning dedup does not alter established canonical pointers unexpectedly
 
 ## Implementation Checklist
-- [ ] Add deduplication enforcement service
-- [ ] Add source-reference projection service
-- [ ] Enforce one-hop canonical pointer topology
-- [ ] Preserve canonical assignment during later merges
-- [ ] Skip null embeddings with pending marker output
-- [ ] Keep below-threshold records distinct
-- [ ] Ensure dedup reruns are idempotent
+- [x] Add deduplication enforcement service
+- [x] Add source-reference projection service
+- [x] Enforce one-hop canonical pointer topology
+- [x] Preserve canonical assignment during later merges
+- [x] Skip null embeddings with pending marker output
+- [x] Keep below-threshold records distinct
+- [x] Ensure dedup reruns are idempotent
 - [ ] Build and verify dedup chain behavior

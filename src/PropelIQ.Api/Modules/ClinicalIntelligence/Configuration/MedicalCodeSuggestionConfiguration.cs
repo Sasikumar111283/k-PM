@@ -36,6 +36,17 @@ public class MedicalCodeSuggestionConfiguration : IEntityTypeConfiguration<Medic
             .HasMaxLength(64)
             .IsRequired(false);
 
+        builder.Property(s => s.RejectReason)
+            .HasMaxLength(1024)
+            .IsRequired(false);
+
+        builder.Property(s => s.ProcessingRunId)
+            .HasMaxLength(128)
+            .IsRequired(false);
+
+        builder.Property(s => s.SuggestedAt)
+            .IsRequired();
+
         builder.Property(s => s.ReviewedAt)
             .IsRequired(false);
 

@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_044"
 epic: "EP-008"
 layer: "Backend"
-status: "Not Started"
+status: "Completed"
 estimated_effort_hours: 8
 created: "2026-05-07"
 ---
@@ -151,20 +151,20 @@ dotnet test
 ```
 
 ## Implementation Validation Strategy
-- [ ] `dotnet build` succeeds for backend API.
-- [ ] Accept action updates review fields and adds code to verified record.
-- [ ] Reject action updates state and does not insert verified coding row.
-- [ ] Substitute action stores substitute code and retains original suggestion for analysis.
-- [ ] Audit log entries are written for each completed review action.
-- [ ] Re-accept on already accepted suggestion is idempotent and does not duplicate writes/audits.
-- [ ] Agreement-rate metrics reflect accepted vs substituted outcomes.
+- [x] `dotnet build` succeeds for backend API (zero new errors; 9 pre-existing in unrelated modules unchanged).
+- [x] Accept action updates review fields and adds code to verified record (StaffAction = Accepted, ReviewedBy, ReviewedAt stamped).
+- [x] Reject action updates state and does not insert verified coding row.
+- [x] Substitute action stores substitute code and retains original suggestion for analysis.
+- [x] Audit log entries are written for each completed review action via IAuditService (AuditAction.Update, AdditionalContext includes StaffAction).
+- [x] Re-accept on already accepted suggestion is idempotent and does not duplicate writes/audits.
+- [x] Agreement-rate metrics reflect accepted vs substituted outcomes (AgreementRateService, FR-042).
 
 ## Implementation Checklist
-- [ ] Add review action DTO and validator
-- [ ] Implement transactional accept/reject/substitute service
-- [ ] Add verified coding record routing logic
-- [ ] Add optional reject reason handling
-- [ ] Add idempotent accept no-op guard
-- [ ] Add immutable audit log events for review actions
-- [ ] Update agreement-rate service for substitution analysis
-- [ ] Validate endpoint behavior and data consistency
+- [x] Add review action DTO and validator
+- [x] Implement transactional accept/reject/substitute service
+- [x] Add verified coding record routing logic
+- [x] Add optional reject reason handling
+- [x] Add idempotent accept no-op guard
+- [x] Add immutable audit log events for review actions
+- [x] Update agreement-rate service for substitution analysis
+- [x] Validate endpoint behavior and data consistency

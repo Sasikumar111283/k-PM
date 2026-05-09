@@ -1,0 +1,80 @@
+/* Skeleton shimmer animation */
+@keyframes shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 50%, #f0f0f0 75%);
+  background-size: 800px 100%;
+  animation: shimmer 1.4s infinite linear;
+  border-radius: 4px;
+}
+
+.line {
+  height: 14px;
+  border-radius: 4px;
+}
+
+.block {
+  border-radius: 6px;
+}
+
+/* SCR-018 card skeleton */
+.code-card-skeleton {
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  background: #ffffff;
+  overflow: hidden;
+  margin-bottom: 1rem;
+  padding: 1rem;
+}
+
+.skeleton-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #f7fafc;
+}
+
+.skeleton-header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.skeleton-confidence {
+  width: 80px;
+  height: 32px;
+}
+
+.skeleton-citation {
+  background: #f7fafc;
+  border-left: 3px solid #e2e8f0;
+  border-radius: 0 0.375rem 0.375rem 0;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.skeleton-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.skeleton-btn {
+  width: 88px;
+  height: 32px;
+}
+
+/* Width utility classes */
+.w-24 { width: 6rem; }
+.w-40 { width: 10rem; }
+.w-48 { width: 12rem; }
+.w-full { width: 100%; }
+.w-5-6 { width: 83%; }
+.w-3-4 { width: 75%; }

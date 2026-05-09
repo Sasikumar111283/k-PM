@@ -1,4 +1,5 @@
 using PropelIQ.Api.Modules.Intake.Services;
+using PropelIQ.Api.Infrastructure.Security;
 
 namespace PropelIQ.Api.Modules.Intake;
 
@@ -12,11 +13,13 @@ public static class IntakeModule
     /// <summary>Register all Intake module services into the DI container.</summary>
     public static IServiceCollection AddIntakeModule(this IServiceCollection services, IConfiguration configuration)
     {
-        var sidecarBaseUrl = configuration["AiSidecar:BaseUrl"] ?? "http://localhost:5050";
+        var sidecarBaseUrl = InternalEndpointPolicy.RequireInternalBaseUrl(
+            configuration["AiSidecar:BaseUrl"],
+            "AiSidecar:BaseUrl");
 
         services.AddHttpClient("AiSidecar", client =>
         {
-            client.BaseAddress = new Uri(sidecarBaseUrl);
+            client.BaseAddress = sidecarBaseUrl;
             client.Timeout = TimeSpan.FromSeconds(15); // sidecar SLO is 10s; 15s is the network+buffer ceiling
         });
 

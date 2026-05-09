@@ -7,12 +7,13 @@ from typing import Protocol
 import yaml
 from pydantic import ValidationError
 
+from Schemas.inference_audit_event_schema import InferenceAuditEvent
 from Schemas.intake_extraction_schema import (
     ConversationalIntakeResponse,
     IntakeExtractionResult,
     IntakeItemCandidate,
 )
-from Services.audit_logger import AuditLogger, InferenceAuditEvent
+from Services.audit_logger import AuditLogger
 from Services.ollama_chat_client import (
     CircuitBreakerConfig,
     OllamaChatClient,
@@ -30,6 +31,7 @@ class ChatClient(Protocol):
 @dataclass(slots=True)
 class Guardrails:
     model_name: str
+    model_version: str
     base_url: str
     token_budget: int
     chunk_token_size: int
@@ -71,12 +73,19 @@ class ConversationalIntakeOrchestrator:
     def from_disk(base_path: Path) -> "ConversationalIntakeOrchestrator":
         guardrails_path = base_path / "Configuration" / "intake_guardrails.yaml"
         prompt_path = base_path / "Prompts" / "conversational_intake_extraction.md"
+        audit_guardrails_path = base_path / "Configuration" / "inference_audit_guardrails.yaml"
 
         config = yaml.safe_load(guardrails_path.read_text(encoding="utf-8"))
+        audit_config = yaml.safe_load(audit_guardrails_path.read_text(encoding="utf-8")) if audit_guardrails_path.exists() else {}
         prompt_template = prompt_path.read_text(encoding="utf-8")
+
+        audit_settings = audit_config.get("audit", {})
+        publisher_settings = audit_config.get("publisher", {})
+        model_settings = audit_config.get("model", {})
 
         guardrails = Guardrails(
             model_name=config["model"]["name"],
+            model_version=str(config["model"].get("version") or model_settings.get("version") or "pinned"),
             base_url=config["model"]["base_url"],
             token_budget=int(config["limits"]["token_budget"]),
             chunk_token_size=int(config["limits"]["chunk_token_size"]),
@@ -95,7 +104,13 @@ class ConversationalIntakeOrchestrator:
         return ConversationalIntakeOrchestrator(
             guardrails=guardrails,
             prompt_template=prompt_template,
-            audit_logger=AuditLogger(guardrails.redact_patterns),
+            audit_logger=AuditLogger(
+                redact_patterns=guardrails.redact_patterns,
+                phi_fields=list(audit_settings.get("phi_fields", [])),
+                logger_name=str(publisher_settings.get("logger_name", "propeliq.ai.audit")),
+                sink_endpoint=str(publisher_settings.get("sink_endpoint", "")).strip() or None,
+                sink_timeout_seconds=int(publisher_settings.get("sink_timeout_seconds", 2)),
+            ),
         )
 
     def _estimate_tokens(self, text: str) -> int:
@@ -186,12 +201,16 @@ class ConversationalIntakeOrchestrator:
                 candidate = IntakeExtractionResult.model_validate(raw)
             except ValidationError:
                 schema_failures += 1
-                self._audit_logger.log_error(
-                    event_name="ai.inference.schema_validation_failed",
-                    message="Schema-invalid model output discarded",
+                self._audit_logger.log_schema_failure_debug(
+                    model_name=self._guardrails.model_name,
+                    model_version=self._guardrails.model_version,
+                    correlation_id=conversation_id,
+                    patient_reference=appointment_id,
+                    redacted_output_representation=raw if "raw" in locals() else None,
                     metadata={
                         "appointment_id": appointment_id,
                         "conversation_id": conversation_id,
+                        "reason": "Schema-invalid model output discarded",
                     },
                 )
                 continue
@@ -268,11 +287,25 @@ class ConversationalIntakeOrchestrator:
         self._audit_logger.log_inference_event(
             InferenceAuditEvent(
                 event_name="ai.inference.completed",
-                model=self._guardrails.model_name,
-                token_usage=token_usage,
-                schema_valid=schema_failures == 0,
-                confidence_summary=self._confidence_summary(merged),
-                prompt_preview="\n".join(patient_messages)[:500],
+                model_name=self._guardrails.model_name,
+                model_version=self._guardrails.model_version,
+                schema_validation_result="pass" if schema_failures == 0 else "fail",
+                token_counts={
+                    "input_tokens": token_usage,
+                    "output_tokens": 0,
+                    "total_tokens": token_usage,
+                },
+                field_mappings={
+                    "symptoms": len(merged.symptoms),
+                    "medications": len(merged.medications),
+                    "allergies": len(merged.allergies),
+                    "history": len(merged.history),
+                },
+                confidence_scores=self._confidence_summary(merged),
+                redacted_prompt_representation="\n".join(patient_messages)[:500],
+                redacted_output_representation=merged.model_dump(),
+                correlation_id=conversation_id,
+                patient_reference=appointment_id,
                 metadata={
                     "appointment_id": appointment_id,
                     "conversation_id": conversation_id,

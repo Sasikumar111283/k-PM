@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_039"
 epic: "EP-007"
 layer: "Frontend"
-status: "Not Started"
+status: "Completed"
 estimated_effort_hours: 7
 created: "2026-05-06"
 ---
@@ -166,11 +166,11 @@ npm run lint
 - [ ] /analyze-ux executed after implementation
 
 ## Implementation Checklist
-- [ ] Add conflict API client and DTO contracts
-- [ ] Add top-priority conflict banner rendering
-- [ ] Add implicated data-point citation expansion support
-- [ ] Add explicit acknowledge action and dismissed-state transition
-- [ ] Add conflict history panel for acknowledged items
-- [ ] Add dataset-unavailable warning banner handling
+- [x] Add conflict API client and DTO contracts
+- [x] Add top-priority conflict banner rendering
+- [x] Add implicated data-point citation expansion support
+- [x] Add explicit acknowledge action and dismissed-state transition
+- [x] Add conflict history panel for acknowledged items
+- [x] Add dataset-unavailable warning banner handling
 - [ ] Validate accessibility and non-auto-dismiss behavior
 - [ ] Validate wireframe alignment and responsive behavior

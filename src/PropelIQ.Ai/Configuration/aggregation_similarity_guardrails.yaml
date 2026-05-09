@@ -1,0 +1,23 @@
+limits:
+  token_budget: 4096
+  chunk_size: 100
+
+thresholds:
+  duplicate_min: 0.92
+  possible_duplicate_min: 0.85
+  possible_duplicate_max: 0.91
+
+embedding:
+  model_name: en_core_sci_lg
+  vector_size: 256
+  max_text_chars: 1200
+
+fallback:
+  retry_safe_message: Similarity service is temporarily unavailable. Retry scoring later.
+  manual_review_message: Similarity scoring output requires manual review.
+
+audit:
+  redact_patterns:
+    - '\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b'
+    - '\\b(?:\\+?1[-. ]?)?(?:\\(?\\d{3}\\)?[-. ]?)\\d{3}[-. ]?\\d{4}\\b'
+    - '\\b\\d{3}-\\d{2}-\\d{4}\\b'

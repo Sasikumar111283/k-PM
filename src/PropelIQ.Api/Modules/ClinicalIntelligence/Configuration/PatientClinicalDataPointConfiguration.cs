@@ -33,6 +33,10 @@ public class PatientClinicalDataPointConfiguration : IEntityTypeConfiguration<Pa
             .HasConversion(_phiEncryptedConverter)
             .IsRequired();
 
+        builder.Property(d => d.IsDedupPending)
+            .HasDefaultValue(false)
+            .IsRequired();
+
         builder.Property(d => d.Embedding)
             .HasColumnType("vector(768)")
             .IsRequired(false);

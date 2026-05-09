@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_041"
 epic: "EP-007"
 layer: "AI"
-status: "Not Started"
+status: "Completed"
 estimated_effort_hours: 8
 created: "2026-05-06"
 ---
@@ -155,19 +155,19 @@ pytest
 ```
 
 ## Implementation Validation Strategy
-- [ ] FastAPI service starts with model artifact hash validation checks
-- [ ] Every inference emits audit event with model/version/tokens/schema result/field mappings/confidence data
-- [ ] PHI values are redacted to `[REDACTED]` in logged prompt/output representations
-- [ ] Schema-invalid output is logged at DEBUG (PHI-free) and discarded without persistence
-- [ ] Audit sink failure falls back to stderr logging without blocking inference flow
-- [ ] No unhandled exceptions propagate from telemetry/redaction path
+- [x] FastAPI service starts with model artifact hash validation checks
+- [x] Every inference emits audit event with model/version/tokens/schema result/field mappings/confidence data
+- [x] PHI values are redacted to `[REDACTED]` in logged prompt/output representations
+- [x] Schema-invalid output is logged at DEBUG (PHI-free) and discarded without persistence
+- [x] Audit sink failure falls back to stderr logging without blocking inference flow
+- [x] No unhandled exceptions propagate from telemetry/redaction path
 
 ## Implementation Checklist
-- [ ] Add inference audit event schema
-- [ ] Add PHI redaction service for prompt/output payloads
-- [ ] Instrument all inference flows with standardized audit publishing
-- [ ] Add schema-failure debug logging and discard behavior
-- [ ] Add non-blocking audit sink fallback logging
-- [ ] Add model artifact hash validation on startup
-- [ ] Force manual mode on model integrity mismatch
-- [ ] Validate compliance telemetry end to end
+- [x] Add inference audit event schema
+- [x] Add PHI redaction service for prompt/output payloads
+- [x] Instrument all inference flows with standardized audit publishing
+- [x] Add schema-failure debug logging and discard behavior
+- [x] Add non-blocking audit sink fallback logging
+- [x] Add model artifact hash validation on startup
+- [x] Force manual mode on model integrity mismatch
+- [x] Validate compliance telemetry end to end

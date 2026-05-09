@@ -1,0 +1,118 @@
+name: AI Model Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: Workflow run id that published ai-model-manifest artifact
+        required: true
+        type: string
+      rollback_model_version:
+        description: Optional override model version for rollback
+        required: false
+        type: string
+      rollback_model_hash:
+        description: Optional override SHA-256 hash for rollback
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download deployment manifest artifact
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          mkdir -p artifacts
+          gh run download "${{ github.event.inputs.source_run_id }}" --name ai-model-manifest --dir artifacts
+          test -f artifacts/ai-model-manifest.json
+
+      - name: Resolve rollback version and hash
+        id: rollback-values
+        shell: bash
+        run: |
+          manifest_version="$(jq -r '.previous_model_version // empty' artifacts/ai-model-manifest.json)"
+          manifest_hash="$(jq -r '.previous_model_hash // empty' artifacts/ai-model-manifest.json)"
+          deployed_at="$(jq -r '.deployed_at_utc // empty' artifacts/ai-model-manifest.json)"
+          rollback_window_hours="$(jq -r '.rollback_window_hours // 24' artifacts/ai-model-manifest.json)"
+
+          requested_version='${{ github.event.inputs.rollback_model_version }}'
+          requested_hash='${{ github.event.inputs.rollback_model_hash }}'
+
+          selected_version="$manifest_version"
+          selected_hash="$manifest_hash"
+
+          if [[ -n "$requested_version" ]]; then
+            selected_version="$requested_version"
+          fi
+
+          if [[ -n "$requested_hash" ]]; then
+            selected_hash="$requested_hash"
+          fi
+
+          if [[ -z "$selected_version" ]] || [[ -z "$selected_hash" ]]; then
+            echo "Rollback values are missing and could not be resolved from previous manifest."
+            exit 1
+          fi
+
+          if ! [[ "$selected_hash" =~ ^[a-fA-F0-9]{64}$ ]]; then
+            echo "Rollback hash must be a SHA-256 hex string."
+            exit 1
+          fi
+
+          normalized_version="$(echo "$selected_version" | tr '[:upper:]' '[:lower:]')"
+          if [[ "$normalized_version" == "latest" || "$normalized_version" == "main" || "$normalized_version" == "master" ]]; then
+            echo "Rollback model version must be pinned and immutable."
+            exit 1
+          fi
+
+          if [[ -z "$deployed_at" ]]; then
+            echo "Manifest deployed_at_utc is missing."
+            exit 1
+          fi
+
+          deployed_epoch="$(date -ud "$deployed_at" +%s)"
+          now_epoch="$(date -u +%s)"
+          elapsed_hours=$(( (now_epoch - deployed_epoch) / 3600 ))
+
+          if (( elapsed_hours > rollback_window_hours )); then
+            echo "Rollback window exceeded: ${elapsed_hours}h > ${rollback_window_hours}h"
+            exit 1
+          fi
+
+          echo "selected_version=$selected_version" >> "$GITHUB_OUTPUT"
+          echo "selected_hash=$selected_hash" >> "$GITHUB_OUTPUT"
+          echo "rollback_window_hours=$rollback_window_hours" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare rollback manifest
+        shell: bash
+        run: |
+          cat > artifacts/ai-model-rollback-selection.json <<EOF
+          {
+            "rollback_model_version": "${{ steps.rollback-values.outputs.selected_version }}",
+            "rollback_model_hash": "${{ steps.rollback-values.outputs.selected_hash }}",
+            "rollback_requested_at_utc": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "rollback_window_hours": "${{ steps.rollback-values.outputs.rollback_window_hours }}"
+          }
+          EOF
+
+      - name: Upload rollback selection artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-model-rollback-selection
+          path: artifacts/ai-model-rollback-selection.json
+
+      - name: Execute rollback
+        run: |
+          echo "Rollback to pinned model version ${{ steps.rollback-values.outputs.selected_version }}"
+          echo "Hook this step to your deployment command that restores the previous known-good artifact."

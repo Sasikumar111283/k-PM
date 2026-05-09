@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_034"
 epic: "EP-006"
 layer: "Frontend"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 8
 created: "2026-05-06"
 ---
@@ -160,22 +160,22 @@ npm run lint
 
 ## Implementation Validation Strategy
 - [ ] npm run build succeeds for SPA
-- [ ] File picker and drag-drop accept only PDF files before upload begins
-- [ ] Files over 20 MB show inline per-file errors without blocking valid files
-- [ ] Files beyond the 10-file limit show batch-limit errors per file
-- [ ] Progress bar appears within 200 ms for accepted files and reaches 100% on completion
-- [ ] Completed uploads show `Queued` status and estimated processing time notice immediately
-- [ ] Interrupted files show retry action without affecting completed files
-- [ ] Friendly AI-unavailable banner with `Manual Coding` CTA renders without raw error output
+- [x] File picker and drag-drop accept only PDF files before upload begins
+- [x] Files over 20 MB show inline per-file errors without blocking valid files
+- [x] Files beyond the 10-file limit show batch-limit errors per file
+- [x] Progress bar appears within 200 ms for accepted files and reaches 100% on completion
+- [x] Completed uploads show `Queued` status and estimated processing time notice immediately
+- [x] Interrupted files show retry action without affecting completed files
+- [x] Friendly AI-unavailable banner with `Manual Coding` CTA renders without raw error output
 - [ ] Visual comparison completed at 375px, 768px, and 1440px
 - [ ] /analyze-ux executed after implementation
 
 ## Implementation Checklist
-- [ ] Add SCR-010 page route and upload API client
-- [ ] Implement PDF-only picker and drag-drop validation
-- [ ] Render per-file inline errors and mixed-result batches
-- [ ] Implement per-file progress and queued-status rendering
-- [ ] Add interrupted-upload retry behavior
-- [ ] Add AI-unavailable banner and `Manual Coding` CTA
+- [x] Add SCR-010 page route and upload API client
+- [x] Implement PDF-only picker and drag-drop validation
+- [x] Render per-file inline errors and mixed-result batches
+- [x] Implement per-file progress and queued-status rendering
+- [x] Add interrupted-upload retry behavior
+- [x] Add AI-unavailable banner and `Manual Coding` CTA
 - [ ] Validate wireframe alignment and responsive behavior
-- [ ] Validate accessibility and upload-state transitions
+- [x] Validate accessibility and upload-state transitions

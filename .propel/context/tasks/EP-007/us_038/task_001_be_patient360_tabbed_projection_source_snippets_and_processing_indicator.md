@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_038"
 epic: "EP-007"
 layer: "Backend"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 8
 created: "2026-05-06"
 ---
@@ -151,19 +151,19 @@ dotnet test
 
 ## Implementation Validation Strategy
 - [ ] dotnet build succeeds for src/PropelIQ.Api
-- [ ] SCR-017 API returns four category tabs with only non-duplicate data points
-- [ ] Item status metadata supports AI, confirmed, and unreviewed chip rendering
-- [ ] Source citation payload includes document reference and extracted text snippet
-- [ ] Empty-state payload is returned when no processed documents exist
-- [ ] Processing-in-progress indicator is returned when relevant documents are still processing
-- [ ] No external model API endpoints are invoked by this flow (internal-only policy)
+- [x] SCR-017 API returns four category tabs with only non-duplicate data points
+- [x] Item status metadata supports AI, confirmed, and unreviewed chip rendering
+- [x] Source citation payload includes document reference and extracted text snippet
+- [x] Empty-state payload is returned when no processed documents exist
+- [x] Processing-in-progress indicator is returned when relevant documents are still processing
+- [x] No external model API endpoints are invoked by this flow (internal-only policy)
 
 ## Implementation Checklist
-- [ ] Add SCR-017 tabbed projection endpoint
-- [ ] Group payload by category with duplicate filtering
-- [ ] Add review-status metadata projection
-- [ ] Add per-item source citation detail payload
-- [ ] Add empty-state and processing-in-progress response flags
-- [ ] Enforce internal-only AI endpoint policy for this flow
-- [ ] Validate deterministic response behavior and status signals
+- [x] Add SCR-017 tabbed projection endpoint
+- [x] Group payload by category with duplicate filtering
+- [x] Add review-status metadata projection
+- [x] Add per-item source citation detail payload
+- [x] Add empty-state and processing-in-progress response flags
+- [x] Enforce internal-only AI endpoint policy for this flow
+- [x] Validate deterministic response behavior and status signals
 - [ ] Build and verify end-to-end SCR-017 API contract

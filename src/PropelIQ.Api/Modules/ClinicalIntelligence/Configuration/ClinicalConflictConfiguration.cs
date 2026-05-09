@@ -19,6 +19,12 @@ public class ClinicalConflictConfiguration : IEntityTypeConfiguration<ClinicalCo
         builder.Property(c => c.Severity)
             .HasConversion<int>();
 
+        builder.Property(c => c.IsAcknowledged)
+            .HasDefaultValue(false);
+
+        builder.Property(c => c.AcknowledgedBy)
+            .HasMaxLength(450);
+
         builder.HasOne(c => c.Patient)
             .WithMany()
             .HasForeignKey(c => c.PatientId)
@@ -40,5 +46,10 @@ public class ClinicalConflictConfiguration : IEntityTypeConfiguration<ClinicalCo
             .HasForeignKey(c => c.AcknowledgedBy)
             .IsRequired(false)
             .OnDelete(DeleteBehavior.NoAction);
+
+        builder.HasIndex(c => new { c.PatientId, c.ConflictType, c.DataPointId_A, c.DataPointId_B })
+            .IsUnique();
+
+        builder.HasIndex(c => new { c.PatientId, c.IsAcknowledged, c.DetectedAt });
     }
 }
