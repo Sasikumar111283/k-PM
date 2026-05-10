@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import SafeRichText from '../common/SafeRichText'
 import type { ChatMessage } from '../../types/conversationalIntake'
 
 interface AiChatThreadProps {
@@ -34,7 +35,9 @@ export default function AiChatThread({ messages, isTyping }: AiChatThreadProps) 
       {messages.map((msg) => (
         <div key={msg.id} className={`chat-bubble-row ${msg.role}`}>
           <div className={`chat-bubble ${msg.role}`} aria-label={msg.role === 'ai' ? 'AI message' : 'Your message'}>
-            <div>{msg.text}</div>
+            <div>
+              <SafeRichText value={msg.text} />
+            </div>
             <div className="chat-bubble-meta">
               {msg.role === 'ai' && (
                 <>

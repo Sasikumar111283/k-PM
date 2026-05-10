@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PropelIQ.Api.Infrastructure.Security;
 using PropelIQ.Api.Modules.ClinicalIntelligence.Contracts;
 using PropelIQ.Api.Modules.ClinicalIntelligence.Services;
 using PropelIQ.Api.Modules.ClinicalIntelligence.Validators;
@@ -12,6 +13,7 @@ namespace PropelIQ.Api.Modules.ClinicalIntelligence.Controllers;
 /// Query and review access require Staff or Admin role for the staff code panel.
 /// </summary>
 [ApiController]
+[Authorize(Policy = AuthorizationPolicies.PatientResourceAccessPolicyName)]
 [Route("api/v1/patients/{patientId}")]
 public sealed class ClinicalCodeSuggestionController : ControllerBase
 {
