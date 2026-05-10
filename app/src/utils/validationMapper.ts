@@ -57,3 +57,22 @@ export function mapProfileValidationErrors(errors: unknown): ProfileFieldErrors 
     general: normalized.general,
   }
 }
+
+/**
+ * Converts an API validation payload to a flat field-error map where every
+ * field maps to its first error message string.  This is the format consumed
+ * by `useFormValidation` and forms that use `Record<string, string>` errors.
+ *
+ * @param payload - Raw API response body (or the `.errors` sub-object).
+ * @returns Flat map of normalised field key → first error message.
+ */
+export function mapApiFieldErrors(payload: unknown): Record<string, string> {
+  const normalized = mapValidationErrors(payload)
+  const flat: Record<string, string> = {}
+  for (const [key, messages] of Object.entries(normalized)) {
+    if (messages.length > 0) {
+      flat[key] = messages[0]
+    }
+  }
+  return flat
+}

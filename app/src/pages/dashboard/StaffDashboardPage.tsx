@@ -4,8 +4,8 @@
  * Supports filtering by risk level and handles transient refresh failures gracefully
  */
 
-import { useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuthSession } from '../../context/AuthSessionContext'
 import { useStaffQueue } from '../../context/StaffQueueContext'
 import { StaffDashboardProvider, useStaffDashboard } from '../../context/StaffDashboardContext'
@@ -14,6 +14,7 @@ import ErrorBanner from '../../components/common/ErrorBanner'
 import LoadingSkeleton from '../../components/common/LoadingSkeleton'
 import DesktopRecommendedNotice from '../../components/responsive/DesktopRecommendedNotice'
 import { useMinimumSkeletonDisplay } from '../../hooks/useMinimumSkeletonDisplay'
+import { getLatestDraftEntry } from '../../services/sessionDraftStorage'
 import '../booking/slot-search.css'
 import './staff-dashboard.css'
 
@@ -35,6 +36,9 @@ function StaffDashboardPageContent() {
   } = useStaffDashboard()
   const showLoadingSkeleton = useMinimumSkeletonDisplay(isLoading)
   const { queueRefreshVersion } = useStaffQueue()
+  const [isDraftDismissed, setIsDraftDismissed] = useState(false)
+  const latestDraft = useMemo(() => getLatestDraftEntry(), [])
+  const showResume = Boolean(latestDraft) && !isDraftDismissed
 
   // Guard: redirect to login if not authenticated
   useEffect(() => {
@@ -80,6 +84,18 @@ function StaffDashboardPageContent() {
         heading="Desktop recommended."
         details="This dashboard is optimized for larger screens. Tablet mode remains available with compact table controls."
       />
+
+      {showResume && latestDraft && (
+        <div className="draft-resume-banner" role="status" aria-live="polite">
+          <p>
+            You have unsaved changes from a previous session.
+            <Link to={latestDraft.routePath}> Resume task</Link>
+          </p>
+          <button type="button" onClick={() => setIsDraftDismissed(true)}>
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {/* Non-blocking refresh error banner */}
       {error && (

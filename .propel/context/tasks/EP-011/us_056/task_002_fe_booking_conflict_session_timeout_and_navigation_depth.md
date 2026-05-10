@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_056"
 epic: "EP-011"
 layer: "Frontend"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 8
 created: "2026-05-07"
 ---
@@ -146,18 +146,18 @@ npm run build
 ```
 
 ## Implementation Validation Strategy
-- [ ] `npm run build` succeeds after route and session behavior changes.
-- [ ] SCR-005 conflict handling preserves other form values while refreshing slot availability.
-- [ ] Conflict refresh failure exposes a manual refresh path without losing form data.
-- [ ] Session timeout warning shows countdown and extend-session behavior on authenticated screens.
-- [ ] Expired sessions redirect to login with a session-expired message and preserved draft state.
-- [ ] Representative feature journeys remain within three clicks from each dashboard.
+- [x] `npm run build` succeeds after route and session behavior changes.
+- [x] SCR-005 conflict handling preserves other form values while refreshing slot availability.
+- [x] Conflict refresh failure exposes a manual refresh path without losing form data.
+- [x] Session timeout warning shows countdown and extend-session behavior on authenticated screens.
+- [x] Expired sessions redirect to login with a session-expired message and preserved draft state.
+- [x] Representative feature journeys remain within three clicks from each dashboard.
 - [ ] `/analyze-ux` executed after implementation.
 
 ## Implementation Checklist
-- [ ] Implement SCR-005 non-blocking conflict error and availability refresh
-- [ ] Preserve booking form state through automatic and manual refresh recovery
-- [ ] Add countdown-based session-timeout warning modal behavior
-- [ ] Add session-expired redirect messaging with draft-state preservation
-- [ ] Reduce dashboard-to-feature navigation depth to three clicks or fewer
+- [x] Implement SCR-005 non-blocking conflict error and availability refresh
+- [x] Preserve booking form state through automatic and manual refresh recovery
+- [x] Add countdown-based session-timeout warning modal behavior
+- [x] Add session-expired redirect messaging with draft-state preservation
+- [x] Reduce dashboard-to-feature navigation depth to three clicks or fewer
 - [ ] Validate booking recovery, timeout, and dashboard navigation journeys

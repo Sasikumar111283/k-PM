@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { LoadingTable } from '../../components/loading'
 import ToastHost, { type ToastItem } from '../../components/feedback/ToastHost'
 import UserSearchPanel from '../../components/admin/UserSearchPanel'
 import { useAuthSession } from '../../context/AuthSessionContext'
 import { useMinimumSkeletonDisplay } from '../../hooks/useMinimumSkeletonDisplay'
+import { getLatestDraftEntry } from '../../services/sessionDraftStorage'
 import {
   resendVerificationEmail,
   searchAdminUsers,
@@ -33,6 +34,9 @@ export default function AdminDashboardPage() {
   const [inviteFailureMessage, setInviteFailureMessage] = useState<string | null>(null)
   const [isResendingInvite, setIsResendingInvite] = useState(false)
   const [toasts, setToasts] = useState<ToastItem[]>([])
+  const [isDraftDismissed, setIsDraftDismissed] = useState(false)
+  const latestDraft = useMemo(() => getLatestDraftEntry(), [])
+  const showResume = Boolean(latestDraft) && !isDraftDismissed
   const showLoadingSkeleton = useMinimumSkeletonDisplay(isLoading)
 
   const handleDismissToast = useCallback((id: string) => {
@@ -208,6 +212,18 @@ export default function AdminDashboardPage() {
           <p>{globalError}</p>
           <button type="button" aria-label="Dismiss error" onClick={() => setGlobalError(null)}>
             ×
+          </button>
+        </div>
+      )}
+
+      {showResume && latestDraft && (
+        <div className="draft-resume-banner" role="status" aria-live="polite">
+          <p>
+            You have unsaved changes from a previous session.
+            <Link to={latestDraft.routePath}> Resume task</Link>
+          </p>
+          <button type="button" onClick={() => setIsDraftDismissed(true)}>
+            Dismiss
           </button>
         </div>
       )}

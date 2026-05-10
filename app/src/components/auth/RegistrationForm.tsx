@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import InlineFieldError from '../common/InlineFieldError'
 import { registerPatient } from '../../services/authRegistrationApi'
 import type { RegisterPatientRequest, ValidationErrors } from '../../types/authRegistration'
 import PasswordRulesHint from './PasswordRulesHint'
@@ -173,9 +174,7 @@ export default function RegistrationForm({ onRegistrationComplete }: Registratio
             disabled={isSubmitting}
           />
           {getError('firstname') && (
-            <p id="firstName-error" className="field-error" role="alert">
-              {getError('firstname')}
-            </p>
+            <InlineFieldError id="firstName-error" message={getError('firstname')!} />
           )}
         </div>
 
@@ -192,9 +191,7 @@ export default function RegistrationForm({ onRegistrationComplete }: Registratio
             disabled={isSubmitting}
           />
           {getError('lastname') && (
-            <p id="lastName-error" className="field-error" role="alert">
-              {getError('lastname')}
-            </p>
+            <InlineFieldError id="lastName-error" message={getError('lastname')!} />
           )}
         </div>
       </div>
@@ -212,9 +209,7 @@ export default function RegistrationForm({ onRegistrationComplete }: Registratio
           disabled={isSubmitting}
         />
         {getError('email') && (
-          <p id="email-error" className="field-error" role="alert">
-            {getError('email')}
-          </p>
+          <InlineFieldError id="email-error" message={getError('email')!} />
         )}
       </div>
 
@@ -232,9 +227,7 @@ export default function RegistrationForm({ onRegistrationComplete }: Registratio
             disabled={isSubmitting}
           />
           {getError('dateofbirth') && (
-            <p id="dateOfBirth-error" className="field-error" role="alert">
-              {getError('dateofbirth')}
-            </p>
+            <InlineFieldError id="dateOfBirth-error" message={getError('dateofbirth')!} />
           )}
         </div>
 
@@ -267,9 +260,7 @@ export default function RegistrationForm({ onRegistrationComplete }: Registratio
           <PasswordRulesHint password={values.password} />
         </div>
         {getError('password') && (
-          <p id="password-error" className="field-error" role="alert">
-            {getError('password')}
-          </p>
+          <InlineFieldError id="password-error" message={getError('password')!} />
         )}
       </div>
 

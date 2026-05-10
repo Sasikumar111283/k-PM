@@ -1,4 +1,5 @@
 import type { FormEvent } from 'react'
+import InlineFieldError from '../common/InlineFieldError'
 import IntakeValidationSummary from './IntakeValidationSummary'
 import type {
   ManualIntakeFormData,
@@ -49,9 +50,7 @@ export default function ManualIntakeForm({
           required
         />
         {fieldErrors.symptoms ? (
-          <p id="manual-symptoms-error" className="manual-field-error" role="alert">
-            {fieldErrors.symptoms}
-          </p>
+          <InlineFieldError id="manual-symptoms-error" message={fieldErrors.symptoms} />
         ) : null}
       </section>
 
@@ -69,9 +68,7 @@ export default function ManualIntakeForm({
           required
         />
         {fieldErrors.medications ? (
-          <p id="manual-medications-error" className="manual-field-error" role="alert">
-            {fieldErrors.medications}
-          </p>
+          <InlineFieldError id="manual-medications-error" message={fieldErrors.medications} />
         ) : null}
       </section>
 
@@ -89,9 +86,7 @@ export default function ManualIntakeForm({
           required
         />
         {fieldErrors.allergies ? (
-          <p id="manual-allergies-error" className="manual-field-error" role="alert">
-            {fieldErrors.allergies}
-          </p>
+          <InlineFieldError id="manual-allergies-error" message={fieldErrors.allergies} />
         ) : null}
       </section>
 
@@ -109,9 +104,7 @@ export default function ManualIntakeForm({
           required
         />
         {fieldErrors.medicalHistory ? (
-          <p id="manual-history-error" className="manual-field-error" role="alert">
-            {fieldErrors.medicalHistory}
-          </p>
+          <InlineFieldError id="manual-history-error" message={fieldErrors.medicalHistory} />
         ) : null}
       </section>
 
@@ -128,9 +121,7 @@ export default function ManualIntakeForm({
           aria-describedby={fieldErrors.vitals ? 'manual-vitals-error' : undefined}
         />
         {fieldErrors.vitals ? (
-          <p id="manual-vitals-error" className="manual-field-error" role="alert">
-            {fieldErrors.vitals}
-          </p>
+          <InlineFieldError id="manual-vitals-error" message={fieldErrors.vitals} />
         ) : null}
       </section>
 

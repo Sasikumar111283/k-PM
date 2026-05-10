@@ -1,4 +1,5 @@
 import type { FormEvent } from 'react'
+import InlineFieldError from '../common/InlineFieldError'
 import type {
   ProfileFieldErrors,
   ProfileFieldName,
@@ -62,9 +63,7 @@ export default function ProfileEditForm({
               required
             />
             {firstNameError && (
-              <p id="profile-first-name-error" className="profile-field-error" role="alert">
-                {firstNameError}
-              </p>
+              <InlineFieldError id="profile-first-name-error" message={firstNameError} />
             )}
           </div>
 
@@ -83,9 +82,7 @@ export default function ProfileEditForm({
               required
             />
             {lastNameError && (
-              <p id="profile-last-name-error" className="profile-field-error" role="alert">
-                {lastNameError}
-              </p>
+              <InlineFieldError id="profile-last-name-error" message={lastNameError} />
             )}
           </div>
         </div>
@@ -105,9 +102,7 @@ export default function ProfileEditForm({
               disabled={isSubmitting}
             />
             {dateOfBirthError && (
-              <p id="profile-dob-error" className="profile-field-error" role="alert">
-                {dateOfBirthError}
-              </p>
+              <InlineFieldError id="profile-dob-error" message={dateOfBirthError} />
             )}
           </div>
         </div>
@@ -131,9 +126,7 @@ export default function ProfileEditForm({
             required
           />
           {emailError && (
-            <p id="profile-email-error" className="profile-field-error" role="alert">
-              {emailError}
-            </p>
+            <InlineFieldError id="profile-email-error" message={emailError} />
           )}
         </div>
 
@@ -151,9 +144,7 @@ export default function ProfileEditForm({
             disabled={isSubmitting}
           />
           {phoneNumberError && (
-            <p id="profile-phone-error" className="profile-field-error" role="alert">
-              {phoneNumberError}
-            </p>
+            <InlineFieldError id="profile-phone-error" message={phoneNumberError} />
           )}
         </div>
       </section>
@@ -183,9 +174,7 @@ export default function ProfileEditForm({
               <option value="Self-pay">Self-pay</option>
             </select>
             {insuranceProviderNameError && (
-              <p id="profile-insurance-provider-error" className="profile-field-error" role="alert">
-                {insuranceProviderNameError}
-              </p>
+              <InlineFieldError id="profile-insurance-provider-error" message={insuranceProviderNameError} />
             )}
           </div>
 
@@ -202,17 +191,13 @@ export default function ProfileEditForm({
               disabled={isSubmitting}
             />
             {insuranceMemberIdError && (
-              <p id="profile-insurance-member-id-error" className="profile-field-error" role="alert">
-                {insuranceMemberIdError}
-              </p>
+              <InlineFieldError id="profile-insurance-member-id-error" message={insuranceMemberIdError} />
             )}
           </div>
         </div>
 
         {insuranceError && (
-          <p className="profile-field-error" role="alert">
-            {insuranceError}
-          </p>
+          <InlineFieldError id="profile-insurance-error" message={insuranceError} />
         )}
       </section>
 
