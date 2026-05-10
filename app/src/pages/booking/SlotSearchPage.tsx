@@ -176,10 +176,10 @@ export default function SlotSearchPage() {
 
       if (!searchResult.ok) {
         if (searchResult.error.status === 409) {
-          const message =
+          const conflictMsg =
             'A slot changed while you were viewing results. The calendar was refreshed with current availability.'
-          setConflictMessage(message)
-          setLatestConflictMessage(message)
+          setConflictMessage(conflictMsg)
+          setLatestConflictMessage(conflictMsg)
 
           const retryResult = await searchSlots(session.accessToken, filters)
           if (retryResult.ok) {
@@ -187,7 +187,10 @@ export default function SlotSearchPage() {
             setLatestSlotOptions(retryResult.data.slots)
             setPageError(null)
           } else {
-            setPageError(retryResult.error.message)
+            const retryFailMsg =
+              'Slot availability could not be refreshed automatically. Use the Refresh button below to try again.'
+            setConflictMessage(retryFailMsg)
+            setLatestConflictMessage(retryFailMsg)
           }
         } else if (searchResult.error.status === 422 && searchResult.error.errors) {
           setErrors({

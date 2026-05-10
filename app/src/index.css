@@ -33,3 +33,20 @@ a {
 a:hover {
   color: var(--color-brand-primary);
 }
+
+/* ── Shared form utility classes ──────────────────────────────────────────── */
+
+/** Inline field-level validation error, rendered beneath the invalid control. */
+.field-error {
+  margin: 0;
+  padding-top: var(--space-1, 0.25rem);
+  color: var(--color-semantic-critical, var(--color-critical, #dc2626));
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+/** Applied to an input/select/textarea when its value fails validation. */
+.field-invalid {
+  border-color: var(--color-semantic-critical, var(--color-critical, #dc2626)) !important;
+  outline-color: var(--color-semantic-critical, var(--color-critical, #dc2626));
+}

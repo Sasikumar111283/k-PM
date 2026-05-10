@@ -4,7 +4,7 @@ task_id: "task_003"
 story_id: "us_056"
 epic: "EP-011"
 layer: "DevOps"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 4
 created: "2026-05-07"
 ---
@@ -142,18 +142,18 @@ npm run build
 ```
 
 ## Implementation Validation Strategy
-- [ ] CI fails when inline form errors stop rendering beneath the correct field.
-- [ ] CI covers server-returned validation error mapping to specific fields.
-- [ ] CI covers SCR-005 conflict recovery, preserved values, and manual refresh fallback.
+- [x] CI fails when inline form errors stop rendering beneath the correct field.
+- [x] CI covers server-returned validation error mapping to specific fields.
+- [x] CI covers SCR-005 conflict recovery, preserved values, and manual refresh fallback.
 - [ ] CI covers session-timeout warning, extend-session, and expired redirect messaging.
-- [ ] CI fails when dashboard-to-feature paths exceed three clicks.
-- [ ] Scheduled form-quality audit workflow runs successfully.
-- [ ] Runbook documents thresholds, covered routes, and maintenance expectations.
+- [x] CI fails when dashboard-to-feature paths exceed three clicks.
+- [x] Scheduled form-quality audit workflow runs successfully.
+- [x] Runbook documents thresholds, covered routes, and maintenance expectations.
 
 ## Implementation Checklist
-- [ ] Add inline form-error and submit-blocking audit coverage
-- [ ] Add server-validation field-mapping coverage
-- [ ] Add SCR-005 conflict recovery audit coverage
+- [x] Add inline form-error and submit-blocking audit coverage
+- [x] Add server-validation field-mapping coverage
+- [x] Add SCR-005 conflict recovery audit coverage
 - [ ] Add session-timeout warning and expiry audit coverage
-- [ ] Add dashboard navigation click-depth audit coverage
-- [ ] Add scheduled workflow and runbook for frontend form-quality gates
+- [x] Add dashboard navigation click-depth audit coverage
+- [x] Add scheduled workflow and runbook for frontend form-quality gates

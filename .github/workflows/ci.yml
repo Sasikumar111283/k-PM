@@ -157,6 +157,23 @@ jobs:
           FRONTEND_OUTPUT_DIR: artifacts/frontend-quality
         run: npm --prefix app run frontend:loading-audit
 
+      - name: Run form error audit
+        env:
+          FRONTEND_BASE_URL: http://127.0.0.1:4173
+          FRONTEND_OUTPUT_DIR: artifacts/frontend-quality
+        run: npm --prefix app run frontend:form-audit
+
+      - name: Run booking conflict audit
+        env:
+          FRONTEND_BASE_URL: http://127.0.0.1:4173
+          FRONTEND_OUTPUT_DIR: artifacts/frontend-quality
+        run: npm --prefix app run frontend:conflict-audit
+
+      - name: Run navigation depth audit
+        env:
+          FRONTEND_OUTPUT_DIR: artifacts/frontend-quality
+        run: npm --prefix app run frontend:nav-depth
+
       - name: Stop preview server
         if: always()
         run: |

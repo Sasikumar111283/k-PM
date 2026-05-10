@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_056"
 epic: "EP-011"
 layer: "Frontend"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 8
 created: "2026-05-07"
 ---
@@ -143,17 +143,17 @@ npm run build
 ```
 
 ## Implementation Validation Strategy
-- [ ] `npm run build` succeeds after shared form validation changes.
-- [ ] Invalid client-side form fields render inline errors beneath the relevant control.
-- [ ] Invalid forms do not submit while field errors remain.
-- [ ] Server-side validation responses map back to field-level errors.
+- [x] `npm run build` succeeds after shared form validation changes.
+- [x] Invalid client-side form fields render inline errors beneath the relevant control.
+- [x] Invalid forms do not submit while field errors remain.
+- [x] Server-side validation responses map back to field-level errors.
 - [ ] Representative form screens are visually compared against the available wireframe and screen specs.
 - [ ] `/analyze-ux` executed after implementation.
 
 ## Implementation Checklist
-- [ ] Identify and standardize the shared form validation abstraction
-- [ ] Render field errors beneath invalid inputs in shared field wrappers
-- [ ] Block submit while client-side validation errors exist
-- [ ] Map API validation errors to individual form fields
-- [ ] Roll shared validation behavior through patient, staff, and admin forms
-- [ ] Validate error placement and clearing behavior on representative screens
+- [x] Identify and standardize the shared form validation abstraction
+- [x] Render field errors beneath invalid inputs in shared field wrappers
+- [x] Block submit while client-side validation errors exist
+- [x] Map API validation errors to individual form fields
+- [x] Roll shared validation behavior through patient, staff, and admin forms
+- [x] Validate error placement and clearing behavior on representative screens
