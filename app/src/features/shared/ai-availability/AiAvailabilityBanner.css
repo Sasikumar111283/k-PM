@@ -1,0 +1,18 @@
+.ai-availability-banner {
+  border-left: 4px solid #c05621;
+  border-radius: 8px;
+  background: #fffaf0;
+  color: #7b341e;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+
+.ai-availability-banner p {
+  margin: 0;
+}
+
+.ai-availability-banner-detail {
+  margin-top: 6px;
+  color: #9c4221;
+  font-size: 0.875rem;
+}

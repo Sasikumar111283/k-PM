@@ -14,6 +14,7 @@ import { CodeSuggestionPanelSkeleton } from '../../components/common/Skeleton'
 import TrustFirstCodeSuggestionCard from '../../components/code-review/TrustFirstCodeSuggestionCard'
 import InlineAlert from '../../components/common/InlineAlert'
 import ToastHost, { type ToastItem } from '../../components/common/ToastHost'
+import { useSystemHealth } from '../../state/systemHealthStore'
 import './code-verification.css'
 
 const SKELETON_DELAY_MS = 200 // UXR-501: skeleton within 200ms
@@ -32,6 +33,8 @@ function nextToastId() {
 export default function CodeVerificationPage() {
   const { patientId } = useParams<{ patientId: string }>()
   const { session } = useAuthSession()
+  const { showAiUnavailableBanner } = useSystemHealth()
+  const isAiUnavailable = showAiUnavailableBanner
 
   const [panel, setPanel] = useState<CodeSuggestionReviewPanelResponse | null>(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -52,6 +55,14 @@ export default function CodeVerificationPage() {
   }
 
   useEffect(() => {
+    if (isAiUnavailable) {
+      setIsLoading(false)
+      setShowSkeleton(false)
+      setPanel(null)
+      setErrorMessage(null)
+      return
+    }
+
     if (!patientId || !session?.accessToken) {
       return
     }
@@ -84,7 +95,7 @@ export default function CodeVerificationPage() {
         clearTimeout(skeletonTimerRef.current)
       }
     }
-  }, [patientId, session?.accessToken])
+  }, [isAiUnavailable, patientId, session?.accessToken])
 
   async function handleExpandSnippet(suggestionId: string): Promise<string | null> {
     if (!patientId || !session?.accessToken) {
@@ -233,6 +244,16 @@ export default function CodeVerificationPage() {
         />
       )}
 
+      {isAiUnavailable && (
+        <InlineAlert
+          tone="warning"
+          title="AI features temporarily unavailable"
+          message="AI code suggestion panels are temporarily disabled. Continue with manual coding in Patient 360."
+          ctaLabel="Open Patient 360"
+          ctaHref={patientId ? `/staff/patients/${patientId}/360` : '/staff/dashboard'}
+        />
+      )}
+
       <div className="cv-layout staff-desktop-content">
         {/* Left: suggestion cards */}
         <div className="cv-cards-column">
@@ -260,7 +281,7 @@ export default function CodeVerificationPage() {
           )}
 
           {/* Trust-first card list (AC-1, AC-2, AC-3) */}
-          {!isLoading && panel && !panel.manualCodingRequired && (
+          {!isLoading && panel && !panel.manualCodingRequired && !isAiUnavailable && (
             <ul className="cv-card-list" aria-label="Code suggestion review cards">
               {panel.cards.map((card) => (
                 <li key={card.suggestionId} className="cv-card-list-item">

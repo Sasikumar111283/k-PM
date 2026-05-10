@@ -1,0 +1,46 @@
+groups:
+  - name: propeliq-sli-slo-recording
+    interval: 1m
+    rules:
+      - record: core:lb_probe_success:ratio5m
+        expr: |
+          avg_over_time(probe_success{job="propeliq-lb-core"}[5m])
+
+      - record: core:lb_probe_success:ratio30d
+        expr: |
+          avg_over_time(probe_success{job="propeliq-lb-core"}[30d])
+
+      - record: core:lb_probe_downtime_minutes:rolling30d
+        expr: |
+          (1 - core:lb_probe_success:ratio30d) * 30 * 24 * 60
+
+      - record: core:error_budget_remaining:ratio30d
+        expr: |
+          clamp_max(
+            clamp_min(
+              (core:lb_probe_success:ratio30d - 0.999) / (1 - 0.999),
+              1
+            ),
+            0
+          )
+
+      - record: ai:sidecar_health_available:ratio5m
+        expr: |
+          avg_over_time((propeliq_health_component_status{component="aiSidecar",status="healthy"} == 1)[5m])
+
+      - record: ai:sidecar_health_available:ratio30d
+        expr: |
+          avg_over_time((propeliq_health_component_status{component="aiSidecar",status="healthy"} == 1)[30d])
+
+      - record: core:database_health_available:ratio5m
+        expr: |
+          avg_over_time((propeliq_health_component_status{component="database",status="healthy"} == 1)[5m])
+
+monitoring:
+  slo:
+    coreAvailabilityTarget: 0.999
+    evaluationWindow: 30d
+    errorBudgetMinutesPer30d: 43.2
+  notes:
+    - Core SLI is measured at load-balancer ingress and must not include AI degradation.
+    - AI availability is tracked independently from the core SLI signal.

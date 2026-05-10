@@ -13,6 +13,7 @@ import {
   switchIntakeToManual,
 } from '../../services/conversationalIntakeApi'
 import { getManualIntakeAvailability } from '../../services/manualIntakeApi'
+import { useSystemHealth } from '../../state/systemHealthStore'
 import type { ConfirmedIntakeItem, IntakeItemCategory } from '../../types/conversationalIntake'
 
 // ── Confirmation section ─────────────────────────────────────────────────────
@@ -52,6 +53,7 @@ function CategorySection({
 function AiConversationalIntakeInner() {
   const navigate = useNavigate()
   const { session: authSession } = useAuthSession()
+  const { showAiUnavailableBanner } = useSystemHealth()
   const {
     phase,
     chatMessages,
@@ -195,6 +197,16 @@ function AiConversationalIntakeInner() {
     // Navigate regardless of API result — preserving already-confirmed data (AC-5)
     navigate(`/patient/intake/${appointmentId}/manual`)
   }, [authSession?.accessToken, appointmentId, navigate, setIntakeMode])
+
+  useEffect(() => {
+    if (!appointmentId || !showAiUnavailableBanner || phase === 'submitted') {
+      return
+    }
+
+    setManualFallback('AI features temporarily unavailable. Redirecting to manual intake.')
+    setIntakeMode('manual')
+    navigate(`/patient/intake/${appointmentId}/manual`, { replace: true })
+  }, [appointmentId, navigate, phase, setIntakeMode, setManualFallback, showAiUnavailableBanner])
 
   useEffect(() => {
     if (!authSession?.accessToken || !appointmentId) {

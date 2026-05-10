@@ -1,0 +1,65 @@
+groups:
+  - name: propeliq-platform-availability-alerts
+    interval: 1m
+    rules:
+      - alert: PropelIQCoreUptimeSloBreach
+        expr: core:lb_probe_success:ratio30d < 0.999
+        for: 15m
+        labels:
+          severity: critical
+          service: propeliq-core
+          slo_scope: core
+          compliance: hipaa
+        annotations:
+          summary: "Core platform availability SLO below 99.9%"
+          description: "Rolling 30-day core availability is {{ $value | humanizePercentage }} and has breached the 99.9% SLO target."
+          runbook: "docs/runbooks/uptime-sla.md"
+
+      - alert: PropelIQCoreErrorBudgetExhaustingFast
+        expr: core:error_budget_remaining:ratio30d < 0.25
+        for: 10m
+        labels:
+          severity: warning
+          service: propeliq-core
+          slo_scope: core
+        annotations:
+          summary: "Core platform error budget below 25%"
+          description: "Core 30-day error budget remaining is below 25%. Review incidents and mitigation backlog."
+          runbook: "docs/runbooks/uptime-sla.md"
+
+      - alert: PropelIQDatabaseUnavailable
+        expr: propeliq_health_component_status{component="database",status="unhealthy"} == 1
+        for: 2m
+        labels:
+          severity: critical
+          service: propeliq-core
+          slo_scope: core
+        annotations:
+          summary: "Database component is unhealthy"
+          description: "Database outage impacts core platform availability and consumes core error budget."
+          runbook: "docs/runbooks/uptime-sla.md#incident-classification"
+
+      - alert: PropelIQAiServiceDegraded
+        expr: |
+          propeliq_health_component_status{component="aiSidecar",status=~"degraded|unhealthy"} == 1
+        for: 5m
+        labels:
+          severity: warning
+          service: propeliq-ai
+          slo_scope: ai
+        annotations:
+          summary: "AI sidecar is degraded"
+          description: "AI services are degraded. Core booking, queue, and manual intake should remain operational."
+          runbook: "docs/runbooks/uptime-sla.md#incident-classification"
+
+      - alert: PropelIQAiAvailabilitySloWarning
+        expr: ai:sidecar_health_available:ratio30d < 0.98
+        for: 15m
+        labels:
+          severity: warning
+          service: propeliq-ai
+          slo_scope: ai
+        annotations:
+          summary: "AI availability trend below 98%"
+          description: "Rolling 30-day AI availability is below 98%. This alert does not indicate a core SLA breach."
+          runbook: "docs/runbooks/uptime-sla.md#alerting-policy"

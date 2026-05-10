@@ -1,0 +1,47 @@
+monitoring:
+  probes:
+    - name: propeliq-lb-core
+      type: blackbox-http
+      description: "Edge-level load balancer probes for core availability SLI (NFR-012)."
+      metricsPath: /probe
+      module: http_2xx
+      scrapeInterval: 30s
+      timeout: 10s
+      targets:
+        - https://api.propeliq.com/patient/appointments/slots
+        - https://api.propeliq.com/patient/profile
+      labels:
+        slo_scope: core
+        entrypoint: load_balancer
+
+    - name: propeliq-health-components
+      type: http-json
+      description: "Health payload parser for component-level status from /api/v1/health (AC-3)."
+      scrapeInterval: 30s
+      timeout: 10s
+      target: https://api.propeliq.com/api/v1/health
+      labels:
+        entrypoint: load_balancer
+      extraction:
+        metricName: propeliq_health_component_status
+        valueMapping:
+          healthy: 0
+          degraded: 1
+          unhealthy: 1
+        components:
+          - component: database
+            jsonPath: $.components.database.status
+          - component: redis
+            jsonPath: $.components.redis.status
+          - component: hangfire
+            jsonPath: $.components.hangfire.status
+          - component: aiSidecar
+            jsonPath: $.components.aiSidecar.status
+
+  routing:
+    coreSliProbeJob: propeliq-lb-core
+    componentHealthProbeJob: propeliq-health-components
+
+  notes:
+    - Core uptime is measured only from load-balancer probes to booking/profile paths.
+    - AI degradation must never decrement the core SLI metric.

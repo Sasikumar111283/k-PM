@@ -37,6 +37,7 @@ using PropelIQ.Api.Modules.AiResilience;
 using PropelIQ.Api.Modules.AiGovernance;
 using PropelIQ.Api.Modules.Queue;
 using PropelIQ.Api.Modules.WalkIn;
+using PropelIQ.Api.Health;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -366,6 +367,7 @@ try
     builder.Services.AddScoped<IEmailVerificationService, EmailVerificationService>();
     builder.Services.AddScoped<IProfileService, ProfileService>();
     builder.Services.AddScoped<IAdminUserLifecycleService, AdminUserLifecycleService>();
+    builder.Services.AddScoped<ICompositeHealthCheckService, CompositeHealthCheckService>();
 
     // Register Hangfire with PostgreSQL durable storage (TR-010)
     var hangfireConnectionString = builder.Configuration.GetConnectionString("DefaultConnection")
@@ -531,15 +533,19 @@ try
         tlsPolicy.AllowTls13,
         tlsPolicy.RejectInsecureHttpRequests);
 
-    // Map health endpoint
-    app.MapGet("/api/v1/health", () => Results.Ok(new
+    // Map composite health endpoint with core-failure semantics.
+    app.MapGet("/api/v1/health", async (
+        ICompositeHealthCheckService healthCheckService,
+        CancellationToken cancellationToken) =>
     {
-        status = "healthy",
-        timestamp = DateTimeOffset.UtcNow,
-        version = typeof(Program).Assembly.GetName().Version?.ToString()
-    }))
+        var snapshot = await healthCheckService.GetHealthAsync(cancellationToken);
+        return snapshot.Status == "unhealthy"
+            ? Results.Json(snapshot, statusCode: StatusCodes.Status503ServiceUnavailable)
+            : Results.Ok(snapshot);
+    })
     .WithName("GetHealth")
     .Produces(StatusCodes.Status200OK)
+    .Produces(StatusCodes.Status503ServiceUnavailable)
     .WithOpenApi();
 
     app.MapControllers();
