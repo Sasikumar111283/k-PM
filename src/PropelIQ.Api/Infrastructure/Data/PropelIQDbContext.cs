@@ -32,6 +32,7 @@ public class PropelIQDbContext : IdentityDbContext<AppUser>
 {
     private readonly PhiEncryptedConverter _phiEncryptedConverter;
     private readonly NullablePhiEncryptedConverter _nullablePhiEncryptedConverter;
+    private readonly NullableEncryptedDateOnlyConverter _nullableEncryptedDateOnlyConverter;
 
     public PropelIQDbContext(
         DbContextOptions<PropelIQDbContext> options,
@@ -40,6 +41,7 @@ public class PropelIQDbContext : IdentityDbContext<AppUser>
     {
         _phiEncryptedConverter = new PhiEncryptedConverter(encryptionService);
         _nullablePhiEncryptedConverter = new NullablePhiEncryptedConverter(encryptionService);
+        _nullableEncryptedDateOnlyConverter = new NullableEncryptedDateOnlyConverter(encryptionService);
     }
 
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
@@ -67,7 +69,7 @@ public class PropelIQDbContext : IdentityDbContext<AppUser>
     {
         base.OnModelCreating(modelBuilder);
 
-        modelBuilder.ApplyConfiguration(new AppUserConfiguration(_phiEncryptedConverter, _nullablePhiEncryptedConverter));
+        modelBuilder.ApplyConfiguration(new AppUserConfiguration(_phiEncryptedConverter, _nullablePhiEncryptedConverter, _nullableEncryptedDateOnlyConverter));
         modelBuilder.ApplyConfiguration(new AuditLogConfiguration());
         modelBuilder.ApplyConfiguration(new NotificationLogConfiguration());
         modelBuilder.ApplyConfiguration(new CalendarConnectionConfiguration(_nullablePhiEncryptedConverter));

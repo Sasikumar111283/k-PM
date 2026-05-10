@@ -34,7 +34,10 @@ using PropelIQ.Api.Modules.AiResilience;
 using PropelIQ.Api.Modules.AiGovernance;
 using PropelIQ.Api.Modules.Queue;
 using PropelIQ.Api.Modules.WalkIn;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using System.Security.Authentication;
 using Hangfire;
 using Hangfire.PostgreSql;
 using Npgsql;
@@ -51,6 +54,23 @@ Log.Logger = new LoggerConfiguration()
 try
 {
     var builder = WebApplication.CreateBuilder(args);
+    var tlsPolicySection = builder.Configuration.GetSection(TlsPolicyOptions.SectionName);
+    var tlsPolicy = tlsPolicySection.Get<TlsPolicyOptions>() ?? new TlsPolicyOptions();
+    var tlsPolicyValidation = new TlsPolicyValidator().Validate(name: null, tlsPolicy);
+    if (tlsPolicyValidation.Failed)
+    {
+        throw new InvalidOperationException(
+            $"Configuration section '{TlsPolicyOptions.SectionName}' is invalid: {string.Join("; ", tlsPolicyValidation.Failures)}");
+    }
+
+    builder.WebHost.ConfigureKestrel(serverOptions =>
+    {
+        serverOptions.ConfigureHttpsDefaults(httpsOptions =>
+        {
+            httpsOptions.SslProtocols = tlsPolicy.GetEnabledProtocols();
+            httpsOptions.HandshakeTimeout = TimeSpan.FromSeconds(10);
+        });
+    });
 
     // Stage 2: Full Serilog from appsettings — CompactJsonFormatter stdout + rolling file; enrichers
     builder.Host.UseSerilog((ctx, services, lc) => lc
@@ -70,6 +90,43 @@ try
     // Windows Service support
     builder.Host.UseWindowsService(options =>
         options.ServiceName = "PropelIQ API");
+
+    builder.Services.AddSingleton<IValidateOptions<TlsPolicyOptions>, TlsPolicyValidator>();
+    builder.Services.AddOptions<TlsPolicyOptions>()
+        .Bind(tlsPolicySection)
+        .ValidateOnStart();
+
+    builder.Services.AddHttpsRedirection(options =>
+    {
+        options.RedirectStatusCode = StatusCodes.Status308PermanentRedirect;
+        if (tlsPolicy.HttpsPort is > 0)
+        {
+            options.HttpsPort = tlsPolicy.HttpsPort.Value;
+        }
+    });
+
+    builder.Services.AddHsts(options =>
+    {
+        options.MaxAge = TimeSpan.FromDays(tlsPolicy.HstsMaxAgeDays);
+        options.IncludeSubDomains = false;
+        options.Preload = false;
+    });
+
+    builder.Services.Configure<ForwardedHeadersOptions>(options =>
+    {
+        options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+        options.ForwardLimit = tlsPolicy.ForwardLimit;
+
+        foreach (var proxyAddress in tlsPolicy.ParseKnownProxyAddresses())
+        {
+            options.KnownProxies.Add(proxyAddress);
+        }
+
+        foreach (var proxyNetwork in tlsPolicy.ParseKnownProxyNetworks())
+        {
+            options.KnownNetworks.Add(proxyNetwork);
+        }
+    });
 
     // Add services
     builder.Services.AddSwaggerGen(c =>
@@ -120,6 +177,11 @@ try
     });
 
     builder.Services.AddEncryptionService(builder.Configuration);
+
+    // Register KeyRing health check and validation
+    builder.Services.AddSingleton<IValidateOptions<DataProtectionOptions>, KeyRingConfigurationValidator>();
+    builder.Services.AddSingleton<KeyRingHealthCheck>();
+    builder.Services.AddScoped<IPhiCiphertextAuditService, PhiCiphertextAuditService>();
 
     // Register EF Core DbContext with PostgreSQL + pgvector support
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
@@ -370,12 +432,20 @@ try
         });
     });
 
+    app.UseForwardedHeaders();
+
+    if (!app.Environment.IsDevelopment())
+    {
+        app.UseHsts();
+    }
+
     // Serilog HTTP request logging — replaces default ASP.NET Core request log with structured JSON event (AC-3)
     app.UseSerilogRequestLogging(options =>
     {
         options.EnrichDiagnosticContext = (diagnosticContext, httpContext) =>
         {
             diagnosticContext.Set("RequestHost", httpContext.Request.Host.Value);
+            diagnosticContext.Set("RequestScheme", httpContext.Request.Scheme);
             var userId = httpContext.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
             if (!string.IsNullOrEmpty(userId))
                 diagnosticContext.Set("UserId", userId);
@@ -403,7 +473,33 @@ try
         });
     }
 
-    app.UseHttpsRedirection();
+    if (tlsPolicy.RejectInsecureHttpRequests)
+    {
+        app.Use(async (context, next) =>
+        {
+            if (!context.Request.IsHttps)
+            {
+                app.Logger.LogWarning(
+                    "Rejected insecure HTTP request for {RequestPath} from {RemoteIpAddress}.",
+                    context.Request.Path,
+                    context.Connection.RemoteIpAddress);
+                context.Response.StatusCode = StatusCodes.Status400BadRequest;
+                return;
+            }
+
+            await next();
+        });
+    }
+    else
+    {
+        app.UseHttpsRedirection();
+    }
+
+    app.Logger.LogInformation(
+        "Transport security policy enabled with minimum TLS version {MinimumTlsVersion}, TLS 1.3 allowed: {AllowTls13}, reject HTTP: {RejectInsecureHttpRequests}.",
+        tlsPolicy.MinimumTlsVersion,
+        tlsPolicy.AllowTls13,
+        tlsPolicy.RejectInsecureHttpRequests);
 
     // Map health endpoint
     app.MapGet("/api/v1/health", () => Results.Ok(new

@@ -1,0 +1,30 @@
+groups:
+  - name: propeliq-transport-security
+    rules:
+      - alert: PropelIQTlsCertificateExpiringSoon
+        expr: probe_ssl_earliest_cert_expiry - time() < 30 * 24 * 60 * 60
+        for: 15m
+        labels:
+          severity: warning
+          service: propeliq-api
+          compliance: hipaa
+        annotations:
+          summary: "PropelIQ API TLS certificate expires within 30 days"
+          description: "The certificate presented by the PropelIQ API endpoint will expire in less than 30 days. Renew the certificate before TLS handshakes begin failing."
+          runbook: "Validate the endpoint certificate, renew it, then rerun testssl.sh against the public HTTPS endpoint."
+      - alert: PropelIQTlsCertificateExpired
+        expr: probe_ssl_earliest_cert_expiry - time() <= 0
+        for: 5m
+        labels:
+          severity: critical
+          service: propeliq-api
+          compliance: hipaa
+        annotations:
+          summary: "PropelIQ API TLS certificate has expired"
+          description: "The public TLS certificate has expired or is no longer presented correctly by the PropelIQ API endpoint."
+          runbook: "Restore a valid certificate immediately, verify HTTPS health checks, and confirm TLS 1.2+ remains enforced."
+
+monitoring:
+  blackboxProbeTarget: "https://api.propeliq.com/api/v1/health"
+  expectedWarningWindowDays: 30
+  note: "These rules expect probe_ssl_earliest_cert_expiry from a Prometheus blackbox exporter or equivalent TLS probe."

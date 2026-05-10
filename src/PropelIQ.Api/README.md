@@ -56,6 +56,20 @@ This ensures API keys and framework-specific files remain local to your developm
 
 If commands are visible, your setup is complete and PropelIQ-Copilot is ready to use.
 
+## TLS Verification
+
+Use `testssl.sh` after deployment to confirm TLS 1.2+ enforcement and legacy protocol rejection:
+
+```bash
+testssl.sh --warnings batch --protocols --openssl-timeout 5 https://api.propeliq.com
+```
+
+Expected pass criteria:
+- `TLS 1.2` reports as offered
+- `TLS 1.3` may be offered when the host OS supports it
+- `SSLv3`, `TLS 1`, and `TLS 1.1` report as not offered
+- Plain `http://` requests to the API are redirected to HTTPS or rejected without serving the API over plaintext
+
 ## Prompts
 
 | Prompt | Description | Input | Output | Usage Example |
