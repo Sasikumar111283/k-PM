@@ -14,6 +14,7 @@ import { CodeSuggestionPanelSkeleton } from '../../components/common/Skeleton'
 import TrustFirstCodeSuggestionCard from '../../components/code-review/TrustFirstCodeSuggestionCard'
 import InlineAlert from '../../components/common/InlineAlert'
 import ToastHost, { type ToastItem } from '../../components/common/ToastHost'
+import DesktopRecommendedNotice from '../../components/responsive/DesktopRecommendedNotice'
 import { useSystemHealth } from '../../state/systemHealthStore'
 import '../../styles/accessibility.css'
 import './code-verification.css'
@@ -199,11 +200,10 @@ export default function CodeVerificationPage() {
 
   return (
     <section className="code-verification-page" aria-labelledby="scr018-title">
-      {/* Mobile read-only warning (UXR-302) */}
-      <div className="cv-mobile-warning" role="alert">
-        ⚠️ Code verification requires a desktop browser for full functionality.
-        You can review suggestions here in read-only mode.
-      </div>
+      <DesktopRecommendedNotice
+        heading="Desktop recommended."
+        details="Code verification is desktop-optimized. Tablet mode supports limited review workflows."
+      />
 
       <header className="cv-header">
         <div className="cv-header-left">

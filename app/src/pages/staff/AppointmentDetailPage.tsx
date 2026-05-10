@@ -4,6 +4,7 @@ import AppointmentStatusBadge from '../../components/appointments/AppointmentSta
 import MarkArrivedAction from '../../components/appointments/MarkArrivedAction'
 import ToastHost, { type ToastItem } from '../../components/common/ToastHost'
 import ErrorBanner from '../../components/common/ErrorBanner'
+import DesktopRecommendedNotice from '../../components/responsive/DesktopRecommendedNotice'
 import { useAuthSession } from '../../context/AuthSessionContext'
 import { getStaffAppointmentDetail, markStaffAppointmentArrived } from '../../services/staffAppointmentsApi'
 import { toInsurancePreCheckResult } from '../../services/insurancePreCheckApi'
@@ -167,6 +168,11 @@ export default function AppointmentDetailPage() {
           Back to dashboard
         </Link>
       </header>
+
+      <DesktopRecommendedNotice
+        heading="Desktop recommended."
+        details="This detail workspace is optimized for desktop review and staff action workflows."
+      />
 
       {isLoading && <div className="slot-banner slot-banner-info">Loading appointment details...</div>}
 

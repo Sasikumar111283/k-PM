@@ -1,4 +1,5 @@
 import LoadingSkeleton from '../../../../components/common/LoadingSkeleton'
+import ResponsiveTableCard from '../../../../components/responsive/ResponsiveTableCard'
 import type { AuditLogEntry } from '../../../../types/adminAuditLog'
 
 interface AuditLogTableProps {
@@ -90,6 +91,30 @@ export default function AuditLogTable({
 
   return (
     <section className="audit-table-card" aria-label="Audit records">
+      <div className="audit-mobile-cards">
+        {items.map((item) => (
+          <ResponsiveTableCard
+            key={`audit-card-${item.auditId}`}
+            title={formatTimestamp(item.timestamp)}
+            subtitle={item.entityType}
+            badge={<span className={toActionPillClass(item.action)}>{item.action}</span>}
+            fields={[
+              {
+                label: 'Actor',
+                value: (
+                  <>
+                    <div className="audit-actor-id">{item.actorUserId}</div>
+                    <div className="audit-muted">{item.actorRole}</div>
+                  </>
+                ),
+              },
+              { label: 'Entity ID', value: <span className="audit-mono">{item.entityId}</span> },
+              { label: 'Source IP', value: <span className="audit-mono">{item.sourceIpAddress}</span> },
+            ]}
+          />
+        ))}
+      </div>
+
       <div className="audit-table-wrap">
         <table className="audit-table">
           <thead>

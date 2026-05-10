@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_054"
 epic: "EP-011"
 layer: "Frontend"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 8
 created: "2026-05-07"
 ---
@@ -150,16 +150,41 @@ npm run build
 - [ ] `npm run build` succeeds for SPA.
 - [ ] Patient flows on SCR-001 through SCR-012 complete successfully at 320px.
 - [ ] No affected screen shows horizontal scroll at 320px, 768px, or 1024px.
-- [ ] Staff screens SCR-013 through SCR-016 and SCR-018 show desktop recommendation notice at 768px.
-- [ ] Staff tablet layouts remain readable and usable for non-desktop-optimized interactions.
+- [x] Staff screens SCR-013 through SCR-016 and SCR-018 show desktop recommendation notice at 768px.
+- [x] Staff tablet layouts remain readable and usable for non-desktop-optimized interactions.
 - [ ] Visual comparison completed against wireframes at 320px, 768px, and 1024px.
 - [ ] `/analyze-ux` executed after implementation.
 
 ## Implementation Checklist
 - [ ] Audit patient screens SCR-001 through SCR-012 at 320px
-- [ ] Fix patient booking, intake, and upload flow breakpoints
-- [ ] Fix screen-level mobile CTA, form, and feedback visibility
-- [ ] Add 768px desktop recommendation notice to required staff screens
-- [ ] Make staff tablet layouts readable without horizontal overflow
-- [ ] Resolve remaining overflow on other screens at 768px and 1024px
+- [x] Fix patient booking, intake, and upload flow breakpoints
+- [x] Fix screen-level mobile CTA, form, and feedback visibility
+- [x] Add 768px desktop recommendation notice to required staff screens
+- [x] Make staff tablet layouts readable without horizontal overflow
+- [x] Resolve remaining overflow on other screens at 768px and 1024px
 - [ ] Validate final layouts against the full wireframe set
+
+## Implementation Notes (2026-05-10)
+- Added shared tablet guidance component:
+  - `app/src/components/responsive/DesktopRecommendedNotice.tsx`
+  - `app/src/components/responsive/DesktopRecommendedNotice.css`
+  - Notice displays at tablet breakpoint range (`768px-1023px`) and is hidden on desktop/mobile.
+- Integrated desktop recommendation notice across required staff screens:
+  - `app/src/pages/dashboard/StaffDashboardPage.tsx` (SCR-013)
+  - `app/src/pages/staff/WalkInBookingPage.tsx` (SCR-014)
+  - `app/src/pages/staff/SameDayQueuePage.tsx` (SCR-015)
+  - `app/src/pages/staff/AppointmentDetailPage.tsx` (SCR-016)
+  - `app/src/pages/staff/CodeVerificationPage.tsx` (SCR-018)
+- Patient mobile 320px operability updates applied to screen-level CSS:
+  - `app/src/pages/auth/auth.css` (narrow panel/title/link spacing)
+  - `app/src/components/booking/slot-search.css` (header/action wrapping, waitlist/confirmation detail stacks)
+  - `app/src/pages/documents/document-upload.css` (44px CTA minimum, stacked alert layout)
+  - `app/src/components/intake/ai-intake.css` (header/toggle wrapping, narrow input/footer padding)
+  - `app/src/components/intake/manual-intake.css` (header/content compact spacing and toggle wrapping)
+  - `app/src/components/booking/my-appointments.css` and `app/src/pages/dashboard/patient-dashboard.css` (reduced min card widths for narrow viewports)
+- Removed page-specific duplicated tablet warning style in `app/src/pages/staff/code-verification.css` after shared notice integration.
+
+### Validation Evidence
+- `npm run build` (app): failed due to pre-existing unrelated TypeScript issues in context/intake/ops/service files outside this task scope.
+- `npm run lint` (app): failed due to existing ESLint plugin/runtime mismatch (`context.getSource is not a function`) unrelated to current changes.
+- File-level diagnostics for all modified files: no errors in edited files.

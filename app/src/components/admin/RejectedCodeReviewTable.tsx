@@ -1,5 +1,6 @@
 import type { RecentlyRejectedCode } from '../../types/clinicalCodeSuggestion'
 import ConfidenceBar from '../common/ConfidenceBar'
+import ResponsiveTableCard from '../responsive/ResponsiveTableCard'
 import styles from './RejectedCodeReviewTable.module.css'
 
 interface RejectedCodeReviewTableProps {
@@ -44,6 +45,36 @@ export default function RejectedCodeReviewTable({ rows }: RejectedCodeReviewTabl
   return (
     <section className={styles['section-card']}>
       <h2 className={styles['section-title']}>Recently rejected codes</h2>
+      <div className={styles['mobile-cards']}>
+        {rows.map((row) => (
+          <ResponsiveTableCard
+            key={`reject-card-${row.suggestionId}`}
+            className={styles['mobile-card']}
+            title={row.codeValue}
+            subtitle={row.codeDescription}
+            badge={<span className={styles['code-type-badge']}>{row.codeType}</span>}
+            fields={[
+              {
+                label: 'Confidence',
+                value: <ConfidenceBar score={row.confidenceScore} trackWidth="72px" />,
+              },
+              {
+                label: 'Reject reason',
+                value: row.rejectReason ?? <span className={styles['no-reason-text']}>No reason given</span>,
+              },
+              {
+                label: 'Rejected by',
+                value: row.rejectedBy ?? '—',
+              },
+              {
+                label: 'Date',
+                value: formatDateTime(row.rejectedAt),
+              },
+            ]}
+          />
+        ))}
+      </div>
+
       <div className={styles['table-wrap']}>
         <table
           className={styles['table']}
@@ -71,7 +102,7 @@ export default function RejectedCodeReviewTable({ rows }: RejectedCodeReviewTabl
                   <ConfidenceBar score={row.confidenceScore} trackWidth="72px" />
                 </td>
                 <td className={styles['reject-reason']}>
-                  {row.rejectReason ?? <span style={{ color: '#a0aec0' }}>No reason given</span>}
+                  {row.rejectReason ?? <span className={styles['no-reason-text']}>No reason given</span>}
                 </td>
                 <td className={styles['reviewer-cell']}>{row.rejectedBy ?? '—'}</td>
                 <td className={styles['date-cell']}>{formatDateTime(row.rejectedAt)}</td>

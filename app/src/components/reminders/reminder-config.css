@@ -138,6 +138,15 @@
   border-collapse: collapse;
 }
 
+.reminder-config-table-wrap {
+  overflow-x: auto;
+}
+
+.reminder-mobile-cards {
+  display: none;
+  gap: 12px;
+}
+
 .reminder-config-table thead th {
   text-align: left;
   color: #4a5568;
@@ -206,6 +215,14 @@
 
   .reminder-row-actions {
     flex-direction: column;
+  }
+
+  .reminder-mobile-cards {
+    display: grid;
+  }
+
+  .reminder-config-table-wrap {
+    display: none;
   }
 
   .reminder-row-actions .admin-button-secondary,

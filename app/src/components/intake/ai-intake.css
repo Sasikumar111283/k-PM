@@ -594,6 +594,12 @@
 @media (max-width: 768px) {
   .ai-intake-header {
     padding: 0.625rem 1rem;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .intake-mode-toggle {
+    align-self: flex-start;
   }
 
   .ai-chat-messages {
@@ -640,8 +646,25 @@
     max-width: 92%;
   }
 
+  .ai-chat-messages,
+  .ai-chat-input-bar,
+  .ai-extract-cta-bar,
+  .ai-intake-footer {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
   .intake-mode-btn {
     padding: 0.3rem 0.6rem;
     font-size: 0.75rem;
+  }
+
+  .ai-chat-input-bar {
+    gap: 0.5rem;
+  }
+
+  .ai-chat-send-btn {
+    width: 44px;
+    height: 44px;
   }
 }

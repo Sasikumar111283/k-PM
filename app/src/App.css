@@ -76,6 +76,7 @@
   background: #ffffff;
   box-shadow: 0 24px 48px rgba(17, 35, 63, 0.22);
   padding: 24px;
+  overflow-y: auto;
 }
 
 .session-timeout-modal h2 {

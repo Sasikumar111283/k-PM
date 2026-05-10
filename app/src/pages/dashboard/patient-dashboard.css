@@ -45,7 +45,7 @@
 
 .patient-dashboard-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 12px;
 }
 
@@ -126,5 +126,11 @@
 @media (max-width: 768px) {
   .patient-dashboard-header {
     flex-direction: column;
+  }
+}
+
+@media (max-width: 480px) {
+  .patient-dashboard-grid {
+    grid-template-columns: 1fr;
   }
 }

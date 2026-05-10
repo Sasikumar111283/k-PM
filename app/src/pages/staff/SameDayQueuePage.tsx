@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import ToastHost, { type ToastItem } from '../../components/common/ToastHost'
 import ErrorBanner from '../../components/common/ErrorBanner'
+import DesktopRecommendedNotice from '../../components/responsive/DesktopRecommendedNotice'
 import { KeyboardReorderListbox } from '../../components/queue/KeyboardReorderListbox'
 import { QueueRemoveConfirmModal } from '../../components/queue/QueueRemoveConfirmModal'
 import AppointmentStatusBadge from '../../components/appointments/AppointmentStatusBadge'
@@ -200,6 +201,11 @@ export default function SameDayQueuePage() {
           Refreshed {formatRefreshTime(lastRefreshAt)}
         </span>
       </header>
+
+      <DesktopRecommendedNotice
+        heading="Desktop recommended."
+        details="Queue reordering and removal controls are optimized for desktop. Tablet mode supports read and monitor workflows."
+      />
 
       {queueError && (
         <ErrorBanner
