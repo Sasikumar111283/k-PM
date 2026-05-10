@@ -1,0 +1,2 @@
+[     157ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:5174/src/pages/dashboard/StaffDashboardPage.tsx:0
+[     206ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:5174/src/pages/staff/WalkInBookingPage.tsx:0

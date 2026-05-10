@@ -5,7 +5,15 @@ import type {
   IntakeEditErrorResponse,
 } from '../types/intakeEdit'
 
-const API_BASE = process.env.REACT_APP_API_URL || '/api'
+const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '')
+
+function getApiUrl(path: string): string {
+  if (!apiBaseUrl) {
+    return path
+  }
+
+  return `${apiBaseUrl}${path}`
+}
 
 /**
  * Load a submitted intake record for edit mode.
@@ -17,7 +25,7 @@ export async function loadIntakeForEdit(
   appointmentId: string,
 ): Promise<{ ok: true; data: IntakeEditLoadResponse } | { ok: false; error: IntakeEditErrorResponse }> {
   try {
-    const response = await fetch(`${API_BASE}/v1/intake-edit/${appointmentId}`, {
+    const response = await fetch(getApiUrl(`/v1/intake-edit/${appointmentId}`), {
       method: 'GET',
       headers: {
         Authorization: `Bearer ${accessToken}`,
@@ -55,7 +63,7 @@ export async function saveIntakeEdit(
   request: IntakeEditRequest,
 ): Promise<{ ok: true; data: IntakeEditResponse } | { ok: false; error: IntakeEditErrorResponse }> {
   try {
-    const response = await fetch(`${API_BASE}/v1/intake-edit/${appointmentId}`, {
+    const response = await fetch(getApiUrl(`/v1/intake-edit/${appointmentId}`), {
       method: 'PUT',
       headers: {
         Authorization: `Bearer ${accessToken}`,

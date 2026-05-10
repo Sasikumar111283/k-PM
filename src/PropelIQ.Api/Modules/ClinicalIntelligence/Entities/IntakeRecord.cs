@@ -14,6 +14,7 @@ public class IntakeRecord
     public string? MedicalHistory { get; set; }
     public string? Medications { get; set; }
     public string? Allergies { get; set; }
+    public string? Symptoms { get; set; }
 
     // Default false — AI-sourced records are unconfirmed until patient explicitly reviews (AC-3)
     public bool IsConfirmedByPatient { get; set; } = false;

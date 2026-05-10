@@ -33,6 +33,10 @@ public class IntakeRecordConfiguration : IEntityTypeConfiguration<IntakeRecord>
             .HasColumnType("jsonb")
             .IsRequired(false);
 
+        builder.Property(i => i.Symptoms)
+            .HasColumnType("jsonb")
+            .IsRequired(false);
+
         // DB-level default false — no automatic confirmation side-effect on AI records (AC-3)
         builder.Property(i => i.IsConfirmedByPatient)
             .HasDefaultValue(false);

@@ -14,7 +14,6 @@ import {
   deriveUIStatus,
 } from '../services/aiCircuitStatusApi'
 import {
-  isAcknowledgedConflict,
   patient360TabOrder,
   type Patient360Category,
   type Patient360TabItem,
@@ -24,6 +23,7 @@ import type {
   ClinicalConflictApiResult,
   ClinicalConflictRecord,
 } from '../types/clinicalConflict'
+import { isAcknowledgedConflict } from '../types/clinicalConflict'
 import type {
   AiCircuitState,
   AiCircuitUIStatus,

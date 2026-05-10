@@ -228,11 +228,13 @@ public sealed class CalendarSyncService : ICalendarSyncService
             var existingProviders = await _dbContext.CalendarEventReferences
                 .Where(x => x.AppointmentId == updatedAppointmentId)
                 .Select(x => x.Provider)
-                .ToHashSetAsync(cancellationToken);
+                .ToListAsync(cancellationToken);
+
+            var existingProviderSet = existingProviders.ToHashSet();
 
             foreach (var reference in previousReferences)
             {
-                if (existingProviders.Contains(reference.Provider))
+                if (existingProviderSet.Contains(reference.Provider))
                 {
                     _dbContext.CalendarEventReferences.Remove(reference);
                     continue;
@@ -799,7 +801,7 @@ public sealed class CalendarSyncService : ICalendarSyncService
                 return null;
             }
         }
-        else if (!returnUrl.StartsWith('/', StringComparison.Ordinal) || returnUrl.StartsWith("//", StringComparison.Ordinal))
+        else if (!returnUrl.StartsWith("/", StringComparison.Ordinal) || returnUrl.StartsWith("//", StringComparison.Ordinal))
         {
             return null;
         }
@@ -808,7 +810,7 @@ public sealed class CalendarSyncService : ICalendarSyncService
             ? parsedAbsolute.ToString()
             : $"{baseUrl}{returnUrl}";
 
-        var separator = safeReturnUrl.Contains('?', StringComparison.Ordinal) ? '&' : '?';
+        var separator = safeReturnUrl.Contains("?", StringComparison.Ordinal) ? '&' : '?';
 
         return $"{safeReturnUrl}{separator}provider={Uri.EscapeDataString(provider.ToString())}&code={Uri.EscapeDataString(code)}&message={Uri.EscapeDataString(message)}";
     }

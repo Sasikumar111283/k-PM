@@ -205,7 +205,7 @@ public sealed class ProfileService : IProfileService
         }
     }
 
-    private ProfileViewResponse MapToView(AppUser user, IReadOnlyCollection<System.Security.Claims.Claim> claims)
+    private ProfileViewResponse MapToView(AppUser user, IEnumerable<System.Security.Claims.Claim> claims)
     {
         var encryptedProvider = claims.FirstOrDefault(c => c.Type == InsuranceProviderClaimType)?.Value;
         var encryptedMemberId = claims.FirstOrDefault(c => c.Type == InsuranceMemberIdClaimType)?.Value;

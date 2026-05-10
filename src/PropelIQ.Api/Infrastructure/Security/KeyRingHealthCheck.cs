@@ -201,6 +201,6 @@ public class KeyRingConfigurationValidator : IValidateOptions<DataProtectionOpti
 
         _logger.LogInformation("KeyRing configuration validated: Path={Path}, Strategy={Strategy}",
             normalizedKeyRing, options.ProtectionStrategy);
-        return ValidateOptionsResult.Success();
+        return ValidateOptionsResult.Success;
     }
 }
