@@ -1,5 +1,7 @@
 using System.Data;
+using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using PropelIQ.Api.Infrastructure.Data;
 
 namespace PropelIQ.Api.Infrastructure.Security;
 

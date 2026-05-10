@@ -14,6 +14,9 @@ using PropelIQ.Api.Infrastructure.Cache;
 using PropelIQ.Api.Infrastructure.Jobs;
 using PropelIQ.Api.Infrastructure.Logging;
 using PropelIQ.Api.Infrastructure.Security;
+using PropelIQ.Api.Infrastructure.Networking;
+using PropelIQ.Api.Middleware;
+using PropelIQ.Api.Modules.Audit.Services;
 using PropelIQ.Api.Modules.Notifications;
 using PropelIQ.Api.Modules.CalendarSync;
 using PropelIQ.Api.Modules.ClinicalIntelligence;
@@ -206,6 +209,9 @@ try
         ServiceLifetime.Scoped);
 
     builder.Services.AddAuditService();
+
+    // Register ForwardedHeaderResolver for trusted X-Forwarded-For extraction
+    builder.Services.AddSingleton<IForwardedHeaderResolver, ForwardedHeaderResolver>();
 
     Log.Information("PostgreSQL DbContext configured for PropelIQ API.");
 
@@ -461,6 +467,9 @@ try
 
     // Push authenticated UserId into Serilog LogContext for all log events within the request scope (AC-3)
     app.UseMiddleware<UserIdEnricherMiddleware>();
+
+    // Fail-closed audit logging for PHI access (FR-005, FR-043, FR-044)
+    app.UseAuditLoggingMiddleware();
 
     // Configure the HTTP request pipeline
     if (app.Environment.IsDevelopment())

@@ -77,6 +77,18 @@ const navItems: NavItem[] = [
     path: '/admin/reminder-configurations',
     roles: ['Admin'],
   },
+  {
+    id: 'admin-audit-log',
+    label: 'Audit Log',
+    path: '/admin/audit-log',
+    roles: ['Admin'],
+  },
+  {
+    id: 'admin-ai-report',
+    label: 'AI Report',
+    path: '/admin/ai-report',
+    roles: ['Admin'],
+  },
 ]
 
 export default function PrimaryNav({ role }: { role: UserRole }) {

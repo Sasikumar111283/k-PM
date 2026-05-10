@@ -10,6 +10,7 @@ import AdminDashboardPage from '../pages/admin/AdminDashboardPage'
 import ReminderConfigurationPage from '../pages/admin/ReminderConfigurationPage'
 import UserAccountPage from '../pages/admin/UserAccountPage'
 import AiAgreementReportPage from '../pages/admin/AiAgreementReportPage'
+import AuditLogPage from '../features/admin/audit-log/AuditLogPage'
 import PatientDashboardPage from '../pages/dashboard/PatientDashboardPage'
 import MyAppointmentsPage from '../pages/patient/MyAppointmentsPage'
 import StaffDashboardPage from '../pages/dashboard/StaffDashboardPage'
@@ -341,6 +342,16 @@ export default function AppRouter() {
           <RequireAuth>
             <RequireRole role="Admin">
               <UserAccountPage />
+            </RequireRole>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/admin/audit-log"
+        element={
+          <RequireAuth>
+            <RequireRole role="Admin">
+              <AuditLogPage />
             </RequireRole>
           </RequireAuth>
         }
