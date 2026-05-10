@@ -10,13 +10,16 @@ public class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
 {
     private readonly PhiEncryptedConverter _phiEncryptedConverter;
     private readonly NullablePhiEncryptedConverter _nullablePhiEncryptedConverter;
+    private readonly NullableEncryptedDateOnlyConverter _nullableEncryptedDateOnlyConverter;
 
     public AppUserConfiguration(
         PhiEncryptedConverter phiEncryptedConverter,
-        NullablePhiEncryptedConverter nullablePhiEncryptedConverter)
+        NullablePhiEncryptedConverter nullablePhiEncryptedConverter,
+        NullableEncryptedDateOnlyConverter nullableEncryptedDateOnlyConverter)
     {
         _phiEncryptedConverter = phiEncryptedConverter;
         _nullablePhiEncryptedConverter = nullablePhiEncryptedConverter;
+        _nullableEncryptedDateOnlyConverter = nullableEncryptedDateOnlyConverter;
     }
 
     public void Configure(EntityTypeBuilder<AppUser> builder)
@@ -46,7 +49,9 @@ public class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
             .HasMaxLength(512)
             .IsRequired(false);
 
+        // DateOfBirth is PHI and must be encrypted (FR-004)
         builder.Property(u => u.DateOfBirth)
+            .HasConversion(_nullableEncryptedDateOnlyConverter)
             .IsRequired(false);
 
         builder.Property(u => u.Role)
