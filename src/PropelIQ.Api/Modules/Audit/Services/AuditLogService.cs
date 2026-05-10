@@ -5,8 +5,28 @@ using System.Text.Json;
 
 namespace PropelIQ.Api.Modules.Audit.Services;
 
+/// <summary>
+/// Service for audit log operations with fail-closed persistence semantics.
+/// Ensures every audit entry write succeeds; failures propagate as exceptions (HTTP 500).
+///
+/// Compliance: FR-005, FR-043, FR-044, NFR-010 (audit enforcement)
+/// </summary>
 public interface IAuditLogService
 {
+    /// <summary>
+    /// Records a PHI view/create/update action.
+    /// Generic method for middleware-captured PHI access events.
+    /// </summary>
+    Task<bool> AddPhiAccessAuditAsync(
+        string actorUserId,
+        string actorRole,
+        string sourceIp,
+        AuditAction action,
+        string entityType,
+        string entityId,
+        string? additionalContext = null,
+        CancellationToken cancellationToken = default);
+
     void AddQueueAddAudit(
         string actorUserId,
         string actorRole,
@@ -42,15 +62,76 @@ public interface IAuditLogService
         DateTime arrivedAtUtc,
         bool isLateArrival,
         string? lateArrivalNote);
+
+    /// <summary>
+    /// Persists all pending audit entries to the database.
+    /// Fail-closed: Throws exception if persistence fails (no retry, no fallback).
+    /// 
+    /// This method must be called after all audit entries are added via Add* methods.
+    /// Failures are logged structured and propagated to middleware/caller.
+    /// </summary>
+    Task SaveChangesAsync(CancellationToken cancellationToken = default);
 }
 
 public sealed class AuditLogService : IAuditLogService
 {
     private readonly PropelIQDbContext _dbContext;
+    private readonly ILogger<AuditLogService> _logger;
 
-    public AuditLogService(PropelIQDbContext dbContext)
+    public AuditLogService(PropelIQDbContext dbContext, ILogger<AuditLogService> logger)
     {
         _dbContext = dbContext;
+        _logger = logger;
+    }
+
+    public async Task<bool> AddPhiAccessAuditAsync(
+        string actorUserId,
+        string actorRole,
+        string sourceIp,
+        AuditAction action,
+        string entityType,
+        string entityId,
+        string? additionalContext = null,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var auditLog = new AuditLog
+            {
+                AuditId = Guid.NewGuid(),
+                ActorUserId = actorUserId,
+                ActorRole = actorRole,
+                Action = action,
+                EntityType = entityType,
+                EntityId = entityId,
+                Timestamp = DateTime.UtcNow,
+                SourceIPAddress = sourceIp,
+                AdditionalContext = additionalContext,
+            };
+
+            _dbContext.AuditLogs.Add(auditLog);
+
+            // Persist immediately (fail-closed)
+            await _dbContext.SaveChangesAsync(cancellationToken);
+
+            _logger.LogInformation(
+                "PHI access audit recorded: Actor={ActorUserId}, Role={ActorRole}, Action={Action}, Entity={EntityType}/{EntityId}, IP={SourceIP}",
+                actorUserId, actorRole, action, entityType, entityId, sourceIp);
+
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex,
+                "Failed to persist PHI access audit: Actor={ActorUserId}, Action={Action}, Entity={EntityType}/{EntityId}. " +
+                "Error: {ErrorMessage}",
+                actorUserId, action, entityType, entityId, ex.Message);
+
+            // Fail-closed: throw and let middleware/caller handle
+            throw new InvalidOperationException(
+                $"Audit log persistence failed for {action} on {entityType}/{entityId}. " +
+                "PHI access denied due to audit infrastructure failure.", ex);
+        }
     }
 
     public void AddQueueAddAudit(
@@ -155,5 +236,26 @@ public sealed class AuditLogService : IAuditLogService
                 lateArrivalNote,
             }),
         });
+    }
+
+    public async Task SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var changeCount = await _dbContext.SaveChangesAsync(cancellationToken);
+            
+            if (changeCount > 0)
+            {
+                _logger.LogInformation("Persisted {AuditEntryCount} audit log entries", changeCount);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Audit log persistence failed. Error: {ErrorMessage}", ex.Message);
+
+            // Fail-closed: throw and let caller handle
+            throw new InvalidOperationException(
+                "Failed to persist audit logs. Audit infrastructure failure detected.", ex);
+        }
     }
 }

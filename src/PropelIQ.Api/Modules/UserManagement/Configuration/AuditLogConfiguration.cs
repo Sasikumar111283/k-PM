@@ -32,6 +32,9 @@ public class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
             .HasMaxLength(450)
             .IsRequired();
 
+        // EntityId is value-only (no FK) to preserve immutable compliance evidence
+        // even when source entities are removed from operational tables.
+
         builder.Property(a => a.SourceIPAddress)
             .HasMaxLength(45)
             .IsRequired();
@@ -45,5 +48,11 @@ public class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
 
         builder.HasIndex(a => a.ActorUserId)
             .HasDatabaseName("IX_AuditLogs_ActorUserId");
+
+        builder.HasIndex(a => new { a.ActorRole, a.Action, a.Timestamp })
+            .HasDatabaseName("IX_AuditLogs_ActorRole_Action_Timestamp");
+
+        builder.HasIndex(a => new { a.EntityId, a.Timestamp })
+            .HasDatabaseName("IX_AuditLogs_EntityId_Timestamp");
     }
 }
