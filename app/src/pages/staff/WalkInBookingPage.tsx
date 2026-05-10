@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import ErrorBanner from '../../components/common/ErrorBanner'
+import DesktopRecommendedNotice from '../../components/responsive/DesktopRecommendedNotice'
 import OptionalPatientAccountFields, {
   type OptionalPatientAccountValues,
 } from '../../components/walkin/OptionalPatientAccountFields'
@@ -97,8 +98,6 @@ export default function WalkInBookingPage() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [outcome, setOutcome] = useState<OutcomeState | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
-
-  const mobileGuidanceVisible = useMemo(() => window.matchMedia('(max-width: 767px)').matches, [])
 
   async function handleSearch(): Promise<void> {
     if (!session?.accessToken || !searchValue.trim()) {
@@ -254,11 +253,10 @@ export default function WalkInBookingPage() {
         </div>
       </header>
 
-      {mobileGuidanceVisible && (
-        <div className="slot-banner slot-banner-info" role="status" aria-live="polite">
-          Mobile view shows a compact summary. Complete walk-in booking on desktop for full workflow controls.
-        </div>
-      )}
+      <DesktopRecommendedNotice
+        heading="Desktop recommended."
+        details="Use desktop for the full walk-in workflow with matching and account-link controls."
+      />
 
       {fieldErrors.linkMode && (
         <ErrorBanner

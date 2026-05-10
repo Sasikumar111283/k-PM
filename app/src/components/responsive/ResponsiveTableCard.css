@@ -1,0 +1,67 @@
+.responsive-table-card {
+  border: 1px solid #d6deea;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.responsive-table-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.responsive-table-card-title {
+  margin: 0;
+  color: #1a202c;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.responsive-table-card-subtitle {
+  margin: 4px 0 0;
+  color: #4a5568;
+  font-size: 0.86rem;
+}
+
+.responsive-table-card-badge {
+  flex-shrink: 0;
+}
+
+.responsive-table-card-grid {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.responsive-table-card-row {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(96px, 132px) minmax(0, 1fr);
+  gap: 8px;
+}
+
+.responsive-table-card-label {
+  margin: 0;
+  color: #4a5568;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.responsive-table-card-value {
+  margin: 0;
+  color: #1a202c;
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+.responsive-table-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

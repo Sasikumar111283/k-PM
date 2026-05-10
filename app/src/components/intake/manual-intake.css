@@ -215,11 +215,25 @@
     align-items: flex-start;
   }
 
+  .intake-mode-toggle {
+    flex-wrap: wrap;
+  }
+
   .manual-intake-actions {
     flex-direction: column-reverse;
   }
 
   .manual-btn {
     width: 100%;
+  }
+}
+
+@media (max-width: 375px) {
+  .manual-intake-header {
+    padding: 0.625rem 0.75rem;
+  }
+
+  .manual-intake-content {
+    padding: 0.75rem 0.75rem 1.5rem;
   }
 }

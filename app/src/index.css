@@ -1,3 +1,6 @@
+@import './styles/tokens.css';
+@import './styles/layout.css';
+
 :root {
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   font-size: 16px;

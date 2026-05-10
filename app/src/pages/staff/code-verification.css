@@ -6,22 +6,7 @@
   gap: 1.25rem;
 }
 
-/* Mobile read-only warning (UXR-302): hidden on desktop, shown on tablet/mobile */
-.cv-mobile-warning {
-  display: none;
-  padding: 0.75rem 1rem;
-  background: #fffff0;
-  border: 1px solid #d69e2e;
-  border-radius: 0.6rem;
-  color: #744210;
-  font-size: 0.875rem;
-}
-
 @media (max-width: 1023px) {
-  .cv-mobile-warning {
-    display: block;
-  }
-
   .staff-desktop-content {
     /* Mobile: single column; actions are read-only per UXR-302 */
     grid-template-columns: 1fr;

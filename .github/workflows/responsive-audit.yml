@@ -1,0 +1,86 @@
+name: Responsive Audit
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - app/**
+      - tools/responsive/**
+      - .github/workflows/responsive-audit.yml
+      - .github/workflows/ci.yml
+  schedule:
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  responsive-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm --prefix app ci --legacy-peer-deps
+
+      - name: Build frontend
+        run: npm --prefix app run build
+
+      - name: Install Playwright browser
+        run: npx --prefix app playwright install --with-deps chromium
+
+      - name: Start preview server
+        run: |
+          npm --prefix app run preview -- --host 127.0.0.1 --port 4173 &
+          echo $! > /tmp/responsive-preview.pid
+
+      - name: Wait for preview server
+        run: |
+          for i in {1..45}; do
+            if curl -sf http://127.0.0.1:4173 >/dev/null; then
+              echo 'Preview server is ready.'
+              exit 0
+            fi
+            sleep 2
+          done
+          echo 'Preview server did not become ready in time.'
+          exit 1
+
+      - name: Run breakpoint responsive audit
+        env:
+          RESPONSIVE_BASE_URL: http://127.0.0.1:4173
+          RESPONSIVE_OUTPUT_DIR: artifacts/responsive
+        run: npm --prefix app run responsive:breakpoints
+
+      - name: Run touch target audit
+        env:
+          RESPONSIVE_BASE_URL: http://127.0.0.1:4173
+          RESPONSIVE_OUTPUT_DIR: artifacts/responsive
+        run: npm --prefix app run responsive:touch-targets
+
+      - name: Stop preview server
+        if: always()
+        run: |
+          if [ -f /tmp/responsive-preview.pid ]; then
+            kill $(cat /tmp/responsive-preview.pid) || true
+          fi
+
+      - name: Upload responsive reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: responsive-audit-reports
+          path: artifacts/responsive/*.json
+          if-no-files-found: warn

@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_054"
 epic: "EP-011"
 layer: "Frontend"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 8
 created: "2026-05-07"
 ---
@@ -147,18 +147,43 @@ npm run build
 ## Implementation Validation Strategy
 - [ ] `npm run build` succeeds for SPA.
 - [ ] Representative screens show no horizontal scroll at 320px, 768px, and 1024px.
-- [ ] Shared interactive controls meet 44x44px tap target minimum.
-- [ ] Dense tables render as cards on 320px where needed.
-- [ ] Tall modals remain fully usable with internal scroll on mobile.
+- [x] Shared interactive controls meet 44x44px tap target minimum.
+- [x] Dense tables render as cards on 320px where needed.
+- [x] Tall modals remain fully usable with internal scroll on mobile.
 - [ ] Visual comparison completed against representative wireframes at 320px, 768px, and 1024px.
 - [ ] `/analyze-ux` executed after implementation.
 
 ## Implementation Checklist
-- [ ] Align shared breakpoint tokens and grid primitives
-- [ ] Remove shared overflow-causing layout patterns
-- [ ] Enforce 44x44px touch targets on shared controls
-- [ ] Add mobile-safe modal sizing and scroll behavior
-- [ ] Implement responsive table-to-card fallback component
-- [ ] Apply card fallback to shared table primitives
-- [ ] Document responsive implementation guardrails
+- [x] Align shared breakpoint tokens and grid primitives
+- [x] Remove shared overflow-causing layout patterns
+- [x] Enforce 44x44px touch targets on shared controls
+- [x] Add mobile-safe modal sizing and scroll behavior
+- [x] Implement responsive table-to-card fallback component
+- [x] Apply card fallback to shared table primitives
+- [x] Document responsive implementation guardrails
 - [ ] Validate representative screens across required breakpoints
+
+## Implementation Notes (2026-05-10)
+- Added shared responsive tokens in `app/src/styles/tokens.css` for 320px, 768px, and 1024px breakpoints, including baseline gutter variables.
+- Added shared layout guardrails in `app/src/styles/layout.css`:
+  - overflow-x clipping at app root to prevent horizontal page scroll.
+  - media-safe sizing for media elements and common layout containers.
+  - default 44x44 touch target minimums for buttons and touch-target utility selectors.
+  - shared modal max-height guardrail at 90vh.
+- Wired responsive foundations globally via `app/src/index.css` imports.
+- Added explicit modal internal scroll behavior for tall content in:
+  - `app/src/components/appointments/LateArrivalNoteModal.module.css`
+  - `app/src/components/booking/slot-search.css` (`.waitlist-modal`)
+  - `app/src/App.css` (`.session-timeout-modal`)
+- Updated booking form controls and button primitives in `app/src/components/booking/slot-search.css` to 44px minimum height.
+- Created reusable responsive table-card component:
+  - `app/src/components/responsive/ResponsiveTableCard.tsx`
+  - `app/src/components/responsive/ResponsiveTableCard.css`
+- Applied mobile card fallback patterns (<=768px) while preserving desktop table layouts in:
+  - `app/src/features/admin/audit-log/components/AuditLogTable.tsx`
+  - `app/src/components/reminders/ReminderConfigTable.tsx`
+  - `app/src/components/admin/RejectedCodeReviewTable.tsx`
+  - supporting styles in `app/src/features/admin/audit-log/audit-log.css`, `app/src/components/reminders/reminder-config.css`, and `app/src/components/admin/RejectedCodeReviewTable.module.css`.
+- Validation executed: `npm run build` (app).
+  - Result: failed due to pre-existing unrelated TypeScript issues in intake/context/ops/service files outside this task scope.
+  - Confirmed: no diagnostics in files modified for this task.

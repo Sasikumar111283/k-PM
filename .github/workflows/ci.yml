@@ -134,6 +134,18 @@ jobs:
           A11Y_OUTPUT_DIR: artifacts/accessibility
         run: npm --prefix app run a11y:audit
 
+      - name: Run breakpoint responsive audit
+        env:
+          RESPONSIVE_BASE_URL: http://127.0.0.1:4173
+          RESPONSIVE_OUTPUT_DIR: artifacts/responsive
+        run: npm --prefix app run responsive:breakpoints
+
+      - name: Run touch target audit
+        env:
+          RESPONSIVE_BASE_URL: http://127.0.0.1:4173
+          RESPONSIVE_OUTPUT_DIR: artifacts/responsive
+        run: npm --prefix app run responsive:touch-targets
+
       - name: Stop preview server
         if: always()
         run: |
@@ -147,6 +159,14 @@ jobs:
         with:
           name: accessibility-audit-report
           path: artifacts/accessibility/screen-audit-report.json
+          if-no-files-found: warn
+
+      - name: Upload responsive reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: responsive-audit-reports
+          path: artifacts/responsive/*.json
           if-no-files-found: warn
 
       - name: Secret scan

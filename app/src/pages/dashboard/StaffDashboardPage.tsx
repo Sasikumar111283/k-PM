@@ -11,6 +11,7 @@ import { useStaffQueue } from '../../context/StaffQueueContext'
 import { StaffDashboardProvider, useStaffDashboard } from '../../context/StaffDashboardContext'
 import RiskLevelBadge from '../../components/staff/RiskLevelBadge'
 import ErrorBanner from '../../components/common/ErrorBanner'
+import DesktopRecommendedNotice from '../../components/responsive/DesktopRecommendedNotice'
 import '../booking/slot-search.css'
 import './staff-dashboard.css'
 
@@ -71,6 +72,11 @@ function StaffDashboardPageContent() {
           <p>Appointment management with risk indicators (SCR-013)</p>
         </div>
       </header>
+
+      <DesktopRecommendedNotice
+        heading="Desktop recommended."
+        details="This dashboard is optimized for larger screens. Tablet mode remains available with compact table controls."
+      />
 
       {/* Non-blocking refresh error banner */}
       {error && (

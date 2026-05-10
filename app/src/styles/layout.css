@@ -1,0 +1,65 @@
+body,
+#root {
+  overflow-x: clip;
+}
+
+main,
+section,
+article,
+aside,
+header,
+footer,
+nav,
+div {
+  min-width: 0;
+}
+
+img,
+svg,
+video,
+canvas,
+iframe {
+  max-width: 100%;
+  height: auto;
+}
+
+.app-layout,
+.public-layout {
+  width: 100%;
+}
+
+.role-content {
+  width: min(100%, var(--layout-content-max));
+  margin: 0 auto;
+  padding: 24px var(--layout-gutter-inline);
+}
+
+button,
+[role='button'],
+input[type='button'],
+input[type='submit'],
+input[type='reset'],
+a.touch-target,
+.touch-target {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.session-timeout-modal,
+.waitlist-modal,
+.admin-modal,
+.queue-modal,
+.modal-focus-trap,
+[role='dialog'] {
+  max-height: 90vh;
+}
+
+@media (max-width: 767px) {
+  .public-header {
+    padding: 0 var(--layout-gutter-inline);
+  }
+
+  .role-content {
+    padding: 16px var(--layout-gutter-inline);
+  }
+}

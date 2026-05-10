@@ -11,7 +11,10 @@
     "preview": "vite preview",
     "a11y:contrast": "node ../tools/accessibility/check-color-contrast.mjs",
     "a11y:audit": "node ../tools/accessibility/run-screen-audit.mjs",
-    "a11y:ci": "npm run a11y:contrast && npm run a11y:audit"
+    "a11y:ci": "npm run a11y:contrast && npm run a11y:audit",
+    "responsive:breakpoints": "node ../tools/responsive/run-breakpoint-audit.mjs",
+    "responsive:touch-targets": "node ../tools/responsive/check-touch-targets.mjs",
+    "responsive:ci": "npm run responsive:breakpoints && npm run responsive:touch-targets"
   },
   "dependencies": {
     "dompurify": "^3.2.6",
