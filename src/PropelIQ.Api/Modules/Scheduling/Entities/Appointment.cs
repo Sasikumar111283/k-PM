@@ -17,6 +17,8 @@ public class Appointment
 
     public AppointmentType AppointmentType { get; set; }
     public AppointmentStatus Status { get; set; } = AppointmentStatus.Draft;
+    public DateTime? ArrivedAt { get; set; }
+    public string? LateArrivalNote { get; set; }
 
     // AI-predicted no-show probability 0.0000–1.0000 (EP-006); null until scoring runs
     public decimal? NoShowRiskScore { get; set; }

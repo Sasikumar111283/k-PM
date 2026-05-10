@@ -17,6 +17,7 @@ public static class SchedulingModule
     {
         services.AddScoped<ISlotSearchService, SlotSearchService>();
         services.AddScoped<ISlotAvailabilityCacheService, SlotAvailabilityCacheService>();
+        services.AddScoped<IAppointmentArrivalService, AppointmentArrivalService>();
         services.AddScoped<IAppointmentDetailService, AppointmentDetailService>();
         services.AddScoped<IAppointmentLifecycleService, AppointmentLifecycleService>();
         services.AddScoped<IBookingService, BookingService>();

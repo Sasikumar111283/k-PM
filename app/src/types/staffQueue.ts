@@ -6,6 +6,9 @@ export interface SameDayQueueItem {
   patientId: string
   patientName: string
   appointmentType: string
+  status: string
+  arrivedAtUtc: string | null
+  lateArrivalNote: string | null
   queuePosition: number
   createdAtUtc: string
 }

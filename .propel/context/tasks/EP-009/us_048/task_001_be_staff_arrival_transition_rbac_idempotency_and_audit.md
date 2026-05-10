@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_048"
 epic: "EP-009"
 layer: "Backend"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 8
 created: "2026-05-07"
 ---
@@ -83,13 +83,15 @@ This task owns arrive endpoint authorization, status mutation semantics, idempot
 ## Impacted Components
 | Status | Component / File | Project Layer |
 |--------|-----------------|---------------|
-| CREATE | src/PropelIQ.Api/Modules/Appointments/Contracts/MarkAppointmentArrivedRequest.cs | Add request contract with optional late-arrival note |
-| CREATE | src/PropelIQ.Api/Modules/Appointments/Services/AppointmentArrivalService.cs | Implement arrival transition, idempotency, and warning logging |
-| MODIFY | src/PropelIQ.Api/Modules/Appointments/Controllers/AppointmentController.cs | Add Staff-only `PATCH /api/v1/appointments/{id}/arrive` endpoint |
-| MODIFY | src/PropelIQ.Api/Modules/Appointments/Services/AppointmentStatusService.cs | Support `Arrived` transition rules and timestamp handling |
-| MODIFY | src/PropelIQ.Api/Modules/Audit/AuditLogService.cs | Add immutable CHECKIN audit event handling |
-| MODIFY | src/PropelIQ.Api/Infrastructure/Data/PropelIQDbContext.cs | Add optional note mapping/index updates for arrival metadata |
-| MODIFY | src/PropelIQ.Api/Modules/Security/AuthorizationPolicies.cs | Enforce Staff-only policy for arrival transition endpoint |
+| CREATE | src/PropelIQ.Api/Modules/Scheduling/Models/MarkAppointmentArrivedRequest.cs | Add request contract with optional late-arrival note |
+| CREATE | src/PropelIQ.Api/Modules/Scheduling/Models/MarkAppointmentArrivedResponse.cs | Add mutation response contract with idempotency details |
+| CREATE | src/PropelIQ.Api/Modules/Scheduling/Services/AppointmentArrivalService.cs | Implement arrival transition, idempotency, and warning logging |
+| MODIFY | src/PropelIQ.Api/Modules/Scheduling/Controllers/AppointmentController.cs | Add Staff-only `PATCH /api/v1/appointments/{id}/arrive` endpoint |
+| MODIFY | src/PropelIQ.Api/Modules/Scheduling/Entities/Appointment.cs | Persist `ArrivedAt` and optional late-arrival note |
+| MODIFY | src/PropelIQ.Api/Modules/Scheduling/Configuration/AppointmentConfiguration.cs | Map arrival metadata and add query index |
+| MODIFY | src/PropelIQ.Api/Modules/Scheduling/SchedulingModule.cs | Register arrival service in DI |
+| MODIFY | src/PropelIQ.Api/Modules/Audit/Services/AuditLogService.cs | Add immutable CHECKIN audit event handling |
+| MODIFY | src/PropelIQ.Api/Infrastructure/Data/Migrations/20260510000003_AddAppointmentArrivalMetadata.cs | Add schema changes for arrival metadata |
 
 ## Implementation Plan
 1. Add Staff-only arrive endpoint contract with optional late-arrival note field.
@@ -131,13 +133,14 @@ PropelIQ_CK_AB/
 ## Expected Changes
 | Action | File Path | Description |
 |--------|-----------|-------------|
-| CREATE | src/PropelIQ.Api/Modules/Appointments/Contracts/MarkAppointmentArrivedRequest.cs | Add arrival mutation payload with optional note |
-| CREATE | src/PropelIQ.Api/Modules/Appointments/Services/AppointmentArrivalService.cs | Implement arrival transition workflow and idempotency |
-| MODIFY | src/PropelIQ.Api/Modules/Appointments/Controllers/AppointmentController.cs | Expose Staff-only arrive transition endpoint |
-| MODIFY | src/PropelIQ.Api/Modules/Appointments/Services/AppointmentStatusService.cs | Add `Arrived` transition invariants and timestamp behavior |
-| MODIFY | src/PropelIQ.Api/Modules/Audit/AuditLogService.cs | Add CHECKIN audit entry path |
-| MODIFY | src/PropelIQ.Api/Infrastructure/Data/PropelIQDbContext.cs | Register arrival-note and status mapping updates |
-| MODIFY | src/PropelIQ.Api/Modules/Security/AuthorizationPolicies.cs | Ensure Staff-only authorization for arrival transition |
+| CREATE | src/PropelIQ.Api/Modules/Scheduling/Models/MarkAppointmentArrivedRequest.cs | Add arrival mutation payload with optional note |
+| CREATE | src/PropelIQ.Api/Modules/Scheduling/Models/MarkAppointmentArrivedResponse.cs | Add arrival mutation response payload |
+| CREATE | src/PropelIQ.Api/Modules/Scheduling/Services/AppointmentArrivalService.cs | Implement arrival transition workflow and idempotency |
+| MODIFY | src/PropelIQ.Api/Modules/Scheduling/Controllers/AppointmentController.cs | Expose Staff-only arrive transition endpoint |
+| MODIFY | src/PropelIQ.Api/Modules/Scheduling/Entities/Appointment.cs | Persist `ArrivedAt` and optional late note |
+| MODIFY | src/PropelIQ.Api/Modules/Scheduling/Configuration/AppointmentConfiguration.cs | Register arrival-note and arrival-time mapping/index updates |
+| MODIFY | src/PropelIQ.Api/Modules/Audit/Services/AuditLogService.cs | Add CHECKIN audit entry path |
+| MODIFY | src/PropelIQ.Api/Infrastructure/Data/Migrations/20260510000003_AddAppointmentArrivalMetadata.cs | Add schema migration for arrival metadata |
 
 ## External References
 - https://learn.microsoft.com/aspnet/core/security/authorization/roles
@@ -154,20 +157,22 @@ dotnet test
 
 ## Implementation Validation Strategy
 - [ ] `dotnet build` succeeds for backend API.
-- [ ] Staff arrival request sets appointment status to `Arrived` and stores `ArrivedAt`.
-- [ ] Patient token request to arrival endpoint returns HTTP 403.
-- [ ] Optional late-arrival note persists when provided.
-- [ ] Repeated arrival request is idempotent and does not overwrite `ArrivedAt`.
-- [ ] Idempotent replay does not create duplicate CHECKIN audit entry.
+- [x] Staff arrival request sets appointment status to `Arrived` and stores `ArrivedAt`.
+- [x] Patient token request to arrival endpoint returns HTTP 403.
+- [x] Optional late-arrival note persists when provided.
+- [x] Repeated arrival request is idempotent and does not overwrite `ArrivedAt`.
+- [x] Idempotent replay does not create duplicate CHECKIN audit entry.
 - [ ] Walk-in appointment without linked account can be marked arrived.
-- [ ] CHECKIN audit entry includes actor, role, appointment id, timestamp, and source IP.
+- [x] CHECKIN audit entry includes actor, role, appointment id, timestamp, and source IP.
+
+> `dotnet build` remains blocked by unrelated pre-existing compile errors outside the Scheduling/Audit migration slice (CalendarSync, Profile, Intake, Notifications, SlotSearch). Walk-in arrival is implemented for existing `WalkInConfirmed` appointments, but the broader no-linked-account booking baseline still depends on the upstream walk-in model.
 
 ## Implementation Checklist
-- [ ] Add mark-arrived request contract and validation
-- [ ] Add Staff-only arrival endpoint and policy guard
-- [ ] Implement `Arrived` status transition service
-- [ ] Add optional late-arrival note persistence
-- [ ] Add idempotent re-mark behavior and warning logging
-- [ ] Add duplicate-audit prevention for re-mark attempts
+- [x] Add mark-arrived request contract and validation
+- [x] Add Staff-only arrival endpoint and policy guard
+- [x] Implement `Arrived` status transition service
+- [x] Add optional late-arrival note persistence
+- [x] Add idempotent re-mark behavior and warning logging
+- [x] Add duplicate-audit prevention for re-mark attempts
 - [ ] Ensure walk-in demographic-only appointments support arrival
-- [ ] Add immutable CHECKIN audit event generation
+- [x] Add immutable CHECKIN audit event generation

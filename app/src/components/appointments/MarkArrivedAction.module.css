@@ -1,0 +1,21 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+}
+
+.helper {
+  margin: 0;
+  color: #4a5568;
+  font-size: 0.85rem;
+  max-width: 34ch;
+}
+
+.helperBlocked {
+  color: #9b2c2c;
+}
+
+.helperLate {
+  color: #744210;
+}

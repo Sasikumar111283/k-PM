@@ -3,6 +3,7 @@ import ToastHost, { type ToastItem } from '../../components/common/ToastHost'
 import ErrorBanner from '../../components/common/ErrorBanner'
 import { KeyboardReorderListbox } from '../../components/queue/KeyboardReorderListbox'
 import { QueueRemoveConfirmModal } from '../../components/queue/QueueRemoveConfirmModal'
+import AppointmentStatusBadge from '../../components/appointments/AppointmentStatusBadge'
 import { useAuthSession } from '../../context/AuthSessionContext'
 import { useStaffQueue } from '../../context/StaffQueueContext'
 import '../../components/booking/slot-search.css'
@@ -31,6 +32,7 @@ export default function SameDayQueuePage() {
     loadQueue,
     reorderQueueItem,
     removeQueueItem,
+    markQueueItemArrived,
     clearQueueError,
     clearQueueAnnouncement,
   } = useStaffQueue()
@@ -151,6 +153,24 @@ export default function SameDayQueuePage() {
     [accessToken, pushToast, removeQueueItem],
   )
 
+  const handleMarkArrived = useCallback(
+    async (item: SameDayQueueItem, lateArrivalNote?: string) => {
+      if (!accessToken) {
+        return false
+      }
+
+      const result = await markQueueItemArrived(accessToken, item, lateArrivalNote)
+
+      if (!result.ok) {
+        return false
+      }
+
+      pushToast(result.noOp ? 'info' : 'success', result.message)
+      return true
+    },
+    [accessToken, markQueueItemArrived, pushToast],
+  )
+
   const emptyState = useMemo(() => {
     if (isQueueLoading) {
       return null
@@ -219,6 +239,8 @@ export default function SameDayQueuePage() {
           onSelect={setSelectedQueueEntryId}
           onMove={handleMove}
           onRequestRemove={(item) => setPendingRemove(item)}
+          onMarkArrived={handleMarkArrived}
+          currentUserRole={session?.role}
           disabled={isQueueMutating}
         />
       )}
@@ -232,6 +254,9 @@ export default function SameDayQueuePage() {
                 <strong>
                   {item.queuePosition}. {item.patientName}
                 </strong>
+                <div className="same-day-queue-mobile-status">
+                  <AppointmentStatusBadge status={item.status} />
+                </div>
                 <span>{item.appointmentType}</span>
               </li>
             ))}

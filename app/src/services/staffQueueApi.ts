@@ -73,7 +73,14 @@ export async function getSameDayQueue(
 
     return {
       ok: true,
-      data: Array.isArray(payload) ? payload : [],
+      data: Array.isArray(payload)
+        ? payload.map((item) => ({
+            ...item,
+            status: 'Confirmed',
+            arrivedAtUtc: null,
+            lateArrivalNote: null,
+          }))
+        : [],
     }
   } catch {
     return {

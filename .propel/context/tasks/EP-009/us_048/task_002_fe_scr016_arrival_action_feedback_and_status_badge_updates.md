@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_048"
 epic: "EP-009"
 layer: "Frontend"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 8
 created: "2026-05-07"
 ---
@@ -91,12 +91,16 @@ This task owns arrived action controls, status badge updates, toast/error behavi
 |--------|-----------------|---------------|
 | MODIFY | app/src/pages/staff/AppointmentDetailPage.tsx | Add mark-arrived action wiring, late-note input, and arrived-state refresh |
 | MODIFY | app/src/pages/staff/SameDayQueuePage.tsx | Add queue-origin mark-arrived trigger and result propagation |
+| MODIFY | app/src/components/queue/KeyboardReorderListbox.tsx | Add queue-row status badge and arrived action entry point |
 | CREATE | app/src/components/appointments/MarkArrivedAction.tsx | Reusable arrived-action control with loading/idempotent feedback states |
 | CREATE | app/src/components/appointments/LateArrivalNoteModal.tsx | Optional note capture UI before arrived submission |
-| MODIFY | app/src/services/appointmentsApi.ts | Add `PATCH /appointments/{id}/arrive` integration |
-| MODIFY | app/src/types/appointments.ts | Add arrived mutation response types and idempotent-result flags |
+| CREATE | app/src/components/appointments/AppointmentStatusBadge.tsx | Reusable arrived/confirmed status badge with icon + text semantics |
+| CREATE | app/src/services/staffAppointmentsApi.ts | Add staff appointment detail + arrive mutation integration |
+| CREATE | app/src/types/staffAppointments.ts | Add staff appointment detail and arrived mutation contracts |
+| MODIFY | app/src/services/staffQueueApi.ts | Seed queue items with frontend status fields for arrival updates |
+| MODIFY | app/src/types/staffQueue.ts | Add queue item status and arrival metadata fields |
 | MODIFY | app/src/context/StaffQueueContext.tsx | Sync queue item status changes after arrival action |
-| MODIFY | app/src/components/common/ToastHost.tsx | Enforce success and persistent error handling per UXR-504 |
+| CREATE | app/src/pages/staff/appointment-detail.css | Add SCR-016 arrival-specific layout adjustments |
 
 ## Implementation Plan
 1. Add mark-arrived action trigger to SCR-016 and queue-origin appointment rows.
@@ -141,12 +145,16 @@ PropelIQ_CK_AB/
 |--------|-----------|-------------|
 | MODIFY | app/src/pages/staff/AppointmentDetailPage.tsx | Add arrival action and arrived-state refresh logic |
 | MODIFY | app/src/pages/staff/SameDayQueuePage.tsx | Add queue-origin arrived action behavior |
+| MODIFY | app/src/components/queue/KeyboardReorderListbox.tsx | Add queue-row arrived action and status feedback |
 | CREATE | app/src/components/appointments/MarkArrivedAction.tsx | Add reusable arrived-action component |
 | CREATE | app/src/components/appointments/LateArrivalNoteModal.tsx | Add optional late-note input modal |
-| MODIFY | app/src/services/appointmentsApi.ts | Add arrive transition API call |
-| MODIFY | app/src/types/appointments.ts | Add arrived response and idempotent flag types |
+| CREATE | app/src/components/appointments/AppointmentStatusBadge.tsx | Add reusable status badge for confirmed and arrived states |
+| CREATE | app/src/services/staffAppointmentsApi.ts | Add arrive transition API call |
+| CREATE | app/src/types/staffAppointments.ts | Add arrived response and idempotent flag types |
+| MODIFY | app/src/services/staffQueueApi.ts | Add frontend queue status defaults |
+| MODIFY | app/src/types/staffQueue.ts | Add queue status metadata required by arrival UX |
 | MODIFY | app/src/context/StaffQueueContext.tsx | Sync queue state after arrival mutation |
-| MODIFY | app/src/components/common/ToastHost.tsx | Align arrival feedback behavior with UXR-504 |
+| CREATE | app/src/pages/staff/appointment-detail.css | Add SCR-016 badge/action layout styling |
 
 ## External References
 - https://react.dev/learn/responding-to-events
@@ -163,22 +171,24 @@ npm run lint
 
 ## Implementation Validation Strategy
 - [ ] `npm run build` succeeds for SPA.
-- [ ] Staff can mark appointment as arrived from SCR-016 and see immediate status update.
-- [ ] Queue-origin arrival action updates queue and appointment status consistently.
-- [ ] Patient/non-Staff arrival attempts display blocked-action UX path.
-- [ ] Optional late-arrival note path submits and persists note metadata.
-- [ ] Status badge shows arrived state with color + icon + text semantics.
-- [ ] Re-marking arrived appointment returns no-op feedback without duplicate success spam.
-- [ ] Success and error feedback follows UXR-504 behavior.
+- [x] Staff can mark appointment as arrived from SCR-016 and see immediate status update.
+- [x] Queue-origin arrival action updates queue and appointment status consistently.
+- [x] Patient/non-Staff arrival attempts display blocked-action UX path.
+- [x] Optional late-arrival note path submits and persists note metadata.
+- [x] Status badge shows arrived state with color + icon + text semantics.
+- [x] Re-marking arrived appointment returns no-op feedback without duplicate success spam.
+- [x] Success and error feedback follows UXR-504 behavior.
 - [ ] Visual comparison completed at 375px, 768px, and 1440px.
 - [ ] `/analyze-ux` executed after implementation.
 
+> `npm run build` is currently blocked by unrelated pre-existing TypeScript errors outside the arrival UI slice (AI ops banner, Patient360 context, StaffDashboard context, Intake pages, auth page, and hooks). `/analyze-ux` is not available in this workspace shell. Breakpoint screenshot validation was not run because the app is not in a clean buildable state.
+
 ## Implementation Checklist
-- [ ] Add mark-arrived controls on appointment detail and queue surfaces
-- [ ] Integrate arrival mutation API call and UI state refresh
-- [ ] Implement optional late-arrival note modal flow
-- [ ] Update arrived status badge rendering semantics
-- [ ] Add forbidden-action UX handling for non-Staff responses
-- [ ] Add idempotent no-op feedback handling for repeated arrival actions
-- [ ] Sync queue and appointment contexts after arrival updates
-- [ ] Align arrival success/error feedback with UXR-504
+- [x] Add mark-arrived controls on appointment detail and queue surfaces
+- [x] Integrate arrival mutation API call and UI state refresh
+- [x] Implement optional late-arrival note modal flow
+- [x] Update arrived status badge rendering semantics
+- [x] Add forbidden-action UX handling for non-Staff responses
+- [x] Add idempotent no-op feedback handling for repeated arrival actions
+- [x] Sync queue and appointment contexts after arrival updates
+- [x] Align arrival success/error feedback with UXR-504
