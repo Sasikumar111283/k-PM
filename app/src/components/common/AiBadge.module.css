@@ -1,4 +1,4 @@
-.ai-badge {
+﻿.ai-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -13,32 +13,33 @@
 
 .variant-ai-unconfirmed,
 .variant-ai-suggested {
-  color: #2b6cb0;
-  background: #ebf8ff;
-  border-color: #2b6cb0;
+  color: var(--color-semantic-info);
+  background: var(--color-semantic-info-bg);
+  border-color: var(--color-semantic-info);
 }
 
 .variant-confirmed {
-  color: #2f855a;
-  background: #f0fff4;
-  border-color: #2f855a;
+  color: var(--color-brand-accent);
+  background: var(--color-semantic-success-bg);
+  border-color: var(--color-brand-accent);
 }
 
 .variant-unreviewed,
 .variant-pending-review {
-  color: #4a5568;
-  background: #edf2f7;
-  border-color: #718096;
+  color: var(--color-neutral-700);
+  background: var(--color-neutral-150);
+  border-color: var(--color-neutral-500);
 }
 
 .variant-dedup-pending {
-  color: #744210;
-  background: #fffff0;
-  border-color: #d69e2e;
+  color: var(--color-warning-text);
+  background: var(--color-semantic-warning-bg);
+  border-color: var(--color-semantic-warning);
 }
 
 .variant-canonical {
-  color: #1e3a5f;
-  background: #ebf8ff;
-  border-color: #1e3a5f;
+  color: var(--color-brand-primary);
+  background: var(--color-semantic-info-bg);
+  border-color: var(--color-brand-primary);
 }
+

@@ -1,4 +1,4 @@
-.badge {
+﻿.badge {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -16,32 +16,32 @@
 }
 
 .confirmed {
-  background: #ebf8ff;
-  border-color: #bee3f8;
-  color: #2b6cb0;
+  background: var(--color-semantic-info-bg);
+  border-color: var(--color-info-200);
+  color: var(--color-semantic-info);
 }
 
 .arrived {
-  background: #f0fff4;
-  border-color: #9ae6b4;
-  color: #276749;
+  background: var(--color-semantic-success-bg);
+  border-color: var(--color-success-300);
+  color: var(--color-success-700);
 }
 
 .completed {
-  background: #edf2f7;
-  border-color: #cbd5e0;
-  color: #2d3748;
+  background: var(--color-neutral-150);
+  border-color: var(--color-neutral-300);
+  color: var(--color-neutral-800);
 }
 
 .cancelled {
-  background: #fff5f5;
-  border-color: #feb2b2;
-  color: #9b2c2c;
+  background: var(--color-semantic-critical-bg);
+  border-color: var(--color-critical-200);
+  color: var(--color-critical-700);
 }
 
 .draft,
 .unknown {
-  background: #f7fafc;
-  border-color: #cbd5e0;
-  color: #4a5568;
+  background: var(--color-neutral-100);
+  border-color: var(--color-neutral-300);
+  color: var(--color-neutral-700);
 }

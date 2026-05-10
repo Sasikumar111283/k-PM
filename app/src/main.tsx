@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
+import '@fontsource-variable/inter/wght.css'
 import { AuthSessionProvider } from './context/AuthSessionContext'
 import { BookingProvider } from './context/BookingContext'
 import { NotificationProvider } from './context/NotificationContext'

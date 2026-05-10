@@ -1,4 +1,4 @@
-.overlay {
+﻿.overlay {
   position: fixed;
   inset: 0;
   z-index: 980;
@@ -11,9 +11,9 @@
 
 .dialog {
   width: min(100%, 34rem);
-  border: 1px solid #cbd5e0;
+  border: 1px solid var(--color-neutral-300);
   border-radius: 0.85rem;
-  background: #ffffff;
+  background: var(--color-neutral-white);
   padding: 1rem;
   box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
   max-height: 90vh;
@@ -29,7 +29,7 @@
 
 .title {
   margin: 0;
-  color: #1e3a5f;
+  color: var(--color-brand-primary);
   font-size: 1.15rem;
 }
 
@@ -37,15 +37,15 @@
 .description,
 .fieldHint {
   margin: 0;
-  color: #4a5568;
+  color: var(--color-neutral-700);
   font-size: 0.9rem;
 }
 
 .lateNotice {
-  border-left: 4px solid #d69e2e;
+  border-left: 4px solid var(--color-semantic-warning);
   border-radius: 0.5rem;
-  background: #fffff0;
-  color: #744210;
+  background: var(--color-semantic-warning-bg);
+  color: var(--color-warning-text);
   padding: 0.75rem 0.9rem;
   margin-bottom: 0.85rem;
 }
@@ -57,7 +57,7 @@
 }
 
 .label {
-  color: #4a5568;
+  color: var(--color-neutral-700);
   font-size: 0.9rem;
   font-weight: 700;
 }
@@ -65,15 +65,15 @@
 .textarea {
   min-height: 7rem;
   resize: vertical;
-  border: 1px solid #cbd5e0;
+  border: 1px solid var(--color-neutral-300);
   border-radius: 0.65rem;
   padding: 0.75rem;
   font: inherit;
-  color: #1a202c;
+  color: var(--color-neutral-900);
 }
 
 .textarea:focus {
-  outline: 2px solid #2c5282;
+  outline: 2px solid var(--color-brand-primary-light);
   outline-offset: 2px;
 }
 

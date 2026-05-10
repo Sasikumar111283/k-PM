@@ -1,4 +1,4 @@
-/**
+﻿/**
  * AI Pipeline Alert Banner
  * 
  * Persistent operational alert banner displayed when AI circuit breaker opens.
@@ -85,7 +85,7 @@ export const AiPipelineAlertBanner: React.FC<AiPipelineAlertBannerProps> = ({
         aria-atomic="true"
       >
         <div className="alert-icon">
-          {uiStatus.alertData.severity === "critical" ? "⛔" : "ℹ"}
+          {uiStatus.alertData.severity === "critical" ? "â›”" : "â„¹"}
         </div>
 
         <div className="alert-content">
@@ -106,7 +106,7 @@ export const AiPipelineAlertBanner: React.FC<AiPipelineAlertBannerProps> = ({
           {errorMessage && (
             <div className="alert-error-message">
               <span style={{ fontSize: "12px", opacity: 0.8 }}>
-                ⚠️ {errorMessage}
+                âš ï¸ {errorMessage}
               </span>
             </div>
           )}
@@ -148,14 +148,14 @@ export const AiPipelineAlertBanner: React.FC<AiPipelineAlertBannerProps> = ({
           padding: var(--space-4);
           border-radius: var(--radius-base);
           border-left: 4px solid;
-          background: var(--color-critical-bg, #FFF5F5);
-          border-color: var(--color-critical, #C53030);
+          background: var(--color-critical-bg, var(--color-semantic-critical-bg));
+          border-color: var(--color-critical, var(--color-semantic-critical));
           margin-bottom: var(--space-4);
         }
 
         .ai-pipeline-alert-banner.alert-info {
-          background: var(--color-info-bg, #EBF8FF);
-          border-color: var(--color-info, #2B6CB0);
+          background: var(--color-info-bg, var(--color-semantic-info-bg));
+          border-color: var(--color-info, var(--color-semantic-info));
         }
 
         .ai-pipeline-alert-banner .alert-icon {
@@ -172,19 +172,19 @@ export const AiPipelineAlertBanner: React.FC<AiPipelineAlertBannerProps> = ({
         .ai-pipeline-alert-banner .alert-title {
           font-size: 14px;
           font-weight: 600;
-          color: var(--color-neutral-900, #1A202C);
+          color: var(--color-neutral-900, var(--color-neutral-900));
           margin-bottom: var(--space-1);
         }
 
         .ai-pipeline-alert-banner .alert-message {
           font-size: 14px;
-          color: var(--color-neutral-700, #4A5568);
+          color: var(--color-neutral-700, var(--color-neutral-700));
           line-height: 1.5;
         }
 
         .ai-pipeline-alert-banner .alert-meta {
           font-size: 12px;
-          color: var(--color-neutral-500, #718096);
+          color: var(--color-neutral-500, var(--color-neutral-500));
           margin-top: var(--space-2);
           font-style: italic;
         }
@@ -194,7 +194,7 @@ export const AiPipelineAlertBanner: React.FC<AiPipelineAlertBannerProps> = ({
           padding: var(--space-2);
           background: rgba(0, 0, 0, 0.05);
           border-radius: 4px;
-          color: var(--color-critical, #C53030);
+          color: var(--color-critical, var(--color-semantic-critical));
         }
 
         .ai-pipeline-alert-banner .alert-actions {
@@ -205,9 +205,9 @@ export const AiPipelineAlertBanner: React.FC<AiPipelineAlertBannerProps> = ({
         }
 
         .ai-pipeline-alert-banner .alert-action-acknowledge {
-          background: var(--color-neutral-white, #FFFFFF);
-          color: var(--color-neutral-900, #1A202C);
-          border: 1px solid var(--color-neutral-300, #CBD5E0);
+          background: var(--color-neutral-white, var(--color-neutral-white));
+          color: var(--color-neutral-900, var(--color-neutral-900));
+          border: 1px solid var(--color-neutral-300, var(--color-neutral-300));
           padding: 6px 12px;
           font-size: 12px;
           font-weight: 500;
@@ -217,8 +217,8 @@ export const AiPipelineAlertBanner: React.FC<AiPipelineAlertBannerProps> = ({
         }
 
         .ai-pipeline-alert-banner .alert-action-acknowledge:hover:not(:disabled) {
-          background: var(--color-neutral-100, #F7FAFC);
-          border-color: var(--color-neutral-500, #718096);
+          background: var(--color-neutral-100, var(--color-neutral-100));
+          border-color: var(--color-neutral-500, var(--color-neutral-500));
         }
 
         .ai-pipeline-alert-banner .alert-action-acknowledge:disabled,
@@ -259,3 +259,4 @@ export const AiPipelineAlertBanner: React.FC<AiPipelineAlertBannerProps> = ({
 };
 
 export default AiPipelineAlertBanner;
+

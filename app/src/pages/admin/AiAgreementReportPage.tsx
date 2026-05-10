@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react'
+﻿import { useCallback, useEffect, useState } from 'react'
 import { useAuthSession } from '../../context/AuthSessionContext'
+import { useMinimumSkeletonDisplay } from '../../hooks/useMinimumSkeletonDisplay'
 import { getAgreementRateDashboard } from '../../services/clinicalCodeSuggestionApi'
 import type { AgreementRateDashboardResponse } from '../../types/clinicalCodeSuggestion'
 import AgreementRateMetricCard from '../../components/admin/AgreementRateMetricCard'
@@ -9,7 +10,7 @@ import '../../styles/accessibility.css'
 import styles from './AiAgreementReportPage.module.css'
 
 /**
- * SCR-023 — AI Code Suggestion Agreement Rate Report (Admin only).
+ * SCR-023 â€” AI Code Suggestion Agreement Rate Report (Admin only).
  *
  * Layout:
  *   1. Overall agreement metric card with threshold severity (AC-4, UXR-205)
@@ -17,7 +18,7 @@ import styles from './AiAgreementReportPage.module.css'
  *   3. Per-provider agreement rate table with confidence bars (AC-3)
  *   4. Recently rejected codes table (AC-3)
  *
- * States: loading (skeleton) · data · no-data · error
+ * States: loading (skeleton) Â· data Â· no-data Â· error
  */
 export default function AiAgreementReportPage() {
   const { session } = useAuthSession()
@@ -25,6 +26,7 @@ export default function AiAgreementReportPage() {
   const [data, setData] = useState<AgreementRateDashboardResponse | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const showLoadingSkeleton = useMinimumSkeletonDisplay(isLoading)
 
   const fetchDashboard = useCallback(async () => {
     if (!session?.accessToken) {
@@ -62,14 +64,14 @@ export default function AiAgreementReportPage() {
     }
   }
 
-  // ── Loading skeleton ────────────────────────────────────────────────────────
-  if (isLoading) {
+  // â”€â”€ Loading skeleton â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  if (showLoadingSkeleton) {
     return (
       <div className={styles['page']}>
         <div className={styles['page-header']}>
           <div>
             <h1 className={styles['page-title']}>AI Code Suggestion Report</h1>
-            <p className={styles['page-subtitle']}>Loading agreement rate data…</p>
+            <p className={styles['page-subtitle']}>Loading agreement rate dataâ€¦</p>
           </div>
         </div>
         <div className={styles['metric-grid']} aria-busy="true" aria-label="Loading dashboard">
@@ -83,7 +85,7 @@ export default function AiAgreementReportPage() {
     )
   }
 
-  // ── Error state ─────────────────────────────────────────────────────────────
+  // â”€â”€ Error state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   if (error) {
     return (
       <div className={styles['page']}>
@@ -95,7 +97,7 @@ export default function AiAgreementReportPage() {
     )
   }
 
-  // ── No-data state ───────────────────────────────────────────────────────────
+  // â”€â”€ No-data state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   if (!data || data.totalSessionCount === 0) {
     return (
       <div className={styles['page']}>
@@ -103,12 +105,12 @@ export default function AiAgreementReportPage() {
           <div>
             <h1 className={styles['page-title']}>AI Code Suggestion Report</h1>
             <p className={styles['page-subtitle']}>
-              Provider–AI agreement rates, code accuracy trends, and suggestion volumes.
+              Providerâ€“AI agreement rates, code accuracy trends, and suggestion volumes.
             </p>
           </div>
         </div>
         <div className={styles['no-sessions']}>
-          <span className={styles['no-sessions-icon']} aria-hidden="true">📊</span>
+          <span className={styles['no-sessions-icon']} aria-hidden="true">ðŸ“Š</span>
           <p className={styles['no-sessions-title']}>No session data yet</p>
           <p className={styles['no-sessions-text']}>
             Agreement rate metrics will appear here once providers review AI-generated code
@@ -119,7 +121,7 @@ export default function AiAgreementReportPage() {
     )
   }
 
-  // ── Data state ──────────────────────────────────────────────────────────────
+  // â”€â”€ Data state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const completedSessions = data.sessions.filter((s) => s.isComplete).length
   const totalReviewed =
     data.actionBreakdown.acceptedCount +
@@ -133,7 +135,7 @@ export default function AiAgreementReportPage() {
         <div>
           <h1 className={styles['page-title']}>AI Code Suggestion Report</h1>
           <p className={styles['page-subtitle']}>
-            Provider–AI agreement rates, code accuracy trends, and suggestion volumes.
+            Providerâ€“AI agreement rates, code accuracy trends, and suggestion volumes.
           </p>
         </div>
       </div>
@@ -156,7 +158,7 @@ export default function AiAgreementReportPage() {
               fontWeight: 700,
               textTransform: 'uppercase',
               letterSpacing: '0.04em',
-              color: '#718096',
+              color: 'var(--color-neutral-500)',
             }}
           >
             Suggestions Reviewed
@@ -165,14 +167,14 @@ export default function AiAgreementReportPage() {
             style={{
               fontSize: '2.5rem',
               fontWeight: 800,
-              color: '#2d3748',
+              color: 'var(--color-neutral-800)',
               lineHeight: 1,
               margin: '0.5rem 0',
             }}
           >
             {totalReviewed.toLocaleString()}
           </div>
-          <p style={{ fontSize: '0.8125rem', color: '#718096', margin: 0 }}>
+          <p style={{ fontSize: '0.8125rem', color: 'var(--color-neutral-500)', margin: 0 }}>
             Total ICD-10 + CPT suggestions reviewed by providers
           </p>
         </div>
@@ -185,7 +187,7 @@ export default function AiAgreementReportPage() {
               fontWeight: 700,
               textTransform: 'uppercase',
               letterSpacing: '0.04em',
-              color: '#718096',
+              color: 'var(--color-neutral-500)',
             }}
           >
             Sessions Complete
@@ -194,18 +196,18 @@ export default function AiAgreementReportPage() {
             style={{
               fontSize: '2.5rem',
               fontWeight: 800,
-              color: '#2d3748',
+              color: 'var(--color-neutral-800)',
               lineHeight: 1,
               margin: '0.5rem 0',
             }}
           >
             {completedSessions.toLocaleString()}
-            <span style={{ fontSize: '1rem', color: '#718096', fontWeight: 400 }}>
+            <span style={{ fontSize: '1rem', color: 'var(--color-neutral-500)', fontWeight: 400 }}>
               {' '}
               / {data.totalSessionCount.toLocaleString()}
             </span>
           </div>
-          <p style={{ fontSize: '0.8125rem', color: '#718096', margin: 0 }}>
+          <p style={{ fontSize: '0.8125rem', color: 'var(--color-neutral-500)', margin: 0 }}>
             Sessions with all suggestions reviewed (in-progress excluded from rate)
           </p>
         </div>
@@ -251,7 +253,7 @@ export default function AiAgreementReportPage() {
                           trackWidth="80px"
                         />
                       ) : (
-                        <span style={{ color: '#a0aec0', fontSize: '0.8125rem' }}>—</span>
+                        <span style={{ color: 'var(--color-neutral-400)', fontSize: '0.8125rem' }}>â€”</span>
                       )}
                     </td>
                   </tr>
@@ -272,3 +274,4 @@ export default function AiAgreementReportPage() {
     </div>
   )
 }
+

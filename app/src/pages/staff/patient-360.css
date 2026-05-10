@@ -1,4 +1,4 @@
-.patient360-page {
+﻿.patient360-page {
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -17,38 +17,38 @@
 }
 
 .patient360-summary-card {
-  border: 1px solid #cbd5e0;
+  border: 1px solid var(--color-neutral-300);
   border-radius: 0.75rem;
-  background: #ffffff;
+  background: var(--color-neutral-white);
   padding: 0.85rem;
 }
 
 .patient360-summary-card h2 {
   margin: 0;
   font-size: 0.85rem;
-  color: #4a5568;
+  color: var(--color-neutral-700);
 }
 
 .patient360-summary-card p {
   margin: 0.35rem 0 0;
   font-size: 1.2rem;
   font-weight: 700;
-  color: #1e3a5f;
+  color: var(--color-brand-primary);
 }
 
 .patient360-summary-card span {
   display: inline-block;
   margin-top: 0.3rem;
-  color: #4a5568;
+  color: var(--color-neutral-700);
   font-size: 0.78rem;
 }
 
 .patient360-mobile-warning {
   display: none;
-  border: 1px solid #d69e2e;
+  border: 1px solid var(--color-semantic-warning);
   border-radius: 0.6rem;
-  background: #fffff0;
-  color: #744210;
+  background: var(--color-semantic-warning-bg);
+  color: var(--color-warning-text);
   padding: 0.75rem 0.9rem;
 }
 
@@ -57,9 +57,9 @@
   flex-direction: column;
   gap: 0.75rem;
   padding: 1rem;
-  border: 1px solid #c53030;
+  border: 1px solid var(--color-semantic-critical);
   border-radius: 0.9rem;
-  background: linear-gradient(180deg, #fff5f5 0%, #ffffff 100%);
+  background: linear-gradient(180deg, var(--color-semantic-critical-bg) 0%, var(--color-neutral-white) 100%);
 }
 
 .patient360-conflict-region-header {
@@ -75,20 +75,20 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #c53030;
+  color: var(--color-semantic-critical);
 }
 
 .patient360-conflict-region h2 {
   margin: 0.15rem 0 0;
   font-size: 1.1rem;
-  color: #742a2a;
+  color: var(--color-critical-800);
 }
 
 .patient360-conflict-region-count {
   border-radius: 999px;
-  background: #fff5f5;
-  color: #c53030;
-  border: 1px solid #feb2b2;
+  background: var(--color-semantic-critical-bg);
+  color: var(--color-semantic-critical);
+  border: 1px solid var(--color-critical-200);
   padding: 0.3rem 0.6rem;
   font-weight: 700;
 }
@@ -106,17 +106,17 @@
   display: flex;
   flex-direction: column;
   gap: 0.7rem;
-  background: #ffffff;
+  background: var(--color-neutral-white);
 }
 
 .patient360-conflict-banner-critical {
-  background: #fff5f5;
-  border-color: #feb2b2;
+  background: var(--color-semantic-critical-bg);
+  border-color: var(--color-critical-200);
 }
 
 .patient360-conflict-banner-warning {
-  background: #fffff0;
-  border-color: #f6e05e;
+  background: var(--color-semantic-warning-bg);
+  border-color: var(--color-warning-500);
 }
 
 .patient360-conflict-banner.is-dismissed {
@@ -136,13 +136,13 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #c53030;
+  color: var(--color-semantic-critical);
 }
 
 .patient360-conflict-header h3 {
   margin: 0.15rem 0 0;
   font-size: 1.02rem;
-  color: #742a2a;
+  color: var(--color-critical-800);
 }
 
 .patient360-conflict-summary,
@@ -154,11 +154,11 @@
 }
 
 .patient360-conflict-summary {
-  color: #742a2a;
+  color: var(--color-critical-800);
 }
 
 .patient360-conflict-meta {
-  color: #7b341e;
+  color: var(--color-warning-950);
   font-size: 0.85rem;
 }
 
@@ -180,20 +180,20 @@
 }
 
 .patient360-conflict-severity-critical {
-  color: #c53030;
-  background: #fff5f5;
+  color: var(--color-semantic-critical);
+  background: var(--color-semantic-critical-bg);
 }
 
 .patient360-conflict-severity-warning {
-  color: #b7791f;
-  background: #fffff0;
+  color: var(--color-warning-700);
+  background: var(--color-semantic-warning-bg);
 }
 
 .patient360-conflict-acknowledged-pill {
   border-radius: 999px;
   padding: 0.25rem 0.55rem;
-  background: #edf2f7;
-  color: #4a5568;
+  background: var(--color-neutral-150);
+  color: var(--color-neutral-700);
   font-weight: 700;
   font-size: 0.75rem;
 }
@@ -205,9 +205,9 @@
 }
 
 .patient360-conflict-point {
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-neutral-200);
   border-radius: 0.7rem;
-  background: #f8fafc;
+  background: var(--color-surface-muted);
   padding: 0.75rem;
   display: flex;
   flex-direction: column;
@@ -227,13 +227,13 @@
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #718096;
+  color: var(--color-neutral-500);
 }
 
 .patient360-conflict-point-category {
   border-radius: 999px;
-  background: #ebf8ff;
-  color: #2b6cb0;
+  background: var(--color-semantic-info-bg);
+  color: var(--color-semantic-info);
   padding: 0.2rem 0.5rem;
   font-size: 0.72rem;
   font-weight: 700;
@@ -241,7 +241,7 @@
 
 .source-reference-context {
   margin: 0 0 0.4rem;
-  color: #2c5282;
+  color: var(--color-brand-primary-light);
   font-size: 0.78rem;
   font-weight: 700;
 }
@@ -251,9 +251,9 @@
   flex-direction: column;
   gap: 0.75rem;
   padding: 1rem;
-  border: 1px solid #cbd5e0;
+  border: 1px solid var(--color-neutral-300);
   border-radius: 0.9rem;
-  background: #ffffff;
+  background: var(--color-neutral-white);
 }
 
 .patient360-conflict-history-header {
@@ -266,11 +266,11 @@
 .patient360-conflict-history-header h2 {
   margin: 0;
   font-size: 1rem;
-  color: #1e3a5f;
+  color: var(--color-brand-primary);
 }
 
 .patient360-conflict-history-header p {
-  color: #4a5568;
+  color: var(--color-neutral-700);
   font-size: 0.86rem;
 }
 
@@ -283,7 +283,7 @@
 .patient360-tabs {
   display: flex;
   gap: 0.4rem;
-  border-bottom: 2px solid #cbd5e0;
+  border-bottom: 2px solid var(--color-neutral-300);
   overflow-x: auto;
 }
 
@@ -292,7 +292,7 @@
   border-bottom: 2px solid transparent;
   margin-bottom: -2px;
   background: transparent;
-  color: #4a5568;
+  color: var(--color-neutral-700);
   font-weight: 600;
   padding: 0.7rem 0.95rem;
   cursor: pointer;
@@ -300,16 +300,16 @@
 }
 
 .patient360-tab-button:hover {
-  color: #1e3a5f;
+  color: var(--color-brand-primary);
 }
 
 .patient360-tab-button[aria-selected='true'] {
-  color: #1e3a5f;
-  border-bottom-color: #1e3a5f;
+  color: var(--color-brand-primary);
+  border-bottom-color: var(--color-brand-primary);
 }
 
 .patient360-tab-button:focus-visible {
-  outline: 2px solid #2c5282;
+  outline: 2px solid var(--color-brand-primary-light);
   outline-offset: 2px;
 }
 
@@ -324,9 +324,9 @@
 }
 
 .patient360-data-point-card {
-  border: 1px solid #cbd5e0;
+  border: 1px solid var(--color-neutral-300);
   border-radius: 0.75rem;
-  background: #ffffff;
+  background: var(--color-neutral-white);
   padding: 0.85rem;
   display: flex;
   flex-direction: column;
@@ -334,8 +334,8 @@
 }
 
 .patient360-data-point-card.is-pending {
-  border-color: #d69e2e;
-  background: #fffbeb;
+  border-color: var(--color-semantic-warning);
+  background: var(--color-warning-bg-subtle);
 }
 
 .patient360-data-point-card .ai-badge {
@@ -355,39 +355,39 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  color: #4a5568;
+  color: var(--color-neutral-700);
 }
 
 .patient360-field-value {
   margin: 0;
-  color: #1a202c;
+  color: var(--color-neutral-900);
   font-size: 1rem;
   font-weight: 600;
 }
 
 .patient360-field-meta {
   margin: 0;
-  color: #4a5568;
+  color: var(--color-neutral-700);
   font-size: 0.82rem;
 }
 
 .patient360-pending-note {
   margin: 0;
-  color: #744210;
+  color: var(--color-warning-text);
   font-size: 0.84rem;
   font-weight: 600;
 }
 
 .source-reference-panel {
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--color-neutral-200);
   margin-top: 0.2rem;
   padding-top: 0.45rem;
 }
 
 .source-reference-toggle {
-  border: 1px solid #2b6cb0;
-  background: #ebf8ff;
-  color: #2b6cb0;
+  border: 1px solid var(--color-semantic-info);
+  background: var(--color-semantic-info-bg);
+  color: var(--color-semantic-info);
   border-radius: 0.5rem;
   padding: 0.35rem 0.65rem;
   font-size: 0.82rem;
@@ -405,15 +405,15 @@
   min-width: 1.2rem;
   min-height: 1.2rem;
   border-radius: 999px;
-  background: #2b6cb0;
-  color: #ffffff;
+  background: var(--color-semantic-info);
+  color: var(--color-neutral-white);
   font-size: 0.72rem;
 }
 
 .source-reference-list {
   margin: 0.55rem 0 0;
   padding: 0 0 0 1rem;
-  color: #2d3748;
+  color: var(--color-neutral-800);
   font-size: 0.85rem;
   display: flex;
   flex-direction: column;
@@ -422,9 +422,9 @@
 
 .source-citation-body {
   margin-top: 0.55rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-neutral-200);
   border-radius: 0.65rem;
-  background: #f8fafc;
+  background: var(--color-surface-muted);
   padding: 0.75rem;
 }
 
@@ -439,19 +439,19 @@
   font-size: 0.76rem;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  color: #718096;
+  color: var(--color-neutral-500);
 }
 
 .source-citation-details dd {
   margin: 0;
-  color: #1a202c;
+  color: var(--color-neutral-900);
   font-size: 0.88rem;
   word-break: break-word;
 }
 
 .patient360-chain-note {
   margin: 0;
-  color: #4a5568;
+  color: var(--color-neutral-700);
   font-size: 0.86rem;
 }
 
@@ -490,3 +490,4 @@
     flex-direction: column;
   }
 }
+

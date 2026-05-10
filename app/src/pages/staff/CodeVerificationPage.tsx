@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuthSession } from '../../context/AuthSessionContext'
 import {
@@ -15,11 +15,10 @@ import TrustFirstCodeSuggestionCard from '../../components/code-review/TrustFirs
 import InlineAlert from '../../components/common/InlineAlert'
 import ToastHost, { type ToastItem } from '../../components/common/ToastHost'
 import DesktopRecommendedNotice from '../../components/responsive/DesktopRecommendedNotice'
+import { useMinimumSkeletonDisplay } from '../../hooks/useMinimumSkeletonDisplay'
 import { useSystemHealth } from '../../state/systemHealthStore'
 import '../../styles/accessibility.css'
 import './code-verification.css'
-
-const SKELETON_DELAY_MS = 200 // UXR-501: skeleton within 200ms
 
 let toastCounter = 0
 function nextToastId() {
@@ -40,13 +39,10 @@ export default function CodeVerificationPage() {
 
   const [panel, setPanel] = useState<CodeSuggestionReviewPanelResponse | null>(null)
   const [isLoading, setIsLoading] = useState(true)
-  const [showSkeleton, setShowSkeleton] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [agreementRatePct, setAgreementRatePct] = useState<number | null>(null)
   const [toasts, setToasts] = useState<ToastItem[]>([])
-
-  // UXR-501: show skeleton after 200ms to avoid flicker on fast loads
-  const skeletonTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const showSkeleton = useMinimumSkeletonDisplay(isLoading)
 
   function pushToast(message: string, tone: ToastItem['tone']) {
     setToasts((prev) => [...prev, { id: nextToastId(), message, tone }])
@@ -59,7 +55,6 @@ export default function CodeVerificationPage() {
   useEffect(() => {
     if (isAiUnavailable) {
       setIsLoading(false)
-      setShowSkeleton(false)
       setPanel(null)
       setErrorMessage(null)
       return
@@ -72,18 +67,8 @@ export default function CodeVerificationPage() {
     setIsLoading(true)
     setErrorMessage(null)
 
-    // Schedule skeleton appearance after 200ms
-    skeletonTimerRef.current = setTimeout(() => {
-      setShowSkeleton(true)
-    }, SKELETON_DELAY_MS)
-
     void getCodeSuggestionReviewCards(session.accessToken, patientId).then((result) => {
-      if (skeletonTimerRef.current) {
-        clearTimeout(skeletonTimerRef.current)
-      }
-
       setIsLoading(false)
-      setShowSkeleton(false)
 
       if (result.ok) {
         setPanel(result.data)
@@ -91,12 +76,6 @@ export default function CodeVerificationPage() {
         setErrorMessage(result.error.message)
       }
     })
-
-    return () => {
-      if (skeletonTimerRef.current) {
-        clearTimeout(skeletonTimerRef.current)
-      }
-    }
   }, [isAiUnavailable, patientId, session?.accessToken])
 
   async function handleExpandSnippet(suggestionId: string): Promise<string | null> {
@@ -268,7 +247,7 @@ export default function CodeVerificationPage() {
           </div>
 
           {/* Skeleton loading state (UXR-501: within 200ms) */}
-          {(isLoading || showSkeleton) && !panel && (
+          {showSkeleton && !panel && (
             <CodeSuggestionPanelSkeleton count={3} />
           )}
 

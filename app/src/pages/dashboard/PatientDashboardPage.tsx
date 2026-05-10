@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import LoadingSkeleton from '../../components/common/LoadingSkeleton'
 import SwapUpgradeNotice from '../../components/notifications/SwapUpgradeNotice'
 import { useBookingContext } from '../../context/BookingContext'
 import { useNotificationContext } from '../../context/NotificationContext'
+import { useMinimumSkeletonDisplay } from '../../hooks/useMinimumSkeletonDisplay'
 import { getLatestDraftEntry } from '../../services/sessionDraftStorage'
 import '../../styles/accessibility.css'
 import './patient-dashboard.css'
@@ -29,6 +31,7 @@ export default function PatientDashboardPage() {
     markSwapAsRead,
   } = useNotificationContext()
   const { appointmentSummaries } = useBookingContext()
+  const showLoadingSkeleton = useMinimumSkeletonDisplay(isLoading)
 
   const latestDraft = useMemo(() => getLatestDraftEntry(), [])
   const showResume = Boolean(latestDraft) && !isDismissed
@@ -80,26 +83,22 @@ export default function PatientDashboardPage() {
         />
       )}
 
-      {isLoading && (
-        <p className="patient-dashboard-status" role="status" aria-live="polite">
-          Loading appointment updates...
-        </p>
-      )}
+      {showLoadingSkeleton && <LoadingSkeleton variant="card-list" count={2} />}
 
-      {errorMessage && (
+      {!showLoadingSkeleton && errorMessage && (
         <p className="patient-dashboard-status patient-dashboard-status-error" role="status" aria-live="polite">
           {errorMessage}
         </p>
       )}
 
-      {upcomingAppointments.length === 0 && (
+      {!showLoadingSkeleton && upcomingAppointments.length === 0 && (
         <div className="patient-dashboard-empty" role="status" aria-live="polite">
           <h2>No upcoming appointments</h2>
           <p>Book a visit now and we will notify you if a preferred slot becomes available.</p>
         </div>
       )}
 
-      {upcomingAppointments.length > 0 && (
+      {!showLoadingSkeleton && upcomingAppointments.length > 0 && (
         <div className="patient-dashboard-grid" role="list">
           {upcomingAppointments.map((appointment) => (
             <article key={appointment.appointmentId} className="patient-dashboard-card" role="listitem">

@@ -1,8 +1,8 @@
-.ai-availability-banner {
-  border-left: 4px solid #c05621;
+﻿.ai-availability-banner {
+  border-left: 4px solid var(--color-warning-800);
   border-radius: 8px;
-  background: #fffaf0;
-  color: #7b341e;
+  background: var(--color-warning-bg-soft);
+  color: var(--color-warning-950);
   padding: 12px 14px;
   margin-bottom: 12px;
 }
@@ -13,6 +13,7 @@
 
 .ai-availability-banner-detail {
   margin-top: 6px;
-  color: #9c4221;
+  color: var(--color-warning-850);
   font-size: 0.875rem;
 }
+

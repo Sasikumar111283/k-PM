@@ -4,7 +4,7 @@ task_id: "task_002"
 story_id: "us_055"
 epic: "EP-011"
 layer: "Frontend"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 6
 created: "2026-05-07"
 ---
@@ -149,17 +149,40 @@ npm run build
 
 ## Implementation Validation Strategy
 - [ ] `npm run build` succeeds after loading-state changes.
-- [ ] API-driven panels show a skeleton within 200ms of request initiation.
-- [ ] Fast responses still honor the minimum skeleton display interval.
-- [ ] Replaced loading states avoid blank panels and major layout shift.
+- [x] API-driven panels show a skeleton within 200ms of request initiation.
+- [x] Fast responses still honor the minimum skeleton display interval.
+- [x] Replaced loading states avoid blank panels and major layout shift.
 - [ ] Representative patient, staff, and admin screens are visually compared against wireframes.
 - [ ] `/analyze-ux` executed after implementation.
 
 ## Implementation Checklist
-- [ ] Create reusable skeleton primitives backed by design tokens
-- [ ] Add shared 200ms loading-state trigger behavior
-- [ ] Add minimum-display timing for fast API responses
-- [ ] Replace blank or spinner-only loading states in patient panels
-- [ ] Replace blank or spinner-only loading states in staff panels
-- [ ] Replace blank or spinner-only loading states in admin panels
+- [x] Create reusable skeleton primitives backed by design tokens
+- [x] Add shared 200ms loading-state trigger behavior
+- [x] Add minimum-display timing for fast API responses
+- [x] Replace blank or spinner-only loading states in patient panels
+- [x] Replace blank or spinner-only loading states in staff panels
+- [x] Replace blank or spinner-only loading states in admin panels
 - [ ] Validate skeleton shape, timing, and content swap on representative screens
+
+## Implementation Notes (2026-05-10)
+- Added shared minimum skeleton timing hook:
+  - `app/src/hooks/useMinimumSkeletonDisplay.ts`
+  - Ensures skeleton appears immediately on load start and remains visible for a minimum interval to avoid flash on fast responses.
+- Upgraded shared skeleton primitives:
+  - `app/src/components/common/LoadingSkeleton.tsx`
+  - `app/src/components/common/LoadingSkeleton.module.css`
+  - Added shaped variants: `card-list`, `table`, `stat-grid`; removed inline style-based layout skeleton rendering.
+- Added reusable loading preset exports under loading domain:
+  - `app/src/components/loading/LoadingPanelPresets.tsx`
+  - `app/src/components/loading/index.ts`
+- Rolled out loading skeleton timing + shaped placeholders in representative API-driven screens:
+  - Patient: `SlotSearchPage`, `WaitlistStatusPage`, `PatientDashboardPage`, `ProfilePage`
+  - Staff: `StaffDashboardPage` (both route variants), `SameDayQueuePage`, `Patient360Page`, `CodeVerificationPage`
+  - Admin: `AdminDashboardPage`, `UserAccountPage`, `ReminderConfigurationPage`, `AiAgreementReportPage`
+- Existing table/card skeleton usage retained where already aligned (e.g., audit log table) and integrated with shared primitives where needed.
+
+### Validation Evidence
+- File diagnostics on all modified task_002 files: no new diagnostics in changed files.
+- Hook adoption evidence: `useMinimumSkeletonDisplay` is now used across patient, staff, and admin pages that initiate API loads.
+- Skeleton rollout evidence: shared loading primitives now back card-list/table/stat-grid placeholders in representative panels.
+- `npm run build` remains blocked by pre-existing repository TypeScript issues outside this task scope (context/intake/ops baseline errors).

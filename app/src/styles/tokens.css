@@ -1,4 +1,70 @@
 :root {
+  --font-family-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-family-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+
+  --color-brand-primary: #1e3a5f;
+  --color-brand-primary-light: #2c5282;
+  --color-brand-accent: #2f855a;
+  --color-brand-accent-light: #38a169;
+
+  --color-semantic-success: #38a169;
+  --color-semantic-success-bg: #f0fff4;
+  --color-semantic-warning: #d69e2e;
+  --color-semantic-warning-bg: #fffff0;
+  --color-semantic-critical: #c53030;
+  --color-semantic-critical-bg: #fff5f5;
+  --color-semantic-info: #2b6cb0;
+  --color-semantic-info-bg: #ebf8ff;
+
+  --color-neutral-white: #ffffff;
+  --color-neutral-100: #f7fafc;
+  --color-neutral-150: #edf2f7;
+  --color-neutral-200: #e2e8f0;
+  --color-neutral-300: #cbd5e0;
+  --color-neutral-400: #a0aec0;
+  --color-neutral-500: #718096;
+  --color-neutral-700: #4a5568;
+  --color-neutral-800: #2d3748;
+  --color-neutral-900: #1a202c;
+
+  --color-info-200: #bee3f8;
+  --color-info-500: #3182ce;
+  --color-info-700: #2d5a8e;
+
+  --color-success-200: #c6f6d5;
+  --color-success-300: #9ae6b4;
+  --color-success-700: #276749;
+  --color-success-800: #22543d;
+
+  --color-warning-200: #fbd38d;
+  --color-warning-300: #f6ad55;
+  --color-warning-400: #f6c44d;
+  --color-warning-500: #f6e05e;
+  --color-warning-600: #fcd34d;
+  --color-warning-700: #b7791f;
+  --color-warning-800: #c05621;
+  --color-warning-850: #9c4221;
+  --color-warning-900: #92400e;
+  --color-warning-950: #7b341e;
+  --color-warning-text: #744210;
+  --color-warning-bg-soft: #fffaf0;
+  --color-warning-bg-subtle: #fffbeb;
+  --color-warning-bg-light: #fefcbf;
+
+  --color-critical-200: #feb2b2;
+  --color-critical-300: #fed7d7;
+  --color-critical-700: #9b2c2c;
+  --color-critical-800: #742a2a;
+
+  --color-border-subtle: #d6deea;
+  --color-surface-panel: #e8f0fb;
+  --color-surface-muted: #f8fafc;
+  --color-surface-info-soft: #f8fbff;
+  --color-surface-info-soft-strong: #f7fbff;
+  --color-surface-alt: #f3f7fc;
+  --color-surface-neutral-soft: #f0f0f0;
+  --color-surface-neutral-mid: #e8e8e8;
+
   --breakpoint-mobile: 320px;
   --breakpoint-tablet: 768px;
   --breakpoint-desktop: 1024px;

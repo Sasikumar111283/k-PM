@@ -1,4 +1,4 @@
-.walkin-page {
+﻿.walkin-page {
   max-width: 860px;
 }
 
@@ -13,8 +13,8 @@
 }
 
 .walkin-card {
-  background: #ffffff;
-  border: 1px solid #cbd5e0;
+  background: var(--color-neutral-white);
+  border: 1px solid var(--color-neutral-300);
   border-radius: 0.75rem;
   padding: 1rem;
   display: flex;
@@ -25,12 +25,12 @@
 .walkin-card h2 {
   margin: 0;
   font-size: 1.1rem;
-  color: #1e3a5f;
+  color: var(--color-brand-primary);
 }
 
 .walkin-card-subtitle {
   margin: 0;
-  color: #4a5568;
+  color: var(--color-neutral-700);
   font-size: 0.9rem;
 }
 
@@ -51,32 +51,32 @@
 
 .walkin-form-group label {
   font-size: 0.9rem;
-  color: #4a5568;
+  color: var(--color-neutral-700);
   font-weight: 600;
 }
 
 .walkin-form-group input,
 .walkin-form-group select {
   min-height: 40px;
-  border: 1px solid #cbd5e0;
+  border: 1px solid var(--color-neutral-300);
   border-radius: 0.5rem;
   padding: 0 0.7rem;
-  color: #1a202c;
-  background: #ffffff;
+  color: var(--color-neutral-900);
+  background: var(--color-neutral-white);
 }
 
 .walkin-form-group input:focus,
 .walkin-form-group select:focus {
-  outline: 2px solid #2c5282;
+  outline: 2px solid var(--color-brand-primary-light);
   outline-offset: 2px;
 }
 
 .walkin-form-group .field-invalid {
-  border-color: #c53030;
+  border-color: var(--color-semantic-critical);
 }
 
 .walkin-mode-fieldset {
-  border: 1px solid #d6deea;
+  border: 1px solid var(--color-border-subtle);
   border-radius: 0.5rem;
   padding: 0.75rem;
   display: flex;
@@ -86,7 +86,7 @@
 
 .walkin-mode-fieldset legend {
   font-size: 0.9rem;
-  color: #4a5568;
+  color: var(--color-neutral-700);
   padding: 0 0.35rem;
 }
 
@@ -94,7 +94,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: #1a202c;
+  color: var(--color-neutral-900);
 }
 
 .walkin-inline-actions {
@@ -116,7 +116,7 @@
 }
 
 .walkin-match-item {
-  border: 1px solid #d6deea;
+  border: 1px solid var(--color-border-subtle);
   border-radius: 0.5rem;
   padding: 0.55rem 0.7rem;
   display: flex;
@@ -132,12 +132,12 @@
 
 .walkin-match-item span span {
   font-size: 0.85rem;
-  color: #4a5568;
+  color: var(--color-neutral-700);
 }
 
 .walkin-helper {
   margin: 0;
-  color: #4a5568;
+  color: var(--color-neutral-700);
   font-size: 0.875rem;
 }
 
@@ -147,7 +147,7 @@
   align-items: center;
   gap: 0.5rem;
   font-weight: 600;
-  color: #1a202c;
+  color: var(--color-neutral-900);
 }
 
 .walkin-form-actions {
@@ -161,9 +161,9 @@
 }
 
 .walkin-account-warning {
-  color: #744210;
-  background: #fffaf0;
-  border: 1px solid #f6e05e;
+  color: var(--color-warning-text);
+  background: var(--color-warning-bg-soft);
+  border: 1px solid var(--color-warning-500);
   border-radius: 0.5rem;
   padding: 0.5rem 0.65rem;
 }
@@ -192,3 +192,4 @@
     width: 100%;
   }
 }
+

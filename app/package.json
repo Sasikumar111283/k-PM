@@ -14,9 +14,13 @@
     "a11y:ci": "npm run a11y:contrast && npm run a11y:audit",
     "responsive:breakpoints": "node ../tools/responsive/run-breakpoint-audit.mjs",
     "responsive:touch-targets": "node ../tools/responsive/check-touch-targets.mjs",
-    "responsive:ci": "npm run responsive:breakpoints && npm run responsive:touch-targets"
+    "responsive:ci": "npm run responsive:breakpoints && npm run responsive:touch-targets",
+    "frontend:token-lint": "node ../tools/frontend/check-hardcoded-colors.mjs",
+    "frontend:loading-audit": "node ../tools/frontend/run-loading-state-audit.mjs",
+    "frontend:quality": "npm run frontend:token-lint && npm run frontend:loading-audit"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.2.8",
     "dompurify": "^3.2.6",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

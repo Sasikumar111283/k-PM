@@ -2,8 +2,10 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import WaitlistEntryCard from '../../components/booking/WaitlistEntryCard'
 import RemoveWaitlistConfirmModal from '../../components/booking/RemoveWaitlistConfirmModal'
+import { LoadingCardList } from '../../components/loading'
 import ToastHost, { type ToastItem } from '../../components/feedback/ToastHost'
 import { useAuthSession } from '../../context/AuthSessionContext'
+import { useMinimumSkeletonDisplay } from '../../hooks/useMinimumSkeletonDisplay'
 import { listWaitlistEntries, removeWaitlistEntry } from '../../services/waitlistApi'
 import type { WaitlistEntry } from '../../types/waitlist'
 import '../../styles/accessibility.css'
@@ -23,6 +25,7 @@ export default function WaitlistStatusPage() {
   const [toasts, setToasts] = useState<ToastItem[]>([])
   const [entryPendingRemoval, setEntryPendingRemoval] = useState<WaitlistEntry | null>(null)
   const [isRemoving, setIsRemoving] = useState(false)
+  const showLoadingSkeleton = useMinimumSkeletonDisplay(isLoading)
 
   const handleDismissToast = useCallback((id: string) => {
     setToasts((previous) => previous.filter((item) => item.id !== id))
@@ -115,20 +118,15 @@ export default function WaitlistStatusPage() {
         </Link>
       </header>
 
-      {isLoading && (
-        <div className="waitlist-empty-state" role="status" aria-live="polite">
-          <h2>Loading waitlist</h2>
-          <p>Fetching your current entries and queue positions.</p>
-        </div>
-      )}
+      {showLoadingSkeleton && <LoadingCardList count={3} />}
 
-      {!isLoading && errorMessage && (
+      {!showLoadingSkeleton && errorMessage && (
         <div className="slot-banner slot-banner-critical" role="alert" aria-live="assertive">
           {errorMessage}
         </div>
       )}
 
-      {!isLoading && !errorMessage && entries.length === 0 && (
+      {!showLoadingSkeleton && !errorMessage && entries.length === 0 && (
         <div className="waitlist-empty-state" role="status" aria-live="polite">
           <h2>No active waitlist entries</h2>
           <p>
@@ -140,7 +138,7 @@ export default function WaitlistStatusPage() {
         </div>
       )}
 
-      {!isLoading && !errorMessage && entries.length > 0 && (
+      {!showLoadingSkeleton && !errorMessage && entries.length > 0 && (
         <div className="waitlist-entry-list">
           {entries.map((entry) => (
             <WaitlistEntryCard

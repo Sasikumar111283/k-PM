@@ -1,27 +1,27 @@
-/* SCR-018 Trust-First Code Suggestion Card */
+﻿/* SCR-018 Trust-First Code Suggestion Card */
 
 .code-card {
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-neutral-200);
   border-radius: 0.75rem;
-  background: #ffffff;
+  background: var(--color-neutral-white);
   overflow: hidden;
   margin-bottom: 1rem;
 }
 
 .card-border-low-confidence {
-  border-color: #d69e2e;
+  border-color: var(--color-semantic-warning);
 }
 
 .card-border-accepted {
-  border-color: #38a169;
+  border-color: var(--color-semantic-success);
 }
 
 .card-border-rejected {
-  border-color: #c53030;
+  border-color: var(--color-semantic-critical);
 }
 
 .card-border-substituted {
-  border-color: #d69e2e;
+  border-color: var(--color-semantic-warning);
 }
 
 /* Card header: code identity on left, confidence on right */
@@ -30,7 +30,7 @@
   justify-content: space-between;
   align-items: flex-start;
   padding: 1rem 1.25rem;
-  border-bottom: 1px solid #f7fafc;
+  border-bottom: 1px solid var(--color-neutral-100);
 }
 
 .code-identity {
@@ -50,7 +50,7 @@
   font-family: ui-monospace, 'Cascadia Code', Menlo, monospace;
   font-size: 1rem;
   font-weight: 700;
-  color: #1a202c;
+  color: var(--color-neutral-900);
 }
 
 .code-type-badge {
@@ -58,9 +58,9 @@
   font-weight: 700;
   padding: 0.1rem 0.5rem;
   border-radius: 9999px;
-  background: #ebf8ff;
-  color: #2b6cb0;
-  border: 1px solid #bee3f8;
+  background: var(--color-semantic-info-bg);
+  color: var(--color-semantic-info);
+  border: 1px solid var(--color-info-200);
   text-transform: uppercase;
 }
 
@@ -72,33 +72,33 @@
 }
 
 .status-pending {
-  background: #fffbeb;
-  color: #92400e;
-  border: 1px solid #fcd34d;
+  background: var(--color-warning-bg-subtle);
+  color: var(--color-warning-900);
+  border: 1px solid var(--color-warning-600);
 }
 
 .status-accepted {
-  background: #f0fff4;
-  color: #276749;
-  border: 1px solid #9ae6b4;
+  background: var(--color-semantic-success-bg);
+  color: var(--color-success-700);
+  border: 1px solid var(--color-success-300);
 }
 
 .status-rejected {
-  background: #fff5f5;
-  color: #c53030;
-  border: 1px solid #feb2b2;
+  background: var(--color-semantic-critical-bg);
+  color: var(--color-semantic-critical);
+  border: 1px solid var(--color-critical-200);
 }
 
 .status-substituted {
-  background: #fffff0;
-  color: #744210;
-  border: 1px solid #f6e05e;
+  background: var(--color-semantic-warning-bg);
+  color: var(--color-warning-text);
+  border: 1px solid var(--color-warning-500);
 }
 
 .code-description {
   margin: 0;
   font-size: 0.8125rem;
-  color: #718096;
+  color: var(--color-neutral-500);
 }
 
 /* Confidence meter (AC-3: rendered in header, before citation) */
@@ -113,7 +113,7 @@
 .confidence-bar-track {
   width: 90px;
   height: 8px;
-  background: #e2e8f0;
+  background: var(--color-neutral-200);
   border-radius: 9999px;
   overflow: hidden;
 }
@@ -125,13 +125,13 @@
 }
 
 .confidence-high {
-  background: #38a169;
-  color: #276749;
+  background: var(--color-semantic-success);
+  color: var(--color-success-700);
 }
 
 .confidence-low {
-  background: #d69e2e;
-  color: #92400e;
+  background: var(--color-semantic-warning);
+  color: var(--color-warning-900);
 }
 
 .confidence-pct {
@@ -141,7 +141,7 @@
 
 .low-confidence-warning {
   font-size: 0.6875rem;
-  color: #c05621;
+  color: var(--color-warning-800);
   font-weight: 600;
   text-align: right;
 }
@@ -151,7 +151,7 @@
   padding: 1rem 1.25rem;
 }
 
-/* ── Responsive: mobile read-only (UXR-302) ─────────────────────────────── */
+/* â”€â”€ Responsive: mobile read-only (UXR-302) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 @media (max-width: 1023px) {
   .card-header {
     flex-direction: column;
@@ -164,3 +164,4 @@
     gap: 0.5rem;
   }
 }
+

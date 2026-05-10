@@ -1,4 +1,4 @@
-.document-upload-page {
+﻿.document-upload-page {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -14,13 +14,13 @@
 
 .document-upload-header h1 {
   margin: 0;
-  color: #1e3a5f;
+  color: var(--color-brand-primary);
   font-size: 1.8rem;
 }
 
 .document-upload-header p {
   margin: 8px 0 0;
-  color: #4a5568;
+  color: var(--color-neutral-700);
 }
 
 .inline-alert {
@@ -49,27 +49,27 @@
 }
 
 .inline-alert-info {
-  background: #ebf8ff;
-  border-left-color: #2b6cb0;
-  color: #2c5282;
+  background: var(--color-semantic-info-bg);
+  border-left-color: var(--color-semantic-info);
+  color: var(--color-brand-primary-light);
 }
 
 .inline-alert-success {
-  background: #f0fff4;
-  border-left-color: #38a169;
-  color: #276749;
+  background: var(--color-semantic-success-bg);
+  border-left-color: var(--color-semantic-success);
+  color: var(--color-success-700);
 }
 
 .inline-alert-warning {
-  background: #fffff0;
-  border-left-color: #d69e2e;
-  color: #744210;
+  background: var(--color-semantic-warning-bg);
+  border-left-color: var(--color-semantic-warning);
+  color: var(--color-warning-text);
 }
 
 .inline-alert-critical {
-  background: #fff5f5;
-  border-left-color: #c53030;
-  color: #742a2a;
+  background: var(--color-semantic-critical-bg);
+  border-left-color: var(--color-semantic-critical);
+  color: var(--color-critical-800);
 }
 
 .inline-alert-cta {
@@ -85,23 +85,23 @@
 }
 
 .document-upload-zone-shell {
-  border: 1px solid #cbd5e0;
+  border: 1px solid var(--color-neutral-300);
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--color-neutral-white);
   padding: 16px;
 }
 
 .document-upload-zone-heading {
   margin: 0 0 12px;
-  color: #1e3a5f;
+  color: var(--color-brand-primary);
   font-size: 1.2rem;
 }
 
 .document-upload-zone {
-  border: 2px dashed #cbd5e0;
+  border: 2px dashed var(--color-neutral-300);
   border-radius: 12px;
   padding: 24px;
-  background: #f7fafc;
+  background: var(--color-neutral-100);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -110,25 +110,25 @@
 }
 
 .document-upload-zone-active {
-  border-color: #1e3a5f;
-  background: #ebf8ff;
+  border-color: var(--color-brand-primary);
+  background: var(--color-semantic-info-bg);
 }
 
 .document-upload-zone-title {
   margin: 0;
-  color: #1a202c;
+  color: var(--color-neutral-900);
   font-size: 1.1rem;
   font-weight: 700;
 }
 
 .document-upload-zone-subtitle {
   margin: 0;
-  color: #4a5568;
+  color: var(--color-neutral-700);
 }
 
 .document-upload-zone-hint {
   margin: 8px 0 0;
-  color: #718096;
+  color: var(--color-neutral-500);
   font-size: 0.9rem;
 }
 
@@ -143,15 +143,15 @@
 }
 
 .upload-queue-section {
-  border: 1px solid #cbd5e0;
+  border: 1px solid var(--color-neutral-300);
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--color-neutral-white);
   padding: 16px;
 }
 
 .upload-queue-section h2 {
   margin: 0;
-  color: #1e3a5f;
+  color: var(--color-brand-primary);
   font-size: 1.2rem;
 }
 
@@ -164,10 +164,10 @@
 }
 
 .upload-queue-item {
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-neutral-200);
   border-radius: 10px;
   padding: 12px;
-  background: #ffffff;
+  background: var(--color-neutral-white);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -182,46 +182,46 @@
 
 .upload-queue-name {
   margin: 0;
-  color: #1a202c;
+  color: var(--color-neutral-900);
   font-weight: 700;
 }
 
 .upload-queue-size {
   margin: 2px 0 0;
-  color: #718096;
+  color: var(--color-neutral-500);
   font-size: 0.85rem;
 }
 
 .upload-queue-status {
   font-size: 0.9rem;
-  color: #2b6cb0;
+  color: var(--color-semantic-info);
   font-weight: 600;
 }
 
 .upload-queue-status-success {
-  color: #2f855a;
+  color: var(--color-brand-accent);
 }
 
 .upload-queue-status-error {
-  color: #c53030;
+  color: var(--color-semantic-critical);
 }
 
 .upload-queue-progress {
   height: 8px;
   border-radius: 999px;
-  background: #edf2f7;
+  background: var(--color-neutral-150);
   overflow: hidden;
 }
 
 .upload-queue-progress-fill {
   height: 100%;
-  background: #2b6cb0;
+  background: var(--color-semantic-info);
   transition: width 0.2s ease;
 }
 
 .upload-queue-message {
   margin: 0;
-  color: #4a5568;
+  color: var(--color-neutral-700);
   font-size: 0.9rem;
 }
 
@@ -248,3 +248,4 @@
     padding: 16px;
   }
 }
+

@@ -1,4 +1,4 @@
-/* ConfidenceBar — shared SCR-018 / SCR-023 confidence visualization (AC-5, UXR-404, UXR-205) */
+﻿/* ConfidenceBar â€” shared SCR-018 / SCR-023 confidence visualization (AC-5, UXR-404, UXR-205) */
 
 .confidence-wrap {
   display: flex;
@@ -11,7 +11,7 @@
   min-width: 60px;
   max-width: 90px;
   height: 8px;
-  background: #e2e8f0;
+  background: var(--color-neutral-200);
   border-radius: 9999px;
   overflow: hidden;
 }
@@ -22,20 +22,21 @@
   transition: width 0.3s ease;
 }
 
-/* Thresholds: 0–59% low · 60–79% medium · 80%+ high */
-.fill-high   { background: #38a169; }
-.fill-medium { background: #d69e2e; }
-.fill-low    { background: #c53030; }
+/* Thresholds: 0â€“59% low Â· 60â€“79% medium Â· 80%+ high */
+.fill-high   { background: var(--color-semantic-success); }
+.fill-medium { background: var(--color-semantic-warning); }
+.fill-low    { background: var(--color-semantic-critical); }
 
 .confidence-pct {
   font-size: 0.8125rem;
   font-weight: 700;
   white-space: nowrap;
-  /* Always visible — non-color cue (UXR-205) */
+  /* Always visible â€” non-color cue (UXR-205) */
   min-width: 2.75ch;
   text-align: right;
 }
 
-.pct-high   { color: #276749; }
-.pct-medium { color: #92400e; }
-.pct-low    { color: #c53030; }
+.pct-high   { color: var(--color-success-700); }
+.pct-medium { color: var(--color-warning-900); }
+.pct-low    { color: var(--color-semantic-critical); }
+
