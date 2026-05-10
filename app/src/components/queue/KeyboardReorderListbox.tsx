@@ -1,5 +1,8 @@
 import type { KeyboardEvent } from 'react'
+import AppointmentStatusBadge from '../appointments/AppointmentStatusBadge'
+import MarkArrivedAction from '../appointments/MarkArrivedAction'
 import type { QueueMoveDirection, SameDayQueueItem } from '../../types/staffQueue'
+import type { UserRole } from '../../types/authSession'
 import './queue-manager.css'
 
 interface KeyboardReorderListboxProps {
@@ -8,6 +11,8 @@ interface KeyboardReorderListboxProps {
   onSelect: (queueEntryId: string) => void
   onMove: (queueEntryId: string, direction: QueueMoveDirection) => Promise<void>
   onRequestRemove: (item: SameDayQueueItem) => void
+  onMarkArrived: (item: SameDayQueueItem, lateArrivalNote?: string) => Promise<boolean>
+  currentUserRole: UserRole | null | undefined
   disabled?: boolean
 }
 
@@ -21,6 +26,8 @@ export function KeyboardReorderListbox({
   onSelect,
   onMove,
   onRequestRemove,
+  onMarkArrived,
+  currentUserRole,
   disabled = false,
 }: KeyboardReorderListboxProps) {
   const selectedIndex = selectedQueueEntryId
@@ -59,6 +66,17 @@ export function KeyboardReorderListbox({
     }
   }
 
+  function formatArrivedAt(value: string | null): string | null {
+    if (!value) {
+      return null
+    }
+
+    return new Date(value).toLocaleString([], {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    })
+  }
+
   return (
     <section className="queue-listbox-shell" aria-labelledby="queue-listbox-title">
       <h2 id="queue-listbox-title" className="queue-listbox-title">
@@ -90,12 +108,28 @@ export function KeyboardReorderListbox({
             >
               <div className="queue-option-header">
                 <p className="queue-patient-name">{item.patientName}</p>
-                <span className="queue-position-pill">Position {item.queuePosition}</span>
+                <div className="queue-option-badges">
+                  <AppointmentStatusBadge status={item.status} />
+                  <span className="queue-position-pill">Position {item.queuePosition}</span>
+                </div>
               </div>
 
               <p className="queue-item-meta">Appointment type: {item.appointmentType}</p>
+              {formatArrivedAt(item.arrivedAtUtc) && (
+                <p className="queue-item-meta">Checked in {formatArrivedAt(item.arrivedAtUtc)}</p>
+              )}
+              {item.lateArrivalNote && <p className="queue-item-note">Late note: {item.lateArrivalNote}</p>}
 
               <div className="queue-item-actions">
+                <MarkArrivedAction
+                  appointmentLabel={`${item.patientName} · ${item.appointmentType}`}
+                  appointmentStatus={item.status}
+                  slotStartDateTimeUtc={null}
+                  currentUserRole={currentUserRole}
+                  isSubmitting={disabled}
+                  onSubmit={(lateArrivalNote) => onMarkArrived(item, lateArrivalNote)}
+                />
+
                 <div className="queue-reorder-controls" aria-label={`Reorder controls for ${item.patientName}`}>
                   <button
                     type="button"

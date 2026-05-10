@@ -78,6 +78,10 @@
   font-size: 0.9rem;
 }
 
+.same-day-queue-mobile-status {
+  margin-top: 0.45rem;
+}
+
 @media (max-width: 1023px) {
   .same-day-queue-mobile-guidance {
     display: block;

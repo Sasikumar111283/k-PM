@@ -1,12 +1,17 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import AppointmentStatusBadge from '../../components/appointments/AppointmentStatusBadge'
+import MarkArrivedAction from '../../components/appointments/MarkArrivedAction'
+import ToastHost, { type ToastItem } from '../../components/common/ToastHost'
+import ErrorBanner from '../../components/common/ErrorBanner'
 import { useAuthSession } from '../../context/AuthSessionContext'
-import {
-  getStaffAppointmentDetail,
-  toInsurancePreCheckResult,
-} from '../../services/insurancePreCheckApi'
+import { getStaffAppointmentDetail, markStaffAppointmentArrived } from '../../services/staffAppointmentsApi'
+import { toInsurancePreCheckResult } from '../../services/insurancePreCheckApi'
 import InsurancePreCheckResultBadge from '../../components/booking/InsurancePreCheckResultBadge'
+import RiskLevelBadge from '../../components/staff/RiskLevelBadge'
+import type { StaffAppointmentDetailResponse } from '../../types/staffAppointments'
 import '../../components/booking/slot-search.css'
+import './appointment-detail.css'
 
 function formatDateTime(value: string): string {
   return new Date(value).toLocaleString([], {
@@ -21,24 +26,10 @@ export default function AppointmentDetailPage() {
   const { session } = useAuthSession()
 
   const [isLoading, setIsLoading] = useState(true)
+  const [isArriving, setIsArriving] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const [detail, setDetail] = useState<
-    | {
-        appointmentId: string
-        patientId: string
-        slotId: string
-        slotStartDateTimeUtc: string
-        slotEndDateTimeUtc: string
-        appointmentType: string
-        status: string
-        insurance: {
-          status: string
-          disclaimer: string
-          isSoftCheckOnly: boolean
-        }
-      }
-    | null
-  >(null)
+  const [detail, setDetail] = useState<StaffAppointmentDetailResponse | null>(null)
+  const [toasts, setToasts] = useState<ToastItem[]>([])
 
   useEffect(() => {
     document.title = 'Appointment Detail | PatientAccess'
@@ -98,6 +89,72 @@ export default function AppointmentDetailPage() {
     return toInsurancePreCheckResult(detail.insurance.status, detail.insurance.disclaimer)
   }, [detail])
 
+  const dismissToast = useCallback((id: string) => {
+    setToasts((previous) => previous.filter((toast) => toast.id !== id))
+  }, [])
+
+  const pushToast = useCallback((tone: ToastItem['tone'], message: string) => {
+    setToasts((previous) => [
+      ...previous,
+      {
+        id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+        tone,
+        message,
+      },
+    ])
+  }, [])
+
+  const handleMarkArrived = useCallback(
+    async (lateArrivalNote?: string): Promise<boolean> => {
+      if (!session?.accessToken || !detail) {
+        return false
+      }
+
+      setIsArriving(true)
+      setErrorMessage(null)
+
+      const result = await markStaffAppointmentArrived(session.accessToken, detail.appointmentId, {
+        lateArrivalNote,
+      })
+
+      setIsArriving(false)
+
+      if (!result.ok) {
+        if (result.error.status === 403) {
+          setErrorMessage('Only staff can mark a patient as arrived from this screen.')
+        } else {
+          setErrorMessage(result.error.message)
+        }
+
+        return false
+      }
+
+      setDetail((previous) => {
+        if (!previous) {
+          return previous
+        }
+
+        return {
+          ...previous,
+          status: result.data.appointmentStatus ?? previous.status,
+          arrivedAtUtc: result.data.arrivedAtUtc,
+          lateArrivalNote: result.data.lateArrivalNote,
+        }
+      })
+
+      pushToast(result.data.idempotent ? 'info' : 'success', result.data.message)
+      return true
+    },
+    [detail, pushToast, session?.accessToken],
+  )
+
+  function formatShortDateTime(value: string): string {
+    return new Date(value).toLocaleString([], {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    })
+  }
+
   return (
     <section className="slot-search-page appointment-detail-page" aria-labelledby="appointment-detail-title">
       <header className="slot-search-header">
@@ -113,25 +170,31 @@ export default function AppointmentDetailPage() {
       {isLoading && <div className="slot-banner slot-banner-info">Loading appointment details...</div>}
 
       {errorMessage && (
-        <div className="slot-banner slot-banner-critical slot-banner-action" role="alert" aria-live="assertive">
-          <p>{errorMessage}</p>
-          <div className="slot-banner-actions">
-            <button
-              type="button"
-              className="slot-button-ghost"
-              onClick={() => {
-                navigate('/staff/dashboard')
-              }}
-            >
-              Return to dashboard
-            </button>
-          </div>
-        </div>
+        <ErrorBanner
+          title="Unable to complete arrival action"
+          message={errorMessage}
+          onDismiss={() => setErrorMessage(null)}
+        />
       )}
 
       {!isLoading && detail && insuranceResult && (
         <article className="booking-confirm-card">
-          <h2>Staff appointment snapshot</h2>
+          <div className="appointment-detail-heading-row">
+            <div>
+              <h2>Staff appointment snapshot</h2>
+              <p className="booking-reference">Patient reference {detail.patientId}</p>
+            </div>
+            <div className="appointment-detail-badge-row">
+              <RiskLevelBadge
+                level={detail.risk.level}
+                label={detail.risk.label}
+                icon={detail.risk.icon}
+                tone={detail.risk.tone}
+              />
+              <AppointmentStatusBadge status={detail.status} />
+            </div>
+          </div>
+
           <dl className="booking-confirm-details">
             <dt>Appointment ID</dt>
             <dd>{detail.appointmentId}</dd>
@@ -147,9 +210,24 @@ export default function AppointmentDetailPage() {
             <dd>{detail.status}</dd>
           </dl>
 
+          {detail.arrivedAtUtc && (
+            <div className="slot-banner slot-banner-success" role="status" aria-live="polite">
+              Checked in at {formatShortDateTime(detail.arrivedAtUtc)}.
+              {detail.lateArrivalNote ? ` Note: ${detail.lateArrivalNote}` : ''}
+            </div>
+          )}
+
           <InsurancePreCheckResultBadge result={insuranceResult} />
 
-          <div className="booking-next-row">
+          <div className="booking-next-row appointment-detail-actions-row">
+            <MarkArrivedAction
+              appointmentLabel={`${detail.appointmentType} appointment · ${detail.patientId}`}
+              appointmentStatus={detail.status}
+              slotStartDateTimeUtc={detail.slotStartDateTimeUtc}
+              currentUserRole={session?.role}
+              isSubmitting={isArriving}
+              onSubmit={handleMarkArrived}
+            />
             <Link
               to={`/documents/upload?patientId=${encodeURIComponent(detail.patientId)}`}
               className="slot-button-primary"
@@ -165,6 +243,8 @@ export default function AppointmentDetailPage() {
           </div>
         </article>
       )}
+
+      <ToastHost toasts={toasts} onDismiss={dismissToast} />
     </section>
   )
 }

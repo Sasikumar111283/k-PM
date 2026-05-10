@@ -1,0 +1,36 @@
+.appointment-detail-heading-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.appointment-detail-badge-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.appointment-detail-actions-row {
+  align-items: flex-start;
+}
+
+.appointment-detail-actions-row > a {
+  text-decoration: none;
+}
+
+@media (max-width: 700px) {
+  .appointment-detail-heading-row {
+    flex-direction: column;
+  }
+
+  .appointment-detail-badge-row {
+    justify-content: flex-start;
+  }
+
+  .appointment-detail-actions-row {
+    width: 100%;
+  }
+}

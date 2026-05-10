@@ -1,6 +1,7 @@
 using PropelIQ.Api.Infrastructure.Data;
 using PropelIQ.Api.Modules.UserManagement.Entities;
 using PropelIQ.Api.Modules.UserManagement.Enums;
+using System.Text.Json;
 
 namespace PropelIQ.Api.Modules.Audit.Services;
 
@@ -31,6 +32,16 @@ public interface IAuditLogService
         string patientId,
         int removedPosition,
         string? reasonCode);
+
+    void AddAppointmentCheckInAudit(
+        string actorUserId,
+        string actorRole,
+        string sourceIp,
+        Guid appointmentId,
+        string patientId,
+        DateTime arrivedAtUtc,
+        bool isLateArrival,
+        string? lateArrivalNote);
 }
 
 public sealed class AuditLogService : IAuditLogService
@@ -111,6 +122,38 @@ public sealed class AuditLogService : IAuditLogService
             Timestamp = DateTime.UtcNow,
             SourceIPAddress = sourceIp,
             AdditionalContext = $"QUEUE_REMOVE;PatientId={patientId};From={removedPosition}{reasonSegment}",
+        });
+    }
+
+    public void AddAppointmentCheckInAudit(
+        string actorUserId,
+        string actorRole,
+        string sourceIp,
+        Guid appointmentId,
+        string patientId,
+        DateTime arrivedAtUtc,
+        bool isLateArrival,
+        string? lateArrivalNote)
+    {
+        _dbContext.AuditLogs.Add(new AuditLog
+        {
+            AuditId = Guid.NewGuid(),
+            ActorUserId = actorUserId,
+            ActorRole = actorRole,
+            Action = AuditAction.CheckIn,
+            EntityType = "Appointment",
+            EntityId = appointmentId.ToString(),
+            Timestamp = arrivedAtUtc,
+            SourceIPAddress = sourceIp,
+            AdditionalContext = JsonSerializer.Serialize(new
+            {
+                eventType = "CHECKIN",
+                patientId,
+                appointmentId,
+                arrivedAtUtc,
+                isLateArrival,
+                lateArrivalNote,
+            }),
         });
     }
 }

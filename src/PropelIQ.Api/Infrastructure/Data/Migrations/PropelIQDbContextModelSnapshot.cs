@@ -654,10 +654,17 @@ namespace PropelIQ.Api.Infrastructure.Data.Migrations
                     b.Property<int>("AppointmentType")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime?>("ArrivedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("InsurancePreCheckResult")
+                        .HasColumnType("text");
+
+                    b.Property<string>("LateArrivalNote")
+                        .HasMaxLength(512)
                         .HasColumnType("text");
 
                     b.Property<int?>("NoShowRiskLevel")
@@ -694,6 +701,9 @@ namespace PropelIQ.Api.Infrastructure.Data.Migrations
                     b.HasIndex("PreferredSlotId");
 
                     b.HasIndex("SlotId");
+
+                    b.HasIndex("Status", "ArrivedAt")
+                        .HasDatabaseName("IX_Appointments_Status_ArrivedAt");
 
                     b.ToTable("Appointments");
                 });

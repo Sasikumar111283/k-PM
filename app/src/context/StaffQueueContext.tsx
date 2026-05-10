@@ -1,6 +1,33 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 import { getSameDayQueue, removeSameDayQueueItem, reorderSameDayQueueItem } from '../services/staffQueueApi'
+import { markStaffAppointmentArrived } from '../services/staffAppointmentsApi'
 import type { QueueMoveDirection, SameDayQueueItem, StaffQueueApiError } from '../types/staffQueue'
+import { isArrivedStatus } from '../types/staffAppointments'
+
+function mergeArrivedQueueState(
+  nextItems: SameDayQueueItem[],
+  previousItems: SameDayQueueItem[],
+): SameDayQueueItem[] {
+  const arrivedByAppointmentId = new Map(
+    previousItems
+      .filter((item) => isArrivedStatus(item.status))
+      .map((item) => [item.appointmentId, item] as const),
+  )
+
+  return nextItems.map((item) => {
+    const previousArrived = arrivedByAppointmentId.get(item.appointmentId)
+    if (!previousArrived) {
+      return item
+    }
+
+    return {
+      ...item,
+      status: previousArrived.status,
+      arrivedAtUtc: previousArrived.arrivedAtUtc,
+      lateArrivalNote: previousArrived.lateArrivalNote,
+    }
+  })
+}
 
 interface StaffQueueContextValue {
   queueRefreshVersion: number
@@ -22,6 +49,11 @@ interface StaffQueueContextValue {
     accessToken: string,
     queueEntryId: string,
     reasonCode?: string,
+  ) => Promise<{ ok: boolean; message: string; noOp: boolean }>
+  markQueueItemArrived: (
+    accessToken: string,
+    item: SameDayQueueItem,
+    lateArrivalNote?: string,
   ) => Promise<{ ok: boolean; message: string; noOp: boolean }>
 }
 
@@ -65,7 +97,7 @@ export function StaffQueueProvider({ children }: { children: React.ReactNode }) 
         return false
       }
 
-      setQueueItems(normalizeQueue(result.data))
+      setQueueItems((previous) => normalizeQueue(mergeArrivedQueueState(result.data, previous)))
       return true
     },
     [normalizeQueue],
@@ -199,6 +231,60 @@ export function StaffQueueProvider({ children }: { children: React.ReactNode }) 
     [normalizeQueue, queueItems, requestQueueRefresh],
   )
 
+  const markQueueItemArrived = useCallback(
+    async (
+      accessToken: string,
+      item: SameDayQueueItem,
+      lateArrivalNote?: string,
+    ): Promise<{ ok: boolean; message: string; noOp: boolean }> => {
+      const beforeMutation = queueItems
+
+      setIsQueueMutating(true)
+      setQueueError(null)
+
+      const result = await markStaffAppointmentArrived(accessToken, item.appointmentId, {
+        lateArrivalNote,
+      })
+
+      setIsQueueMutating(false)
+
+      if (!result.ok) {
+        setQueueError(result.error)
+        return {
+          ok: false,
+          noOp: false,
+          message: result.error.message,
+        }
+      }
+
+      setQueueItems(
+        normalizeQueue(
+          beforeMutation.map((candidate) => {
+            if (candidate.queueEntryId !== item.queueEntryId) {
+              return candidate
+            }
+
+            return {
+              ...candidate,
+              status: result.data.appointmentStatus ?? candidate.status,
+              arrivedAtUtc: result.data.arrivedAtUtc,
+              lateArrivalNote: result.data.lateArrivalNote,
+            }
+          }),
+        ),
+      )
+
+      setQueueAnnouncement(result.data.message)
+
+      return {
+        ok: true,
+        noOp: result.data.idempotent,
+        message: result.data.message,
+      }
+    },
+    [normalizeQueue, queueItems],
+  )
+
   const value = useMemo(
     () => ({
       queueRefreshVersion,
@@ -213,6 +299,7 @@ export function StaffQueueProvider({ children }: { children: React.ReactNode }) 
       loadQueue,
       reorderQueueItem,
       removeQueueItem,
+      markQueueItemArrived,
     }),
     [
       queueRefreshVersion,
@@ -227,6 +314,7 @@ export function StaffQueueProvider({ children }: { children: React.ReactNode }) 
       loadQueue,
       reorderQueueItem,
       removeQueueItem,
+      markQueueItemArrived,
     ],
   )
 

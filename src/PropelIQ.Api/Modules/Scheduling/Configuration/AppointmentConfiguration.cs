@@ -7,6 +7,8 @@ namespace PropelIQ.Api.Modules.Scheduling.Configuration;
 
 public class AppointmentConfiguration : IEntityTypeConfiguration<Appointment>
 {
+    private const int LateArrivalNoteMaxLength = 512;
+
     public void Configure(EntityTypeBuilder<Appointment> builder)
     {
         builder.HasKey(a => a.AppointmentId);
@@ -58,6 +60,17 @@ public class AppointmentConfiguration : IEntityTypeConfiguration<Appointment>
         builder.Property(a => a.Status)
             .HasConversion<int>()
             .HasDefaultValue(AppointmentStatus.Draft);
+
+        builder.Property(a => a.ArrivedAt)
+            .IsRequired(false);
+
+        builder.Property(a => a.LateArrivalNote)
+            .HasMaxLength(LateArrivalNoteMaxLength)
+            .HasColumnType("text")
+            .IsRequired(false);
+
+        builder.HasIndex(a => new { a.Status, a.ArrivedAt })
+            .HasDatabaseName("IX_Appointments_Status_ArrivedAt");
 
         builder.Property(a => a.InsurancePreCheckResult)
             .HasMaxLength(64)

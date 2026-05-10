@@ -1,0 +1,94 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 980;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.dialog {
+  width: min(100%, 34rem);
+  border: 1px solid #cbd5e0;
+  border-radius: 0.85rem;
+  background: #ffffff;
+  padding: 1rem;
+  box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 0.85rem;
+}
+
+.title {
+  margin: 0;
+  color: #1e3a5f;
+  font-size: 1.15rem;
+}
+
+.summary,
+.description,
+.fieldHint {
+  margin: 0;
+  color: #4a5568;
+  font-size: 0.9rem;
+}
+
+.lateNotice {
+  border-left: 4px solid #d69e2e;
+  border-radius: 0.5rem;
+  background: #fffff0;
+  color: #744210;
+  padding: 0.75rem 0.9rem;
+  margin-bottom: 0.85rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.label {
+  color: #4a5568;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.textarea {
+  min-height: 7rem;
+  resize: vertical;
+  border: 1px solid #cbd5e0;
+  border-radius: 0.65rem;
+  padding: 0.75rem;
+  font: inherit;
+  color: #1a202c;
+}
+
+.textarea:focus {
+  outline: 2px solid #2c5282;
+  outline-offset: 2px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+@media (max-width: 700px) {
+  .actions {
+    flex-direction: column-reverse;
+  }
+
+  .actions :global(.slot-button-primary),
+  .actions :global(.slot-button-secondary) {
+    width: 100%;
+  }
+}
