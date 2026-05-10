@@ -7,6 +7,7 @@ import { useProfileFormState } from '../../hooks/useProfileFormState'
 import { getProfile, updateProfile } from '../../services/profileApi'
 import type { ProfileFieldErrors, ProfileFormValues, ProfileUpdateRequest } from '../../types/profile'
 import { mapProfileValidationErrors } from '../../utils/validationMapper'
+import '../../styles/accessibility.css'
 
 function mapToUpdateRequest(values: ProfileFormValues): ProfileUpdateRequest {
   return {

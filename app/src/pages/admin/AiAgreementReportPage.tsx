@@ -5,6 +5,7 @@ import type { AgreementRateDashboardResponse } from '../../types/clinicalCodeSug
 import AgreementRateMetricCard from '../../components/admin/AgreementRateMetricCard'
 import RejectedCodeReviewTable from '../../components/admin/RejectedCodeReviewTable'
 import ConfidenceBar from '../../components/common/ConfidenceBar'
+import '../../styles/accessibility.css'
 import styles from './AiAgreementReportPage.module.css'
 
 /**

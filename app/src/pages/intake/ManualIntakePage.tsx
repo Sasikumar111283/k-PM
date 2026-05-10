@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import ManualIntakeForm from '../../components/intake/ManualIntakeForm'
 import ManualSwitchBanner from '../../components/intake/ManualSwitchBanner'
-import '../../components/intake/manual-intake.css'
 import { IntakeProvider, useIntakeContext } from '../../context/IntakeContext'
 import { useAuthSession } from '../../context/AuthSessionContext'
 import {
@@ -16,6 +15,8 @@ import {
   type ManualIntakeFormData,
   type ManualIntakeValidationError,
 } from '../../types/manualIntake'
+import '../../styles/accessibility.css'
+import '../../components/intake/manual-intake.css'
 
 function toFieldName(field: string): keyof ManualIntakeFormData | null {
   const normalized = field.toLowerCase()

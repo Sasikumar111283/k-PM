@@ -15,6 +15,7 @@ import TrustFirstCodeSuggestionCard from '../../components/code-review/TrustFirs
 import InlineAlert from '../../components/common/InlineAlert'
 import ToastHost, { type ToastItem } from '../../components/common/ToastHost'
 import { useSystemHealth } from '../../state/systemHealthStore'
+import '../../styles/accessibility.css'
 import './code-verification.css'
 
 const SKELETON_DELAY_MS = 200 // UXR-501: skeleton within 200ms

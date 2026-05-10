@@ -11,6 +11,7 @@ import {
   type ClinicalDocumentUploadFileResult,
   type UploadItem,
 } from '../../types/clinicalDocumentUpload'
+import '../../styles/accessibility.css'
 import '../../components/booking/slot-search.css'
 import './document-upload.css'
 

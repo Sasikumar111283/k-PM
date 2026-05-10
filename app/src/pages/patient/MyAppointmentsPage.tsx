@@ -13,6 +13,7 @@ import {
   type PatientAppointmentItem,
 } from '../../types/patientAppointments'
 import { getSwapNotificationSummary } from '../../types/swapNotification'
+import '../../styles/accessibility.css'
 import '../../components/booking/my-appointments.css'
 
 type AppointmentTab = 'upcoming' | 'past' | 'cancelled'

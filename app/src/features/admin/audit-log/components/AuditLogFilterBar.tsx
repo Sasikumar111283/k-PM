@@ -36,27 +36,30 @@ export default function AuditLogFilterBar({
   return (
     <section className="audit-filter-card" aria-label="Audit log filters">
       <div className="audit-filter-grid">
-        <label className="audit-filter-field">
-          <span>From date</span>
+        <div className="audit-filter-field">
+          <label htmlFor="audit-from-date">From date</label>
           <input
+            id="audit-from-date"
             type="date"
             value={value.fromDate}
             onChange={(event) => onChange({ ...value, fromDate: event.target.value })}
           />
-        </label>
+        </div>
 
-        <label className="audit-filter-field">
-          <span>To date</span>
+        <div className="audit-filter-field">
+          <label htmlFor="audit-to-date">To date</label>
           <input
+            id="audit-to-date"
             type="date"
             value={value.toDate}
             onChange={(event) => onChange({ ...value, toDate: event.target.value })}
           />
-        </label>
+        </div>
 
-        <label className="audit-filter-field">
-          <span>Actor role</span>
+        <div className="audit-filter-field">
+          <label htmlFor="audit-actor-role">Actor role</label>
           <select
+            id="audit-actor-role"
             value={value.actorRole}
             onChange={(event) =>
               onChange({ ...value, actorRole: event.target.value as AuditActorRoleFilter })
@@ -68,11 +71,12 @@ export default function AuditLogFilterBar({
               </option>
             ))}
           </select>
-        </label>
+        </div>
 
-        <label className="audit-filter-field">
-          <span>Action type</span>
+        <div className="audit-filter-field">
+          <label htmlFor="audit-action-type">Action type</label>
           <select
+            id="audit-action-type"
             value={value.action}
             onChange={(event) =>
               onChange({ ...value, action: event.target.value as AuditActionFilter })
@@ -84,19 +88,20 @@ export default function AuditLogFilterBar({
               </option>
             ))}
           </select>
-        </label>
+        </div>
       </div>
 
       <div className="audit-filter-actions">
-        <label className="audit-filter-field audit-filter-search">
-          <span>Entity ID search</span>
+        <div className="audit-filter-field audit-filter-search">
+          <label htmlFor="audit-entity-search">Entity ID search</label>
           <input
+            id="audit-entity-search"
             type="search"
             placeholder="Search by entity ID"
             value={value.entityIdQuery}
             onChange={(event) => onChange({ ...value, entityIdQuery: event.target.value })}
           />
-        </label>
+        </div>
 
         <button type="button" className="admin-button-secondary" onClick={onReset} disabled={isSubmitting}>
           Reset

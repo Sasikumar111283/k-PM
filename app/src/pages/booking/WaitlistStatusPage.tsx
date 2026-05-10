@@ -6,6 +6,7 @@ import ToastHost, { type ToastItem } from '../../components/feedback/ToastHost'
 import { useAuthSession } from '../../context/AuthSessionContext'
 import { listWaitlistEntries, removeWaitlistEntry } from '../../services/waitlistApi'
 import type { WaitlistEntry } from '../../types/waitlist'
+import '../../styles/accessibility.css'
 import '../../components/booking/slot-search.css'
 
 type WaitlistLocationState = {

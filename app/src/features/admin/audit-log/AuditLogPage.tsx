@@ -5,6 +5,7 @@ import AuditLogTable from './components/AuditLogTable'
 import { useAuthSession } from '../../../context/AuthSessionContext'
 import { getAdminAuditLogs } from '../api/auditLogApi'
 import type { AuditLogEntry, AuditLogFilters } from '../../../types/adminAuditLog'
+import '../../../styles/accessibility.css'
 import './audit-log.css'
 
 const DEFAULT_PAGE_SIZE = 20

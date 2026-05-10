@@ -3,7 +3,6 @@ import { useNavigate, useParams } from 'react-router-dom'
 import AiChatThread from '../../components/intake/AiChatThread'
 import ConfirmedItemCard from '../../components/intake/ConfirmedItemCard'
 import ManualSwitchBanner from '../../components/intake/ManualSwitchBanner'
-import '../../components/intake/ai-intake.css'
 import { IntakeProvider, useIntakeContext } from '../../context/IntakeContext'
 import { useAuthSession } from '../../context/AuthSessionContext'
 import {
@@ -15,6 +14,8 @@ import {
 import { getManualIntakeAvailability } from '../../services/manualIntakeApi'
 import { useSystemHealth } from '../../state/systemHealthStore'
 import type { ConfirmedIntakeItem, IntakeItemCategory } from '../../types/conversationalIntake'
+import '../../styles/accessibility.css'
+import '../../components/intake/ai-intake.css'
 
 // ── Confirmation section ─────────────────────────────────────────────────────
 
