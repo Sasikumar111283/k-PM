@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using PropelIQ.Api.Modules.AiResilience.Services;
 using PropelIQ.Api.Modules.Documents.Models;
 
 namespace PropelIQ.Api.Modules.Documents.Services;
@@ -22,13 +23,16 @@ public sealed class ClinicalDocumentAiClient : IClinicalDocumentAiClient
     };
 
     private readonly IHttpClientFactory _httpClientFactory;
+    private readonly IAiCircuitBreakerService _circuitBreakerService;
     private readonly ILogger<ClinicalDocumentAiClient> _logger;
 
     public ClinicalDocumentAiClient(
         IHttpClientFactory httpClientFactory,
+        IAiCircuitBreakerService circuitBreakerService,
         ILogger<ClinicalDocumentAiClient> logger)
     {
         _httpClientFactory = httpClientFactory;
+        _circuitBreakerService = circuitBreakerService;
         _logger = logger;
     }
 
@@ -36,6 +40,17 @@ public sealed class ClinicalDocumentAiClient : IClinicalDocumentAiClient
         ClinicalDocumentProcessingRequestDto request,
         CancellationToken cancellationToken = default)
     {
+        if (await _circuitBreakerService.IsCircuitOpenAsync(cancellationToken))
+        {
+            _logger.LogWarning(
+                "Skipping document AI call because circuit breaker is OPEN. DocumentId={DocumentId}",
+                request.DocumentId);
+
+            return RetrySafeFallback(
+                code: "AI_CIRCUIT_OPEN",
+                message: "AI circuit breaker is open.");
+        }
+
         try
         {
             using var content = new StringContent(
@@ -56,6 +71,10 @@ public sealed class ClinicalDocumentAiClient : IClinicalDocumentAiClient
                     response.StatusCode,
                     request.DocumentId);
 
+                await _circuitBreakerService.RecordFailureAsync(
+                    $"Document sidecar non-success status {(int)response.StatusCode}",
+                    cancellationToken);
+
                 return RetrySafeFallback(
                     code: "SIDECAR_NON_SUCCESS",
                     message: "Sidecar returned a non-success status.");
@@ -65,15 +84,22 @@ public sealed class ClinicalDocumentAiClient : IClinicalDocumentAiClient
             var result = JsonSerializer.Deserialize<ClinicalDocumentProcessingResultDto>(payload, JsonOptions);
             if (result is null)
             {
+                await _circuitBreakerService.RecordFailureAsync(
+                    "Document sidecar empty payload",
+                    cancellationToken);
+
                 return RetrySafeFallback(
                     code: "SIDECAR_EMPTY_PAYLOAD",
                     message: "Sidecar returned an empty payload.");
             }
 
+            await _circuitBreakerService.RecordSuccessAsync(cancellationToken);
+
             return result;
         }
         catch (TaskCanceledException)
         {
+            await _circuitBreakerService.RecordFailureAsync("Document sidecar timeout", cancellationToken);
             return RetrySafeFallback(
                 code: "SIDECAR_TIMEOUT",
                 message: "Sidecar timeout during processing.");
@@ -85,6 +111,8 @@ public sealed class ClinicalDocumentAiClient : IClinicalDocumentAiClient
                 "Document sidecar unreachable for DocumentId {DocumentId}.",
                 request.DocumentId);
 
+            await _circuitBreakerService.RecordFailureAsync("Document sidecar unreachable", cancellationToken);
+
             return RetrySafeFallback(
                 code: "SIDECAR_UNREACHABLE",
                 message: "Sidecar is unreachable.");
@@ -95,6 +123,8 @@ public sealed class ClinicalDocumentAiClient : IClinicalDocumentAiClient
                 ex,
                 "Unexpected sidecar error for DocumentId {DocumentId}.",
                 request.DocumentId);
+
+            await _circuitBreakerService.RecordFailureAsync("Document sidecar unexpected error", cancellationToken);
 
             return RetrySafeFallback(
                 code: "SIDECAR_UNEXPECTED_ERROR",

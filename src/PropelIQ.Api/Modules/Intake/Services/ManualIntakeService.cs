@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using PropelIQ.Api.Infrastructure.Data;
+using PropelIQ.Api.Modules.AiResilience.Services;
 using PropelIQ.Api.Modules.ClinicalIntelligence.Enums;
 using PropelIQ.Api.Modules.Intake.Models;
 
@@ -23,15 +24,18 @@ public sealed class ManualIntakeService : IManualIntakeService
 
     private readonly IDbContextFactory<PropelIQDbContext> _dbContextFactory;
     private readonly IIntakeRecordService _intakeRecordService;
+    private readonly IAiCircuitBreakerService _circuitBreakerService;
     private readonly ILogger<ManualIntakeService> _logger;
 
     public ManualIntakeService(
         IDbContextFactory<PropelIQDbContext> dbContextFactory,
         IIntakeRecordService intakeRecordService,
+        IAiCircuitBreakerService circuitBreakerService,
         ILogger<ManualIntakeService> logger)
     {
         _dbContextFactory = dbContextFactory;
         _intakeRecordService = intakeRecordService;
+        _circuitBreakerService = circuitBreakerService;
         _logger = logger;
     }
 
@@ -73,13 +77,15 @@ public sealed class ManualIntakeService : IManualIntakeService
                 existing.IntakeId, appointmentId);
         }
 
-        // TODO: Implement actual AI availability check (e.g., health check to sidecar)
-        // For now, always assume AI is available (can be replaced with real service)
+        var isAiAvailable = !await _circuitBreakerService.IsCircuitOpenAsync(cancellationToken);
+
         var availability = new ManualIntakeAvailabilityDto
         {
-            IsAiAvailable = true,
-            ActiveMode = "conversational",
-            Message = null,
+            IsAiAvailable = isAiAvailable,
+            ActiveMode = isAiAvailable ? "conversational" : "manual",
+            Message = isAiAvailable
+                ? null
+                : "AI intake is temporarily unavailable. You can continue in manual mode.",
             FallbackCta = "Use Manual Form",
         };
 
@@ -137,15 +143,15 @@ public sealed class ManualIntakeService : IManualIntakeService
         Guid appointmentId,
         CancellationToken cancellationToken = default)
     {
-        // TODO: Implement actual AI availability check
-        // For now, always assume AI is available
-        await Task.CompletedTask; // Placeholder for async operation
+        var isAiAvailable = !await _circuitBreakerService.IsCircuitOpenAsync(cancellationToken);
 
         return new ManualIntakeAvailabilityDto
         {
-            IsAiAvailable = true,
-            ActiveMode = "conversational",
-            Message = null,
+            IsAiAvailable = isAiAvailable,
+            ActiveMode = isAiAvailable ? "conversational" : "manual",
+            Message = isAiAvailable
+                ? null
+                : "AI intake is temporarily unavailable. You can continue in manual mode.",
             FallbackCta = "Use Manual Form",
         };
     }

@@ -1,7 +1,10 @@
+import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 import PrimaryNav from '../components/navigation/PrimaryNav'
 import SessionTimeoutModal from '../components/session/SessionTimeoutModal'
 import { useAuthSession } from '../context/AuthSessionContext'
+import AiAvailabilityBanner from '../features/shared/ai-availability/AiAvailabilityBanner'
+import { startSystemHealthPolling } from '../state/systemHealthStore'
 import type { UserRole } from '../types/authSession'
 
 interface AuthenticatedLayoutProps {
@@ -12,10 +15,16 @@ interface AuthenticatedLayoutProps {
 export default function AuthenticatedLayout({ role, children }: AuthenticatedLayoutProps) {
   const { sessionTimeout } = useAuthSession()
 
+  useEffect(() => {
+    const stopPolling = startSystemHealthPolling()
+    return stopPolling
+  }, [])
+
   return (
     <div className="role-layout">
       <PrimaryNav role={role} />
       <div className="role-content">
+        <AiAvailabilityBanner />
         {sessionTimeout.draftWarning && (
           <div className="draft-warning-banner" role="status" aria-live="polite">
             <p>{sessionTimeout.draftWarning}</p>

@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using PropelIQ.Api.Infrastructure.Data;
+using PropelIQ.Api.Modules.AiResilience.Configuration;
 using PropelIQ.Api.Modules.AiResilience.Entities;
 using PropelIQ.Api.Modules.AiResilience.Models;
 using Serilog;
@@ -19,7 +21,7 @@ public interface IAiCircuitBreakerService
     Task<AiCircuitStateDto> GetCurrentStateAsync(CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Record an AI pipeline failure. If 3 failures occur within 5 minutes, opens circuit.
+    /// Record an AI pipeline failure. Opens circuit when configured failure threshold is reached.
     /// </summary>
     Task RecordFailureAsync(string failureReason, CancellationToken cancellationToken = default);
 
@@ -56,11 +58,16 @@ public sealed class AiCircuitBreakerService : IAiCircuitBreakerService
 {
     private readonly PropelIQDbContext _dbContext;
     private readonly ILogger<AiCircuitBreakerService> _logger;
+    private readonly AiCircuitBreakerOptions _options;
 
-    public AiCircuitBreakerService(PropelIQDbContext dbContext, ILogger<AiCircuitBreakerService> logger)
+    public AiCircuitBreakerService(
+        PropelIQDbContext dbContext,
+        ILogger<AiCircuitBreakerService> logger,
+        IOptions<AiCircuitBreakerOptions> options)
     {
         _dbContext = dbContext;
         _logger = logger;
+        _options = options.Value;
     }
 
     public async Task<AiCircuitStateDto> GetCurrentStateAsync(CancellationToken cancellationToken = default)
@@ -73,9 +80,12 @@ public sealed class AiCircuitBreakerService : IAiCircuitBreakerService
     {
         var state = await GetOrCreateStateAsync(cancellationToken);
 
-        // Reset failure count if window has expired (>5 minutes since last failure)
+        var threshold = Math.Max(1, _options.FailureThreshold);
+        var windowMinutes = Math.Max(1, _options.FailureWindowMinutes);
+
+        // Reset failure count if rolling window has expired.
         if (state.LastFailureAtUtc.HasValue &&
-            DateTime.UtcNow.Subtract(state.LastFailureAtUtc.Value).TotalMinutes > 5)
+            DateTime.UtcNow.Subtract(state.LastFailureAtUtc.Value).TotalMinutes > windowMinutes)
         {
             state.ConsecutiveFailureCount = 0;
         }
@@ -89,18 +99,24 @@ public sealed class AiCircuitBreakerService : IAiCircuitBreakerService
             state.ConsecutiveFailureCount,
             failureReason);
 
-        // Open circuit if threshold reached
-        if (state.ConsecutiveFailureCount >= 3 && state.State == "Closed")
+        // Open on threshold in Closed state or immediately reopen from HalfOpen on a failed probe.
+        var wasHalfOpen = state.State == "HalfOpen";
+        var shouldOpen = (state.State == "Closed" && state.ConsecutiveFailureCount >= threshold)
+            || wasHalfOpen;
+        if (shouldOpen)
         {
             state.State = "Open";
             state.OpenedAtUtc = DateTime.UtcNow;
-            state.TransitionReason = $"Opened after {state.ConsecutiveFailureCount} consecutive failures within 5 minutes";
+            state.TransitionReason = wasHalfOpen
+                ? "Reopened after half-open probe failure"
+                : $"Opened after {state.ConsecutiveFailureCount} consecutive failures within {windowMinutes} minutes";
             state.IsAlertActive = true;
             state.AlertCreatedAtUtc = DateTime.UtcNow;
 
             _logger.LogError(
-                "AI circuit breaker OPENED after {FailureCount} consecutive failures. Alert activated. Reason={Reason}",
+                "AI circuit breaker OPENED. FailureCount={FailureCount}, Threshold={Threshold}, Reason={Reason}",
                 state.ConsecutiveFailureCount,
+                threshold,
                 state.TransitionReason);
         }
 
@@ -149,13 +165,15 @@ public sealed class AiCircuitBreakerService : IAiCircuitBreakerService
             return false;
         }
 
-        // Half-open eligible after 10 minutes in Open state
+        var cooldownMinutes = Math.Max(1, _options.CooldownMinutes);
+
+        // Half-open eligible after configured cooldown.
         var timeInOpen = DateTime.UtcNow.Subtract(state.OpenedAtUtc.Value);
-        if (timeInOpen.TotalMinutes >= 10)
+        if (timeInOpen.TotalMinutes >= cooldownMinutes)
         {
             // Transition to half-open
             state.State = "HalfOpen";
-            state.TransitionReason = "Transitioned to HalfOpen for health probe after 10 minutes";
+            state.TransitionReason = $"Transitioned to HalfOpen for health probe after {cooldownMinutes} minutes";
             state.LastTransitionAtUtc = DateTime.UtcNow;
             await _dbContext.SaveChangesAsync(cancellationToken);
 
@@ -239,13 +257,14 @@ public sealed class AiCircuitBreakerService : IAiCircuitBreakerService
         return state;
     }
 
-    private static AiCircuitStateDto MapToDto(AiPipelineHealthState state)
+    private AiCircuitStateDto MapToDto(AiPipelineHealthState state)
     {
         int? minutesUntilHalfOpen = null;
         if (state.State == "Open" && state.OpenedAtUtc.HasValue)
         {
+            var cooldownMinutes = Math.Max(1, _options.CooldownMinutes);
             var timeInOpen = DateTime.UtcNow.Subtract(state.OpenedAtUtc.Value);
-            var remaining = 10 - (int)timeInOpen.TotalMinutes;
+            var remaining = cooldownMinutes - (int)timeInOpen.TotalMinutes;
             minutesUntilHalfOpen = Math.Max(0, remaining);
         }
 

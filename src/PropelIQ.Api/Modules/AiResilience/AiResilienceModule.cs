@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using PropelIQ.Api.Modules.AiResilience.Configuration;
 using PropelIQ.Api.Modules.AiResilience.Services;
 
 namespace PropelIQ.Api.Modules.AiResilience;
@@ -13,8 +14,10 @@ public static class AiResilienceModule
     /// </summary>
     public static IServiceCollection AddAiResilienceModule(this IServiceCollection services, IConfiguration configuration)
     {
-        // Register circuit breaker service as singleton so it maintains state across requests
-        services.AddSingleton<IAiCircuitBreakerService, AiCircuitBreakerService>();
+        services.Configure<AiCircuitBreakerOptions>(configuration.GetSection(AiCircuitBreakerOptions.SectionName));
+
+        // Scoped lifetime matches DbContext dependency.
+        services.AddScoped<IAiCircuitBreakerService, AiCircuitBreakerService>();
         
         // Register health probe service
         services.AddScoped<IAiPipelineHealthProbeService, AiPipelineHealthProbeService>();
