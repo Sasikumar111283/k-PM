@@ -8,6 +8,7 @@ import WaitlistEnrollModal from '../../components/booking/WaitlistEnrollModal'
 import ToastHost, { type ToastItem } from '../../components/feedback/ToastHost'
 import { useAuthSession } from '../../context/AuthSessionContext'
 import { useBookingContext } from '../../context/BookingContext'
+import { useMinimumSkeletonDisplay } from '../../hooks/useMinimumSkeletonDisplay'
 import { searchSlots } from '../../services/slotSearchApi'
 import { enrollWaitlist } from '../../services/waitlistApi'
 import type { SlotSearchFilters, SlotSearchResponse } from '../../types/slotSearch'
@@ -104,6 +105,7 @@ export default function SlotSearchPage() {
   const [pageError, setPageError] = useState<string | null>(null)
   const [conflictMessage, setConflictMessage] = useState<string | null>(latestConflictMessage)
   const [isLoading, setIsLoading] = useState(false)
+  const showLoadingSkeleton = useMinimumSkeletonDisplay(isLoading)
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [isWaitlistModalOpen, setIsWaitlistModalOpen] = useState(false)
   const [isWaitlistSubmitting, setIsWaitlistSubmitting] = useState(false)
@@ -369,9 +371,9 @@ export default function SlotSearchPage() {
         }}
       />
 
-      {isLoading && <SlotLoadingSkeleton />}
+      {showLoadingSkeleton && <SlotLoadingSkeleton />}
 
-      {!isLoading && result && (
+      {!showLoadingSkeleton && result && (
         <SlotResultsGrid
           result={result}
           isRefreshing={isRefreshing}

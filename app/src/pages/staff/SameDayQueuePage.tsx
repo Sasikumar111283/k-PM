@@ -7,6 +7,7 @@ import { QueueRemoveConfirmModal } from '../../components/queue/QueueRemoveConfi
 import AppointmentStatusBadge from '../../components/appointments/AppointmentStatusBadge'
 import { useAuthSession } from '../../context/AuthSessionContext'
 import { useStaffQueue } from '../../context/StaffQueueContext'
+import { useMinimumSkeletonDisplay } from '../../hooks/useMinimumSkeletonDisplay'
 import '../../styles/accessibility.css'
 import '../../components/booking/slot-search.css'
 import '../../components/queue/queue-manager.css'
@@ -44,6 +45,7 @@ export default function SameDayQueuePage() {
   const [toasts, setToasts] = useState<ToastItem[]>([])
   const [lastRefreshAt, setLastRefreshAt] = useState(() => new Date())
   const [isDesktopMode, setIsDesktopMode] = useState(() => window.matchMedia(desktopMediaQuery).matches)
+  const showQueueSkeleton = useMinimumSkeletonDisplay(isQueueLoading)
 
   const accessToken = session?.accessToken
 
@@ -174,7 +176,7 @@ export default function SameDayQueuePage() {
   )
 
   const emptyState = useMemo(() => {
-    if (isQueueLoading) {
+    if (showQueueSkeleton) {
       return null
     }
 
@@ -188,7 +190,7 @@ export default function SameDayQueuePage() {
         <p>When walk-in or urgent visits are queued, they will appear here in priority order.</p>
       </div>
     )
-  }, [isQueueLoading, queueItems.length])
+  }, [showQueueSkeleton, queueItems.length])
 
   return (
     <section className="same-day-queue-page" aria-labelledby="same-day-queue-title">
@@ -225,7 +227,7 @@ export default function SameDayQueuePage() {
         </div>
       )}
 
-      {isQueueLoading && (
+      {showQueueSkeleton && (
         <div className="slot-skeleton-grid" aria-busy="true" aria-live="polite">
           {Array.from({ length: 4 }).map((_, index) => (
             <article key={index} className="slot-skeleton-card">
@@ -239,7 +241,7 @@ export default function SameDayQueuePage() {
 
       {emptyState}
 
-      {!isQueueLoading && queueItems.length > 0 && isDesktopMode && (
+      {!showQueueSkeleton && queueItems.length > 0 && isDesktopMode && (
         <KeyboardReorderListbox
           items={queueItems}
           selectedQueueEntryId={selectedQueueEntryId}
@@ -252,7 +254,7 @@ export default function SameDayQueuePage() {
         />
       )}
 
-      {!isQueueLoading && queueItems.length > 0 && !isDesktopMode && (
+      {!showQueueSkeleton && queueItems.length > 0 && !isDesktopMode && (
         <section className="same-day-queue-mobile-list" aria-labelledby="same-day-queue-mobile-title">
           <h2 id="same-day-queue-mobile-title">Queue summary</h2>
           <ul>

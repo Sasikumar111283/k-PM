@@ -1,0 +1,851 @@
+{
+  "startedAtUtc": "2026-05-10T08:49:16.030Z",
+  "completedAtUtc": "2026-05-10T08:52:46.195Z",
+  "baseUrl": "http://127.0.0.1:4173",
+  "breakpoints": [
+    320,
+    768,
+    1024
+  ],
+  "totals": {
+    "checks": 48,
+    "withBlockingIssues": 6,
+    "overflowFailures": 0,
+    "patientFlowFailures": 4,
+    "cardFallbackFailures": 2
+  },
+  "results": [
+    {
+      "screenId": "SCR-001",
+      "route": "/register",
+      "role": "public",
+      "breakpoint": 320,
+      "loadedUrl": "http://127.0.0.1:4173/register",
+      "overflow": {
+        "viewportWidth": 320,
+        "scrollWidth": 320,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-003",
+      "route": "/login",
+      "role": "public",
+      "breakpoint": 320,
+      "loadedUrl": "http://127.0.0.1:4173/login",
+      "overflow": {
+        "viewportWidth": 320,
+        "scrollWidth": 320,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-005",
+      "route": "/patient/appointments/slots",
+      "role": "Patient",
+      "breakpoint": 320,
+      "loadedUrl": "http://127.0.0.1:4173/patient/appointments/slots",
+      "overflow": {
+        "viewportWidth": 320,
+        "scrollWidth": 320,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [
+        ".slot-search-form",
+        ".slot-search-form-group input"
+      ],
+      "missingCardFallbackSelectors": [],
+      "blocking": true
+    },
+    {
+      "screenId": "SCR-006",
+      "route": "/patient/appointments/confirm",
+      "role": "Patient",
+      "breakpoint": 320,
+      "loadedUrl": "http://127.0.0.1:4173/patient/appointments/confirm",
+      "overflow": {
+        "viewportWidth": 320,
+        "scrollWidth": 320,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-007",
+      "route": "/patient/appointments",
+      "role": "Patient",
+      "breakpoint": 320,
+      "loadedUrl": "http://127.0.0.1:4173/patient/appointments",
+      "overflow": {
+        "viewportWidth": 320,
+        "scrollWidth": 320,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-008",
+      "route": "/patient/intake/sample-appointment",
+      "role": "Patient",
+      "breakpoint": 320,
+      "loadedUrl": "http://127.0.0.1:4173/patient/intake/sample-appointment",
+      "overflow": {
+        "viewportWidth": 320,
+        "scrollWidth": 320,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [
+        ".ai-intake-page",
+        ".ai-chat-input-bar"
+      ],
+      "missingCardFallbackSelectors": [],
+      "blocking": true
+    },
+    {
+      "screenId": "SCR-009",
+      "route": "/patient/intake/sample-appointment/manual",
+      "role": "Patient",
+      "breakpoint": 320,
+      "loadedUrl": "http://127.0.0.1:4173/patient/intake/sample-appointment/manual",
+      "overflow": {
+        "viewportWidth": 320,
+        "scrollWidth": 320,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [
+        ".manual-intake-page",
+        ".manual-intake-form"
+      ],
+      "missingCardFallbackSelectors": [],
+      "blocking": true
+    },
+    {
+      "screenId": "SCR-010",
+      "route": "/documents/upload",
+      "role": "Patient",
+      "breakpoint": 320,
+      "loadedUrl": "http://127.0.0.1:4173/documents/upload",
+      "overflow": {
+        "viewportWidth": 320,
+        "scrollWidth": 320,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [
+        ".document-upload-page",
+        ".document-upload-zone"
+      ],
+      "missingCardFallbackSelectors": [],
+      "blocking": true
+    },
+    {
+      "screenId": "SCR-012",
+      "route": "/patient/waitlist",
+      "role": "Patient",
+      "breakpoint": 320,
+      "loadedUrl": "http://127.0.0.1:4173/patient/waitlist",
+      "overflow": {
+        "viewportWidth": 320,
+        "scrollWidth": 320,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-013",
+      "route": "/staff/dashboard",
+      "role": "Staff",
+      "breakpoint": 320,
+      "loadedUrl": "http://127.0.0.1:4173/staff/dashboard",
+      "overflow": {
+        "viewportWidth": 320,
+        "scrollWidth": 320,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-014",
+      "route": "/staff/walkin-booking",
+      "role": "Staff",
+      "breakpoint": 320,
+      "loadedUrl": "http://127.0.0.1:4173/staff/walkin-booking",
+      "overflow": {
+        "viewportWidth": 320,
+        "scrollWidth": 320,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-015",
+      "route": "/staff/queue",
+      "role": "Staff",
+      "breakpoint": 320,
+      "loadedUrl": "http://127.0.0.1:4173/staff/queue",
+      "overflow": {
+        "viewportWidth": 320,
+        "scrollWidth": 320,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-016",
+      "route": "/staff/appointments/sample-appointment",
+      "role": "Staff",
+      "breakpoint": 320,
+      "loadedUrl": "http://127.0.0.1:4173/staff/appointments/sample-appointment",
+      "overflow": {
+        "viewportWidth": 320,
+        "scrollWidth": 320,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-018",
+      "route": "/staff/patients/sample-patient/code-verification",
+      "role": "Staff",
+      "breakpoint": 320,
+      "loadedUrl": "http://127.0.0.1:4173/staff/patients/sample-patient/code-verification",
+      "overflow": {
+        "viewportWidth": 320,
+        "scrollWidth": 320,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-021",
+      "route": "/admin/reminder-configurations",
+      "role": "Admin",
+      "breakpoint": 320,
+      "loadedUrl": "http://127.0.0.1:4173/admin/reminder-configurations",
+      "overflow": {
+        "viewportWidth": 320,
+        "scrollWidth": 320,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [
+        ".reminder-mobile-cards"
+      ],
+      "blocking": true
+    },
+    {
+      "screenId": "SCR-022",
+      "route": "/admin/audit-log",
+      "role": "Admin",
+      "breakpoint": 320,
+      "loadedUrl": "http://127.0.0.1:4173/admin/audit-log",
+      "overflow": {
+        "viewportWidth": 320,
+        "scrollWidth": 320,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [
+        ".audit-mobile-cards"
+      ],
+      "blocking": true
+    },
+    {
+      "screenId": "SCR-001",
+      "route": "/register",
+      "role": "public",
+      "breakpoint": 768,
+      "loadedUrl": "http://127.0.0.1:4173/register",
+      "overflow": {
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-003",
+      "route": "/login",
+      "role": "public",
+      "breakpoint": 768,
+      "loadedUrl": "http://127.0.0.1:4173/login",
+      "overflow": {
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-005",
+      "route": "/patient/appointments/slots",
+      "role": "Patient",
+      "breakpoint": 768,
+      "loadedUrl": "http://127.0.0.1:4173/patient/appointments/slots",
+      "overflow": {
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-006",
+      "route": "/patient/appointments/confirm",
+      "role": "Patient",
+      "breakpoint": 768,
+      "loadedUrl": "http://127.0.0.1:4173/patient/appointments/confirm",
+      "overflow": {
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-007",
+      "route": "/patient/appointments",
+      "role": "Patient",
+      "breakpoint": 768,
+      "loadedUrl": "http://127.0.0.1:4173/patient/appointments",
+      "overflow": {
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-008",
+      "route": "/patient/intake/sample-appointment",
+      "role": "Patient",
+      "breakpoint": 768,
+      "loadedUrl": "http://127.0.0.1:4173/patient/intake/sample-appointment",
+      "overflow": {
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-009",
+      "route": "/patient/intake/sample-appointment/manual",
+      "role": "Patient",
+      "breakpoint": 768,
+      "loadedUrl": "http://127.0.0.1:4173/patient/intake/sample-appointment/manual",
+      "overflow": {
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-010",
+      "route": "/documents/upload",
+      "role": "Patient",
+      "breakpoint": 768,
+      "loadedUrl": "http://127.0.0.1:4173/documents/upload",
+      "overflow": {
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-012",
+      "route": "/patient/waitlist",
+      "role": "Patient",
+      "breakpoint": 768,
+      "loadedUrl": "http://127.0.0.1:4173/patient/waitlist",
+      "overflow": {
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-013",
+      "route": "/staff/dashboard",
+      "role": "Staff",
+      "breakpoint": 768,
+      "loadedUrl": "http://127.0.0.1:4173/staff/dashboard",
+      "overflow": {
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-014",
+      "route": "/staff/walkin-booking",
+      "role": "Staff",
+      "breakpoint": 768,
+      "loadedUrl": "http://127.0.0.1:4173/staff/walkin-booking",
+      "overflow": {
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-015",
+      "route": "/staff/queue",
+      "role": "Staff",
+      "breakpoint": 768,
+      "loadedUrl": "http://127.0.0.1:4173/staff/queue",
+      "overflow": {
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-016",
+      "route": "/staff/appointments/sample-appointment",
+      "role": "Staff",
+      "breakpoint": 768,
+      "loadedUrl": "http://127.0.0.1:4173/staff/appointments/sample-appointment",
+      "overflow": {
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-018",
+      "route": "/staff/patients/sample-patient/code-verification",
+      "role": "Staff",
+      "breakpoint": 768,
+      "loadedUrl": "http://127.0.0.1:4173/staff/patients/sample-patient/code-verification",
+      "overflow": {
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-021",
+      "route": "/admin/reminder-configurations",
+      "role": "Admin",
+      "breakpoint": 768,
+      "loadedUrl": "http://127.0.0.1:4173/admin/reminder-configurations",
+      "overflow": {
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-022",
+      "route": "/admin/audit-log",
+      "role": "Admin",
+      "breakpoint": 768,
+      "loadedUrl": "http://127.0.0.1:4173/admin/audit-log",
+      "overflow": {
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-001",
+      "route": "/register",
+      "role": "public",
+      "breakpoint": 1024,
+      "loadedUrl": "http://127.0.0.1:4173/register",
+      "overflow": {
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-003",
+      "route": "/login",
+      "role": "public",
+      "breakpoint": 1024,
+      "loadedUrl": "http://127.0.0.1:4173/login",
+      "overflow": {
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-005",
+      "route": "/patient/appointments/slots",
+      "role": "Patient",
+      "breakpoint": 1024,
+      "loadedUrl": "http://127.0.0.1:4173/patient/appointments/slots",
+      "overflow": {
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-006",
+      "route": "/patient/appointments/confirm",
+      "role": "Patient",
+      "breakpoint": 1024,
+      "loadedUrl": "http://127.0.0.1:4173/patient/appointments/confirm",
+      "overflow": {
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-007",
+      "route": "/patient/appointments",
+      "role": "Patient",
+      "breakpoint": 1024,
+      "loadedUrl": "http://127.0.0.1:4173/patient/appointments",
+      "overflow": {
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-008",
+      "route": "/patient/intake/sample-appointment",
+      "role": "Patient",
+      "breakpoint": 1024,
+      "loadedUrl": "http://127.0.0.1:4173/patient/intake/sample-appointment",
+      "overflow": {
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-009",
+      "route": "/patient/intake/sample-appointment/manual",
+      "role": "Patient",
+      "breakpoint": 1024,
+      "loadedUrl": "http://127.0.0.1:4173/patient/intake/sample-appointment/manual",
+      "overflow": {
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-010",
+      "route": "/documents/upload",
+      "role": "Patient",
+      "breakpoint": 1024,
+      "loadedUrl": "http://127.0.0.1:4173/documents/upload",
+      "overflow": {
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-012",
+      "route": "/patient/waitlist",
+      "role": "Patient",
+      "breakpoint": 1024,
+      "loadedUrl": "http://127.0.0.1:4173/patient/waitlist",
+      "overflow": {
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-013",
+      "route": "/staff/dashboard",
+      "role": "Staff",
+      "breakpoint": 1024,
+      "loadedUrl": "http://127.0.0.1:4173/staff/dashboard",
+      "overflow": {
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-014",
+      "route": "/staff/walkin-booking",
+      "role": "Staff",
+      "breakpoint": 1024,
+      "loadedUrl": "http://127.0.0.1:4173/staff/walkin-booking",
+      "overflow": {
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-015",
+      "route": "/staff/queue",
+      "role": "Staff",
+      "breakpoint": 1024,
+      "loadedUrl": "http://127.0.0.1:4173/staff/queue",
+      "overflow": {
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-016",
+      "route": "/staff/appointments/sample-appointment",
+      "role": "Staff",
+      "breakpoint": 1024,
+      "loadedUrl": "http://127.0.0.1:4173/staff/appointments/sample-appointment",
+      "overflow": {
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-018",
+      "route": "/staff/patients/sample-patient/code-verification",
+      "role": "Staff",
+      "breakpoint": 1024,
+      "loadedUrl": "http://127.0.0.1:4173/staff/patients/sample-patient/code-verification",
+      "overflow": {
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-021",
+      "route": "/admin/reminder-configurations",
+      "role": "Admin",
+      "breakpoint": 1024,
+      "loadedUrl": "http://127.0.0.1:4173/admin/reminder-configurations",
+      "overflow": {
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    },
+    {
+      "screenId": "SCR-022",
+      "route": "/admin/audit-log",
+      "role": "Admin",
+      "breakpoint": 1024,
+      "loadedUrl": "http://127.0.0.1:4173/admin/audit-log",
+      "overflow": {
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "overflowPx": 0,
+        "hasOverflow": false,
+        "offenders": []
+      },
+      "patientFlowMissingSelectors": [],
+      "missingCardFallbackSelectors": [],
+      "blocking": false
+    }
+  ]
+}

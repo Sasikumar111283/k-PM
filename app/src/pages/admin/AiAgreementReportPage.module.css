@@ -1,4 +1,4 @@
-/* AiAgreementReportPage — SCR-023 admin AI coding report */
+﻿/* AiAgreementReportPage â€” SCR-023 admin AI coding report */
 
 .page {
   max-width: 1200px;
@@ -21,13 +21,13 @@
   margin: 0;
   font-size: 1.625rem;
   font-weight: 800;
-  color: #1e3a5f;
+  color: var(--color-brand-primary);
 }
 
 .page-subtitle {
   margin: 0.25rem 0 0;
   font-size: 0.9375rem;
-  color: #4a5568;
+  color: var(--color-neutral-700);
 }
 
 .header-controls {
@@ -46,8 +46,8 @@
 
 /* Provider table section */
 .section-card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: var(--color-neutral-white);
+  border: 1px solid var(--color-neutral-200);
   border-radius: 0.75rem;
   padding: 1.25rem 1.5rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
@@ -56,7 +56,7 @@
 .section-title {
   font-size: 1rem;
   font-weight: 700;
-  color: #2d3748;
+  color: var(--color-neutral-800);
   margin: 0 0 1rem 0;
 }
 
@@ -78,16 +78,16 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #718096;
-  border-bottom: 2px solid #e2e8f0;
+  color: var(--color-neutral-500);
+  border-bottom: 2px solid var(--color-neutral-200);
   white-space: nowrap;
 }
 
 .table td {
   padding: 0.75rem 0.75rem;
-  border-bottom: 1px solid #f7fafc;
+  border-bottom: 1px solid var(--color-neutral-100);
   vertical-align: middle;
-  color: #2d3748;
+  color: var(--color-neutral-800);
 }
 
 .table tbody tr:last-child td {
@@ -95,23 +95,23 @@
 }
 
 .table tbody tr:hover td {
-  background: #f7fafc;
+  background: var(--color-neutral-100);
 }
 
-.count-accepted   { color: #276749; font-weight: 600; }
-.count-rejected   { color: #c53030; font-weight: 600; }
-.count-substituted { color: #92400e; font-weight: 600; }
+.count-accepted   { color: var(--color-success-700); font-weight: 600; }
+.count-rejected   { color: var(--color-semantic-critical); font-weight: 600; }
+.count-substituted { color: var(--color-warning-900); font-weight: 600; }
 
 /* Loading skeleton */
 .skeleton-card {
-  background: #edf2f7;
+  background: var(--color-neutral-150);
   border-radius: 0.75rem;
   height: 140px;
   animation: skeleton-pulse 1.5s ease-in-out infinite;
 }
 
 .skeleton-table {
-  background: #edf2f7;
+  background: var(--color-neutral-150);
   border-radius: 0.75rem;
   height: 220px;
   animation: skeleton-pulse 1.5s ease-in-out infinite;
@@ -124,10 +124,10 @@
 
 /* Error state */
 .error-banner {
-  border-left: 4px solid #c53030;
+  border-left: 4px solid var(--color-semantic-critical);
   border-radius: 0.5rem;
-  background: #fff5f5;
-  color: #742a2a;
+  background: var(--color-semantic-critical-bg);
+  color: var(--color-critical-800);
   padding: 0.875rem 1rem;
   font-size: 0.9375rem;
   line-height: 1.5;
@@ -140,7 +140,7 @@
   align-items: center;
   gap: 0.5rem;
   padding: 2.5rem 1rem;
-  color: #718096;
+  color: var(--color-neutral-500);
   text-align: center;
 }
 
@@ -151,7 +151,7 @@
 .no-sessions-title {
   font-size: 1rem;
   font-weight: 700;
-  color: #4a5568;
+  color: var(--color-neutral-700);
 }
 
 .no-sessions-text {
@@ -162,7 +162,7 @@
 /* Computed-at timestamp */
 .computed-at {
   font-size: 0.75rem;
-  color: #a0aec0;
+  color: var(--color-neutral-400);
   text-align: right;
 }
 
@@ -182,3 +182,4 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+

@@ -1,0 +1,19 @@
+{
+  "startedAtUtc": "2026-05-10T09:14:26.628Z",
+  "completedAtUtc": "2026-05-10T09:14:26.649Z",
+  "frontendRoot": "app\\src",
+  "scannedFileCount": 231,
+  "scannedExtensions": [
+    ".css",
+    ".scss",
+    ".ts",
+    ".tsx",
+    ".js",
+    ".jsx"
+  ],
+  "ignoredFiles": [
+    "app\\src\\styles\\tokens.css"
+  ],
+  "totalViolations": 0,
+  "violations": []
+}

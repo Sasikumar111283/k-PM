@@ -1,4 +1,4 @@
-.audit-page {
+﻿.audit-page {
   max-width: 1200px;
   margin: 0 auto;
   display: flex;
@@ -8,20 +8,20 @@
 
 .audit-page-header h1 {
   margin: 0;
-  color: #1e3a5f;
+  color: var(--color-brand-primary);
   font-size: 1.75rem;
 }
 
 .audit-page-header p {
   margin: 8px 0 0;
-  color: #4a5568;
+  color: var(--color-neutral-700);
 }
 
 .audit-filter-card,
 .audit-table-card {
-  border: 1px solid #d6deea;
+  border: 1px solid var(--color-border-subtle);
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--color-neutral-white);
   padding: 16px;
 }
 
@@ -38,7 +38,7 @@
 }
 
 .audit-filter-field span {
-  color: #4a5568;
+  color: var(--color-neutral-700);
   font-size: 0.9rem;
   font-weight: 600;
 }
@@ -46,7 +46,7 @@
 .audit-filter-field input,
 .audit-filter-field select {
   min-height: 44px;
-  border: 1px solid #cbd5e0;
+  border: 1px solid var(--color-neutral-300);
   border-radius: 8px;
   padding: 0 12px;
   font-size: 0.95rem;
@@ -55,7 +55,7 @@
 .audit-filter-field input:focus-visible,
 .audit-filter-field select:focus-visible,
 .audit-pagination-actions button:focus-visible {
-  outline: 2px solid #2c5282;
+  outline: 2px solid var(--color-brand-primary-light);
   outline-offset: 1px;
 }
 
@@ -87,19 +87,19 @@
 
 .audit-table th {
   text-align: left;
-  color: #4a5568;
+  color: var(--color-neutral-700);
   font-size: 0.82rem;
   letter-spacing: 0.01em;
   text-transform: uppercase;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--color-neutral-200);
   padding: 10px 8px;
   white-space: nowrap;
 }
 
 .audit-table td {
-  border-bottom: 1px solid #edf2f7;
+  border-bottom: 1px solid var(--color-neutral-150);
   padding: 12px 8px;
-  color: #1a202c;
+  color: var(--color-neutral-900);
   vertical-align: top;
 }
 
@@ -117,7 +117,7 @@
 }
 
 .audit-muted {
-  color: #718096;
+  color: var(--color-neutral-500);
   font-size: 0.85rem;
 }
 
@@ -131,23 +131,23 @@
 }
 
 .audit-pill-info {
-  background: #ebf8ff;
-  color: #1e3a5f;
+  background: var(--color-semantic-info-bg);
+  color: var(--color-brand-primary);
 }
 
 .audit-pill-warning {
-  background: #fffaf0;
-  color: #9c4221;
+  background: var(--color-warning-bg-soft);
+  color: var(--color-warning-850);
 }
 
 .audit-pill-danger {
-  background: #fff5f5;
-  color: #c53030;
+  background: var(--color-semantic-critical-bg);
+  color: var(--color-semantic-critical);
 }
 
 .audit-pill-neutral {
-  background: #edf2f7;
-  color: #2d3748;
+  background: var(--color-neutral-150);
+  color: var(--color-neutral-800);
 }
 
 .audit-pagination-row {
@@ -166,28 +166,28 @@
 }
 
 .audit-page-label {
-  color: #2d3748;
+  color: var(--color-neutral-800);
   font-size: 0.9rem;
   font-weight: 600;
 }
 
 .audit-empty-state {
-  border: 1px dashed #cbd5e0;
+  border: 1px dashed var(--color-neutral-300);
   border-radius: 12px;
-  background: #f7fafc;
+  background: var(--color-neutral-100);
   padding: 24px;
   text-align: center;
 }
 
 .audit-empty-state h2 {
   margin: 0;
-  color: #2d3748;
+  color: var(--color-neutral-800);
   font-size: 1.1rem;
 }
 
 .audit-empty-state p {
   margin: 8px 0 0;
-  color: #4a5568;
+  color: var(--color-neutral-700);
 }
 
 @media (max-width: 1024px) {
@@ -223,3 +223,4 @@
     justify-content: space-between;
   }
 }
+

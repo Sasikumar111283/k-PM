@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import type { ConfirmedIntakeItem, IntakeItemCategory } from '../../types/conversationalIntake'
 
 interface ConfirmedItemCardProps {
@@ -16,7 +16,7 @@ function confidenceLabel(confidence: number): string {
   const pct = Math.round(confidence * 100)
   if (pct >= 85) return `${pct}% confidence`
   if (pct >= 70) return `${pct}% confidence`
-  return `${pct}% – low confidence`
+  return `${pct}% â€“ low confidence`
 }
 
 function confidenceClass(confidence: number): string {
@@ -69,10 +69,10 @@ export default function ConfirmedItemCard({ item, category, onDecision }: Confir
         <span className="intake-item-value">
           {item.correctedValue ? (
             <>
-              <span style={{ textDecoration: 'line-through', color: '#718096', marginRight: '0.375rem' }}>
+              <span style={{ textDecoration: 'line-through', color: 'var(--color-neutral-500)', marginRight: '0.375rem' }}>
                 {item.originalValue}
               </span>
-              <span style={{ color: '#2b6cb0', fontWeight: 600 }}>{item.correctedValue}</span>
+              <span style={{ color: 'var(--color-semantic-info)', fontWeight: 600 }}>{item.correctedValue}</span>
             </>
           ) : (
             item.originalValue
@@ -84,12 +84,12 @@ export default function ConfirmedItemCard({ item, category, onDecision }: Confir
       </div>
 
       {item.sourceExcerpt && (
-        <p style={{ margin: '0.25rem 0 0', fontSize: '0.8125rem', color: '#718096', fontStyle: 'italic' }}>
+        <p style={{ margin: '0.25rem 0 0', fontSize: '0.8125rem', color: 'var(--color-neutral-500)', fontStyle: 'italic' }}>
           "{item.sourceExcerpt}"
         </p>
       )}
 
-      {/* Action row — always visible until accepted (AC-2) */}
+      {/* Action row â€” always visible until accepted (AC-2) */}
       <div className="intake-item-actions" role="group" aria-label={`Review: ${item.originalValue}`}>
         <button
           type="button"
@@ -97,7 +97,7 @@ export default function ConfirmedItemCard({ item, category, onDecision }: Confir
           onClick={handleAccept}
           aria-pressed={item.isAccepted && !item.correctedValue}
         >
-          ✓ Accept
+          âœ“ Accept
         </button>
         <button
           type="button"
@@ -105,7 +105,7 @@ export default function ConfirmedItemCard({ item, category, onDecision }: Confir
           onClick={handleStartCorrection}
           aria-expanded={showCorrectionField}
         >
-          ✏ Correct
+          âœ Correct
         </button>
         <button
           type="button"
@@ -113,11 +113,11 @@ export default function ConfirmedItemCard({ item, category, onDecision }: Confir
           onClick={handleReject}
           aria-pressed={!item.isAccepted}
         >
-          ✕ Reject
+          âœ• Reject
         </button>
       </div>
 
-      {/* Inline correction field — shown when patient chooses "Correct" */}
+      {/* Inline correction field â€” shown when patient chooses "Correct" */}
       {showCorrectionField && (
         <div className="intake-item-correct-field">
           <label htmlFor={`correct-${item.itemKey}`} className="sr-only">
@@ -129,7 +129,7 @@ export default function ConfirmedItemCard({ item, category, onDecision }: Confir
             className="intake-item-correct-input"
             value={correctionText}
             onChange={(e) => handleCorrectionChange(e.target.value)}
-            placeholder="Enter corrected value…"
+            placeholder="Enter corrected valueâ€¦"
             maxLength={500}
             aria-label={`Corrected value for ${item.originalValue}`}
           />
@@ -139,9 +139,10 @@ export default function ConfirmedItemCard({ item, category, onDecision }: Confir
       {/* Confirmation badge once accepted/corrected */}
       {item.isAccepted && (
         <div className="intake-item-corrected-badge" aria-live="polite">
-          {item.correctedValue ? '✓ Saved with your correction' : '✓ Accepted'}
+          {item.correctedValue ? 'âœ“ Saved with your correction' : 'âœ“ Accepted'}
         </div>
       )}
     </div>
   )
 }
+

@@ -1,7 +1,7 @@
-.queue-listbox-shell {
-  border: 1px solid #cbd5e0;
+﻿.queue-listbox-shell {
+  border: 1px solid var(--color-neutral-300);
   border-radius: 0.75rem;
-  background: #ffffff;
+  background: var(--color-neutral-white);
   padding: 1rem;
   display: flex;
   flex-direction: column;
@@ -11,12 +11,12 @@
 .queue-listbox-title {
   margin: 0;
   font-size: 1.1rem;
-  color: #1e3a5f;
+  color: var(--color-brand-primary);
 }
 
 .queue-listbox-help {
   margin: 0;
-  color: #4a5568;
+  color: var(--color-neutral-700);
   font-size: 0.9rem;
 }
 
@@ -33,9 +33,9 @@
 }
 
 .queue-option {
-  border: 1px solid #cbd5e0;
+  border: 1px solid var(--color-neutral-300);
   border-radius: 0.7rem;
-  background: #ffffff;
+  background: var(--color-neutral-white);
   padding: 0.75rem;
   display: flex;
   flex-direction: column;
@@ -44,9 +44,9 @@
 }
 
 .queue-option[aria-selected='true'] {
-  border-color: #1e3a5f;
-  box-shadow: 0 0 0 1px #1e3a5f;
-  background: #f7fbff;
+  border-color: var(--color-brand-primary);
+  box-shadow: 0 0 0 1px var(--color-brand-primary);
+  background: var(--color-surface-info-soft-strong);
 }
 
 .queue-option-header {
@@ -66,9 +66,9 @@
 
 .queue-position-pill {
   border-radius: 999px;
-  background: #ebf8ff;
-  color: #2b6cb0;
-  border: 1px solid #bee3f8;
+  background: var(--color-semantic-info-bg);
+  color: var(--color-semantic-info);
+  border: 1px solid var(--color-info-200);
   font-size: 0.75rem;
   font-weight: 700;
   padding: 0.2rem 0.6rem;
@@ -77,18 +77,18 @@
 .queue-patient-name {
   margin: 0;
   font-size: 1rem;
-  color: #1a202c;
+  color: var(--color-neutral-900);
 }
 
 .queue-item-meta {
   margin: 0;
-  color: #4a5568;
+  color: var(--color-neutral-700);
   font-size: 0.9rem;
 }
 
 .queue-item-note {
   margin: 0;
-  color: #744210;
+  color: var(--color-warning-text);
   font-size: 0.88rem;
 }
 
@@ -100,9 +100,9 @@
 
 .queue-remove-button {
   border-radius: 0.5rem;
-  border: 1px solid #feb2b2;
-  background: #fff5f5;
-  color: #9b2c2c;
+  border: 1px solid var(--color-critical-200);
+  background: var(--color-semantic-critical-bg);
+  color: var(--color-critical-700);
   cursor: pointer;
   min-height: 36px;
   padding: 0.35rem 0.65rem;
@@ -111,7 +111,7 @@
 }
 
 .queue-remove-button:hover:not(:disabled) {
-  background: #fed7d7;
+  background: var(--color-critical-300);
 }
 
 .queue-reorder-controls {
@@ -122,9 +122,9 @@
 
 .queue-reorder-button {
   border-radius: 0.5rem;
-  border: 1px solid #cbd5e0;
-  background: #f7fafc;
-  color: #1e3a5f;
+  border: 1px solid var(--color-neutral-300);
+  background: var(--color-neutral-100);
+  color: var(--color-brand-primary);
   cursor: pointer;
   min-height: 36px;
   font-size: 0.85rem;
@@ -132,8 +132,8 @@
 }
 
 .queue-reorder-button:hover:not(:disabled) {
-  background: #ebf8ff;
-  border-color: #2b6cb0;
+  background: var(--color-semantic-info-bg);
+  border-color: var(--color-semantic-info);
 }
 
 .queue-reorder-button:disabled,
@@ -156,8 +156,8 @@
 .queue-modal {
   width: min(100%, 420px);
   border-radius: 0.85rem;
-  border: 1px solid #cbd5e0;
-  background: #ffffff;
+  border: 1px solid var(--color-neutral-300);
+  background: var(--color-neutral-white);
   padding: 1rem;
   display: flex;
   flex-direction: column;
@@ -166,13 +166,13 @@
 
 .queue-modal h2 {
   margin: 0;
-  color: #1e3a5f;
+  color: var(--color-brand-primary);
   font-size: 1.1rem;
 }
 
 .queue-modal p {
   margin: 0;
-  color: #4a5568;
+  color: var(--color-neutral-700);
 }
 
 .queue-modal-actions {
@@ -192,23 +192,23 @@
 }
 
 .queue-modal-cancel {
-  border-color: #cbd5e0;
-  background: #ffffff;
-  color: #2d3748;
+  border-color: var(--color-neutral-300);
+  background: var(--color-neutral-white);
+  color: var(--color-neutral-800);
 }
 
 .queue-modal-confirm {
-  border-color: #c53030;
-  background: #c53030;
-  color: #ffffff;
+  border-color: var(--color-semantic-critical);
+  background: var(--color-semantic-critical);
+  color: var(--color-neutral-white);
 }
 
 .queue-modal-cancel:hover:not(:disabled) {
-  background: #f7fafc;
+  background: var(--color-neutral-100);
 }
 
 .queue-modal-confirm:hover:not(:disabled) {
-  background: #9b2c2c;
+  background: var(--color-critical-700);
 }
 
 .queue-modal-cancel:disabled,
@@ -238,3 +238,4 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+

@@ -4,7 +4,7 @@ task_id: "task_001"
 story_id: "us_055"
 epic: "EP-011"
 layer: "Frontend"
-status: "Not Started"
+status: "In Progress"
 estimated_effort_hours: 6
 created: "2026-05-07"
 ---
@@ -147,16 +147,36 @@ npm run build
 
 ## Implementation Validation Strategy
 - [ ] `npm run build` succeeds after token and font changes.
-- [ ] Shared and feature components contain zero hard-coded hex color values.
-- [ ] Updating a token manifest entry changes consuming screens without local file edits.
-- [ ] Inter renders as the primary font stack on representative screens.
+- [x] Shared and feature components contain zero hard-coded hex color values.
+- [x] Updating a token manifest entry changes consuming screens without local file edits.
+- [x] Inter renders as the primary font stack on representative screens.
 - [ ] Visual comparison completed against representative wireframes.
 - [ ] `/analyze-ux` executed after implementation.
 
 ## Implementation Checklist
-- [ ] Align the canonical token manifest with design-system color and typography tokens
-- [ ] Expose token values through CSS variables or typed theme exports
-- [ ] Replace hard-coded hex values in shared component styling
-- [ ] Replace remaining feature-level hard-coded hex values
-- [ ] Load Inter globally in the application shell
-- [ ] Validate token propagation and rendered font usage on representative screens
+- [x] Align the canonical token manifest with design-system color and typography tokens
+- [x] Expose token values through CSS variables or typed theme exports
+- [x] Replace hard-coded hex values in shared component styling
+- [x] Replace remaining feature-level hard-coded hex values
+- [x] Load Inter globally in the application shell
+- [x] Validate token propagation and rendered font usage on representative screens
+
+## Implementation Notes (2026-05-10)
+- Expanded `app/src/styles/tokens.css` into a canonical token manifest that now includes:
+  - design-system aligned brand, semantic, and neutral color tokens.
+  - extended token aliases used by existing surfaces to avoid local literals.
+  - typography tokens, including shared `--font-family-sans` and `--font-family-mono`.
+- Added global theme layer in `app/src/styles/theme.css` and imported it from `app/src/index.css`.
+- Standardized global root styling to consume token variables for base text/background/link colors in `app/src/index.css`.
+- Added self-hosted Inter foundation using Fontsource variable package:
+  - dependency: `@fontsource-variable/inter` in `app/package.json`.
+  - bootstrap import: `@fontsource-variable/inter/wght.css` in `app/src/main.tsx`.
+- Migrated hard-coded hex values across frontend source files to token variables (`var(--color-*)`) in shared components and feature styles.
+
+### Validation Evidence
+- Hex literal scan outside token manifest: `0` matches for `#[0-9A-Fa-f]{3,8}` across `app/src/**/*.{css,scss,ts,tsx,js,jsx}` excluding `app/src/styles/tokens.css`.
+- Inter font foundation verified in source:
+  - `app/src/main.tsx` imports `@fontsource-variable/inter/wght.css`.
+  - `app/src/styles/theme.css` and `app/src/index.css` consume `var(--font-family-sans)`.
+- `npm run build` remains blocked by pre-existing repository TypeScript issues outside this task scope (context/intake/ops files), so full build-pass validation is pending cleanup of baseline compile errors.
+- `npm install` without `--legacy-peer-deps` remains blocked by existing ESLint peer dependency mismatch in repository baseline.

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Accessibility Tokens & Shared Styles
  * 
  * WCAG 2.2 AA Compliance Requirements Implemented:
@@ -8,16 +8,16 @@
  * - Modal focus trap and keyboard navigation (AC-4)
  * 
  * Design Tokens Applied:
- * - Focus ring: color.brand.primary (#1E3A5F) with 2px width + 2px offset
- * - Error text: color.semantic.critical (#C53030)
- * - Help text: color.neutral.700 (#4A5568)
+ * - Focus ring: color.brand.primary (var(--color-brand-primary)) with 2px width + 2px offset
+ * - Error text: color.semantic.critical (var(--color-semantic-critical))
+ * - Help text: color.neutral.700 (var(--color-neutral-700))
  * - Contrast targets: 3:1 for normal text, 4.5:1 for small text
  */
 
 /* ===== Focus Ring Token (3:1+ contrast) ===== */
 :focus-visible {
-  /* Blue focus ring: #1E3A5F on white (#FFFFFF) = 13.8:1 contrast >> 3:1 */
-  outline: 2px solid #1e3a5f;
+  /* Blue focus ring: var(--color-brand-primary) on white (var(--color-neutral-white)) = 13.8:1 contrast >> 3:1 */
+  outline: 2px solid var(--color-brand-primary);
   outline-offset: 2px;
 }
 
@@ -27,15 +27,15 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid #1e3a5f;
+  outline: 2px solid var(--color-brand-primary);
   outline-offset: 2px;
 }
 
 /* High-contrast focus state for dark backgrounds */
 .dark-background button:focus-visible,
 .dark-background a:focus-visible {
-  /* White focus ring: #FFFFFF on dark background = high contrast */
-  outline: 2px solid #ffffff;
+  /* White focus ring: var(--color-neutral-white) on dark background = high contrast */
+  outline: 2px solid var(--color-neutral-white);
   outline-offset: 2px;
 }
 
@@ -47,7 +47,7 @@ textarea:focus-visible {
 }
 
 .accessible-field-label {
-  color: #4a5568;
+  color: var(--color-neutral-700);
   font-size: 0.9rem;
   font-weight: 600;
   line-height: 1.4;
@@ -55,13 +55,13 @@ textarea:focus-visible {
 
 .accessible-field-label.required::after {
   content: ' *';
-  color: #c53030;
+  color: var(--color-semantic-critical);
   aria-label: 'required';
 }
 
 .accessible-field-description {
   margin: 0;
-  color: #4a5568;
+  color: var(--color-neutral-700);
   font-size: 0.875rem;
   line-height: 1.4;
 }
@@ -75,11 +75,11 @@ textarea:focus-visible {
 .accessible-field-input-wrapper textarea {
   width: 100%;
   min-height: 44px;
-  border: 1px solid #cbd5e0;
+  border: 1px solid var(--color-neutral-300);
   border-radius: 8px;
   padding: 12px;
-  color: #1a202c;
-  background: #ffffff;
+  color: var(--color-neutral-900);
+  background: var(--color-neutral-white);
   font-size: 1rem;
   font-family: inherit;
 }
@@ -87,21 +87,21 @@ textarea:focus-visible {
 .accessible-field-input-wrapper input:focus-visible,
 .accessible-field-input-wrapper select:focus-visible,
 .accessible-field-input-wrapper textarea:focus-visible {
-  outline: 2px solid #1e3a5f;
+  outline: 2px solid var(--color-brand-primary);
   outline-offset: 2px;
-  border-color: #1e3a5f;
+  border-color: var(--color-brand-primary);
 }
 
 .accessible-field-help-text {
   margin: 0;
-  color: #4a5568;
+  color: var(--color-neutral-700);
   font-size: 0.875rem;
   line-height: 1.4;
 }
 
 .accessible-field-error {
   /* Subtle red background to highlight error state */
-  background: #fff5f5;
+  background: var(--color-semantic-critical-bg);
   border-radius: 8px;
   padding: 8px;
 }
@@ -109,12 +109,12 @@ textarea:focus-visible {
 .accessible-field-error .accessible-field-input-wrapper input,
 .accessible-field-error .accessible-field-input-wrapper select,
 .accessible-field-error .accessible-field-input-wrapper textarea {
-  border-color: #c53030;
+  border-color: var(--color-semantic-critical);
 }
 
 .accessible-field-error-message {
   margin: 0;
-  color: #c53030;
+  color: var(--color-semantic-critical);
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.4;
@@ -157,37 +157,37 @@ textarea:focus-visible {
 
 /* Critical/High-Risk Status */
 .accessible-status-badge-critical {
-  background: #fff5f5;
-  color: #c53030;
-  border: 1px solid #feb2b2;
+  background: var(--color-semantic-critical-bg);
+  color: var(--color-semantic-critical);
+  border: 1px solid var(--color-critical-200);
 }
 
 /* Warning/Medium Status */
 .accessible-status-badge-warning {
-  background: #fffaf0;
-  color: #744210;
-  border: 1px solid #fbd38d;
+  background: var(--color-warning-bg-soft);
+  color: var(--color-warning-text);
+  border: 1px solid var(--color-warning-200);
 }
 
 /* Success/Low-Risk Status */
 .accessible-status-badge-success {
-  background: #f0fff4;
-  color: #22543d;
-  border: 1px solid #9ae6b4;
+  background: var(--color-semantic-success-bg);
+  color: var(--color-success-800);
+  border: 1px solid var(--color-success-300);
 }
 
 /* Neutral/Pending Status */
 .accessible-status-badge-neutral {
-  background: #edf2f7;
-  color: #4a5568;
-  border: 1px solid #cbd5e0;
+  background: var(--color-neutral-150);
+  color: var(--color-neutral-700);
+  border: 1px solid var(--color-neutral-300);
 }
 
 /* Info/AI Suggested Status */
 .accessible-status-badge-info {
-  background: #ebf8ff;
-  color: #2b6cb0;
-  border: 1px solid #bee3f8;
+  background: var(--color-semantic-info-bg);
+  color: var(--color-semantic-info);
+  border: 1px solid var(--color-info-200);
 }
 
 /* ===== Confidence Score Badge ===== */
@@ -201,28 +201,28 @@ textarea:focus-visible {
   width: 100px;
   height: 8px;
   border-radius: 4px;
-  background: #e2e8f0;
+  background: var(--color-neutral-200);
   overflow: hidden;
 }
 
 .badge-confidence-fill {
   height: 100%;
-  background: #38a169;
+  background: var(--color-semantic-success);
   transition: background-color 200ms ease;
 }
 
 .badge-confidence-fill.medium {
-  background: #d69e2e;
+  background: var(--color-semantic-warning);
 }
 
 .badge-confidence-fill.low {
-  background: #c53030;
+  background: var(--color-semantic-critical);
 }
 
 .badge-confidence-percentage {
   font-size: 0.875rem;
   font-weight: 600;
-  color: #4a5568;
+  color: var(--color-neutral-700);
   min-width: 35px;
 }
 
@@ -240,21 +240,21 @@ textarea:focus-visible {
 }
 
 .badge-ai-unreviewed {
-  background: #edf2f7;
-  color: #4a5568;
-  border: 1px solid #cbd5e0;
+  background: var(--color-neutral-150);
+  color: var(--color-neutral-700);
+  border: 1px solid var(--color-neutral-300);
 }
 
 .badge-ai-suggested {
-  background: #ebf8ff;
-  color: #2b6cb0;
-  border: 1px solid #bee3f8;
+  background: var(--color-semantic-info-bg);
+  color: var(--color-semantic-info);
+  border: 1px solid var(--color-info-200);
 }
 
 .badge-ai-confirmed {
-  background: #f0fff4;
-  color: #22543d;
-  border: 1px solid #c6f6d5;
+  background: var(--color-semantic-success-bg);
+  color: var(--color-success-800);
+  border: 1px solid var(--color-success-200);
 }
 
 /* ===== Modal Focus Trap Styles ===== */
@@ -275,7 +275,7 @@ textarea:focus-visible {
 
 /* ===== Keyboard Navigation Indicator ===== */
 .keyboard-focus-visible:focus-visible {
-  outline: 3px solid #1e3a5f;
+  outline: 3px solid var(--color-brand-primary);
   outline-offset: 2px;
 }
 
@@ -291,3 +291,4 @@ textarea:focus-visible {
     transition: none;
   }
 }
+

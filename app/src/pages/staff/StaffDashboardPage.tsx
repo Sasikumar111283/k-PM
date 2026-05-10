@@ -10,6 +10,8 @@ import { useAuthSession } from '../../context/AuthSessionContext'
 import { StaffDashboardProvider, useStaffDashboard } from '../../context/StaffDashboardContext'
 import RiskLevelBadge from '../../components/staff/RiskLevelBadge'
 import ErrorBanner from '../../components/common/ErrorBanner'
+import LoadingSkeleton from '../../components/common/LoadingSkeleton'
+import { useMinimumSkeletonDisplay } from '../../hooks/useMinimumSkeletonDisplay'
 import '../../styles/accessibility.css'
 import '../../components/booking/slot-search.css'
 import './staff-dashboard.css'
@@ -29,6 +31,7 @@ function StaffDashboardPageContent() {
     activeFilter,
     setActiveFilter,
   } = useStaffDashboard()
+  const showLoadingSkeleton = useMinimumSkeletonDisplay(isLoading)
 
   // Guard: redirect to login if not authenticated
   useEffect(() => {
@@ -97,14 +100,10 @@ function StaffDashboardPageContent() {
       </div>
 
       {/* Loading state */}
-      {isLoading && (
-        <div className="slot-banner slot-banner-info" role="status" aria-live="polite">
-          Loading appointments...
-        </div>
-      )}
+      {showLoadingSkeleton && <LoadingSkeleton variant="table" rows={4} columns={6} />}
 
       {/* Empty state */}
-      {!isLoading && appointments.length === 0 && (
+      {!showLoadingSkeleton && appointments.length === 0 && (
         <div className="slot-empty-state">
           <p>No appointments found.</p>
           <p className="slot-empty-state-detail">Check back soon for upcoming appointments.</p>
@@ -112,7 +111,7 @@ function StaffDashboardPageContent() {
       )}
 
       {/* Appointments table */}
-      {!isLoading && appointments.length > 0 && (
+      {!showLoadingSkeleton && appointments.length > 0 && (
         <div className="staff-appointments-table-wrapper">
           <table className="staff-appointments-table" role="grid" aria-label="Staff appointments">
             <thead>

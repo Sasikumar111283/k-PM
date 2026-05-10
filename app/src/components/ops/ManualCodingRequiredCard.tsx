@@ -1,7 +1,7 @@
-/**
+﻿/**
  * Manual Coding Required Card
  * 
- * Fallback-mode CTA component displayed on SCR-017 (Patient 360°) and
+ * Fallback-mode CTA component displayed on SCR-017 (Patient 360Â°) and
  * code verification screens when AI circuit is open.
  * 
  * Indicates that manual code entry is required and AI assistance is unavailable.
@@ -33,7 +33,7 @@ export const ManualCodingRequiredCard: React.FC<
           aria-label="Manual coding required notification"
         >
           <div className="card-badge">
-            <span className="badge-icon">🔨</span>
+            <span className="badge-icon">ðŸ”¨</span>
             <span className="badge-text">Manual Coding Required</span>
           </div>
           <p className="card-description">
@@ -59,7 +59,7 @@ export const ManualCodingRequiredCard: React.FC<
           aria-label="Manual coding required notification"
         >
           <div className="card-header">
-            <span className="header-icon">🔨</span>
+            <span className="header-icon">ðŸ”¨</span>
             <h3 className="header-title">Manual Coding Required</h3>
           </div>
 
@@ -71,15 +71,15 @@ export const ManualCodingRequiredCard: React.FC<
 
             <div className="info-list">
               <div className="info-item">
-                <span className="info-icon">✓</span>
+                <span className="info-icon">âœ“</span>
                 <span className="info-text">All documents are safely queued</span>
               </div>
               <div className="info-item">
-                <span className="info-icon">✓</span>
+                <span className="info-icon">âœ“</span>
                 <span className="info-text">Manual entry is fully supported</span>
               </div>
               <div className="info-item">
-                <span className="info-icon">✓</span>
+                <span className="info-icon">âœ“</span>
                 <span className="info-text">System will resume automatically</span>
               </div>
             </div>
@@ -102,8 +102,8 @@ export const ManualCodingRequiredCard: React.FC<
 
       <style>{`
         .manual-coding-card {
-          background: var(--color-info-bg, #EBF8FF);
-          border: 1px solid var(--color-info, #2B6CB0);
+          background: var(--color-info-bg, var(--color-semantic-info-bg));
+          border: 1px solid var(--color-info, var(--color-semantic-info));
           border-radius: var(--radius-base, 8px);
           padding: var(--space-4);
           margin-bottom: var(--space-4);
@@ -131,7 +131,7 @@ export const ManualCodingRequiredCard: React.FC<
         .manual-coding-card .header-title {
           font-size: 16px;
           font-weight: 600;
-          color: var(--color-neutral-900, #1A202C);
+          color: var(--color-neutral-900, var(--color-neutral-900));
           margin: 0;
         }
 
@@ -149,7 +149,7 @@ export const ManualCodingRequiredCard: React.FC<
         .manual-coding-card .badge-text {
           font-size: 13px;
           font-weight: 600;
-          color: var(--color-info, #2B6CB0);
+          color: var(--color-info, var(--color-semantic-info));
         }
 
         .manual-coding-card .card-body {
@@ -158,7 +158,7 @@ export const ManualCodingRequiredCard: React.FC<
 
         .manual-coding-card .card-description {
           font-size: 14px;
-          color: var(--color-neutral-700, #4A5568);
+          color: var(--color-neutral-700, var(--color-neutral-700));
           line-height: 1.5;
           margin: 0 0 var(--space-3) 0;
         }
@@ -174,12 +174,12 @@ export const ManualCodingRequiredCard: React.FC<
           align-items: center;
           gap: var(--space-2);
           font-size: 13px;
-          color: var(--color-neutral-700, #4A5568);
+          color: var(--color-neutral-700, var(--color-neutral-700));
         }
 
         .manual-coding-card .info-icon {
           font-size: 14px;
-          color: var(--color-semantic-success, #38A169);
+          color: var(--color-semantic-success, var(--color-semantic-success));
           flex-shrink: 0;
         }
 
@@ -226,3 +226,4 @@ export const ManualCodingRequiredCard: React.FC<
 };
 
 export default ManualCodingRequiredCard;
+

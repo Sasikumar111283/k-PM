@@ -1,0 +1,18 @@
+:root {
+  color: var(--color-neutral-900);
+  background: var(--color-neutral-100);
+}
+
+body {
+  font-family: var(--font-family-sans);
+  color: var(--color-neutral-900);
+  background: var(--color-neutral-100);
+}
+
+code,
+pre,
+kbd,
+samp,
+.mono-text {
+  font-family: var(--font-family-mono);
+}

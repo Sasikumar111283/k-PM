@@ -1,4 +1,4 @@
-.toast-host {
+﻿.toast-host {
   position: fixed;
   bottom: 1.5rem;
   right: 1.5rem;
@@ -28,21 +28,21 @@
 }
 
 .toast-success {
-  background: #f0fff4;
-  border-color: #9ae6b4;
-  color: #276749;
+  background: var(--color-semantic-success-bg);
+  border-color: var(--color-success-300);
+  color: var(--color-success-700);
 }
 
 .toast-error {
-  background: #fff5f5;
-  border-color: #feb2b2;
-  color: #c53030;
+  background: var(--color-semantic-critical-bg);
+  border-color: var(--color-critical-200);
+  color: var(--color-semantic-critical);
 }
 
 .toast-info {
-  background: #ebf8ff;
-  border-color: #bee3f8;
-  color: #2b6cb0;
+  background: var(--color-semantic-info-bg);
+  border-color: var(--color-info-200);
+  color: var(--color-semantic-info);
 }
 
 .toast-icon {
@@ -81,3 +81,4 @@
     width: auto;
   }
 }
+

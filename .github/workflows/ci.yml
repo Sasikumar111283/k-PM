@@ -99,6 +99,11 @@ jobs:
       - name: Install frontend dependencies
         run: npm --prefix app ci --legacy-peer-deps
 
+      - name: Run hard-coded color scan
+        env:
+          FRONTEND_OUTPUT_DIR: artifacts/frontend-quality
+        run: npm --prefix app run frontend:token-lint
+
       - name: Block HIGH/CRITICAL npm vulnerabilities
         run: npm --prefix app audit --audit-level=high
 
@@ -146,6 +151,12 @@ jobs:
           RESPONSIVE_OUTPUT_DIR: artifacts/responsive
         run: npm --prefix app run responsive:touch-targets
 
+      - name: Run loading state audit
+        env:
+          FRONTEND_BASE_URL: http://127.0.0.1:4173
+          FRONTEND_OUTPUT_DIR: artifacts/frontend-quality
+        run: npm --prefix app run frontend:loading-audit
+
       - name: Stop preview server
         if: always()
         run: |
@@ -167,6 +178,14 @@ jobs:
         with:
           name: responsive-audit-reports
           path: artifacts/responsive/*.json
+          if-no-files-found: warn
+
+      - name: Upload frontend quality reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-quality-reports
+          path: artifacts/frontend-quality/*.json
           if-no-files-found: warn
 
       - name: Secret scan

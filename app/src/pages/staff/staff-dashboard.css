@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Staff Dashboard Page Styling
  * Includes table layout, risk badge integration, and responsive behavior
  */
@@ -22,33 +22,33 @@
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  border: 1px solid #CBD5E0;
+  border: 1px solid var(--color-neutral-300);
   background: white;
-  color: #1A202C;
+  color: var(--color-neutral-900);
   transition: all 150ms ease-in-out;
 }
 
 .filter-chip:hover {
-  background: #F7FAFC;
-  border-color: #1E3A5F;
+  background: var(--color-neutral-100);
+  border-color: var(--color-brand-primary);
 }
 
 .filter-chip:focus {
-  outline: 2px solid #2C5282;
+  outline: 2px solid var(--color-brand-primary-light);
   outline-offset: 2px;
 }
 
 .filter-chip.active {
-  background: #1E3A5F;
+  background: var(--color-brand-primary);
   color: white;
-  border-color: #1E3A5F;
+  border-color: var(--color-brand-primary);
 }
 
 /* Appointments table wrapper with horizontal scroll on mobile */
 .staff-appointments-table-wrapper {
   overflow-x: auto;
   border-radius: 8px;
-  border: 1px solid #CBD5E0;
+  border: 1px solid var(--color-neutral-300);
   background: white;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
@@ -61,25 +61,25 @@
 }
 
 .staff-appointments-table thead {
-  background: #F7FAFC;
-  border-bottom: 2px solid #CBD5E0;
+  background: var(--color-neutral-100);
+  border-bottom: 2px solid var(--color-neutral-300);
 }
 
 .staff-appointments-table th {
   padding: 12px 16px;
   text-align: left;
   font-weight: 600;
-  color: #1A202C;
+  color: var(--color-neutral-900);
   white-space: nowrap;
 }
 
 .staff-appointments-table tbody tr {
-  border-bottom: 1px solid #E2E8F0;
+  border-bottom: 1px solid var(--color-neutral-200);
   transition: background-color 150ms ease-in-out;
 }
 
 .staff-appointments-table tbody tr:hover {
-  background-color: #F7FAFC;
+  background-color: var(--color-neutral-100);
 }
 
 .staff-appointments-table td {
@@ -90,7 +90,7 @@
 /* Table cells - specific styling */
 .cell-patient-name {
   font-weight: 500;
-  color: #1A202C;
+  color: var(--color-neutral-900);
   max-width: 180px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -107,19 +107,19 @@
   margin-left: 8px;
   padding: 2px 6px;
   border-radius: 4px;
-  background: #EBF8FF;
-  color: #2B6CB0;
+  background: var(--color-semantic-info-bg);
+  color: var(--color-semantic-info);
   font-size: 12px;
   font-weight: 600;
 }
 
 .cell-appt-type {
-  color: #4A5568;
+  color: var(--color-neutral-700);
   font-size: 13px;
 }
 
 .cell-appt-time {
-  color: #4A5568;
+  color: var(--color-neutral-700);
   font-size: 13px;
   white-space: nowrap;
 }
@@ -129,7 +129,7 @@
 }
 
 .cell-status {
-  color: #4A5568;
+  color: var(--color-neutral-700);
   font-size: 13px;
 }
 
@@ -151,8 +151,8 @@
   padding: 12px 16px;
   margin-top: 16px;
   border-radius: 4px;
-  background: #EBF8FF;
-  color: #2B6CB0;
+  background: var(--color-semantic-info-bg);
+  color: var(--color-semantic-info);
   font-size: 14px;
   animation: pulse-bg 1.5s ease-in-out infinite;
 }
@@ -161,7 +161,7 @@
   display: inline-block;
   width: 16px;
   height: 16px;
-  border: 2px solid #2B6CB0;
+  border: 2px solid var(--color-semantic-info);
   border-top-color: transparent;
   border-radius: 50%;
   animation: spin 600ms linear infinite;
@@ -209,9 +209,9 @@
     padding: 12px 16px;
     margin-bottom: 16px;
     border-radius: 8px;
-    background: #FFFFF0;
-    border: 1px solid #D69E2E;
-    color: #744210;
+    background: var(--color-semantic-warning-bg);
+    border: 1px solid var(--color-semantic-warning);
+    color: var(--color-warning-text);
     font-size: 14px;
     font-weight: 500;
   }
@@ -282,6 +282,7 @@
 
   .staff-refresh-indicator .spinner {
     animation: none;
-    border-top-color: #2B6CB0;
+    border-top-color: var(--color-semantic-info);
   }
 }
+

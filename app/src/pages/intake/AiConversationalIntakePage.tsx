@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+﻿import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import AiChatThread from '../../components/intake/AiChatThread'
 import ConfirmedItemCard from '../../components/intake/ConfirmedItemCard'
@@ -17,7 +17,7 @@ import type { ConfirmedIntakeItem, IntakeItemCategory } from '../../types/conver
 import '../../styles/accessibility.css'
 import '../../components/intake/ai-intake.css'
 
-// ── Confirmation section ─────────────────────────────────────────────────────
+// â”€â”€ Confirmation section â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 function CategorySection({
   label,
@@ -49,7 +49,7 @@ function CategorySection({
   )
 }
 
-// ── Inner page (requires IntakeContext) ──────────────────────────────────────
+// â”€â”€ Inner page (requires IntakeContext) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 function AiConversationalIntakeInner() {
   const navigate = useNavigate()
@@ -195,7 +195,7 @@ function AiConversationalIntakeInner() {
     setIntakeMode('manual')
 
     await switchIntakeToManual(authSession.accessToken, appointmentId)
-    // Navigate regardless of API result — preserving already-confirmed data (AC-5)
+    // Navigate regardless of API result â€” preserving already-confirmed data (AC-5)
     navigate(`/patient/intake/${appointmentId}/manual`)
   }, [authSession?.accessToken, appointmentId, navigate, setIntakeMode])
 
@@ -251,13 +251,13 @@ function AiConversationalIntakeInner() {
       session.history.length
     : 0
 
-  // ─── Success state ──────────────────────────────────────────────────────────
+  // â”€â”€â”€ Success state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   if (phase === 'submitted') {
     return (
       <div className="ai-intake-page">
         <div className="ai-intake-success" role="status">
-          <div style={{ fontSize: '3rem' }}>✅</div>
+          <div style={{ fontSize: '3rem' }}>âœ…</div>
           <h2>Intake submitted</h2>
           <p>Your health information has been saved for your upcoming appointment.</p>
           <button
@@ -274,11 +274,11 @@ function AiConversationalIntakeInner() {
 
   return (
     <div className="ai-intake-page">
-      {/* ─── Header with AI/Manual toggle (UXR-102) ────────────────────────── */}
+      {/* â”€â”€â”€ Header with AI/Manual toggle (UXR-102) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       <header className="ai-intake-header">
         <div className="ai-intake-header-info">
           <h1>Health Intake</h1>
-          <p>AI Conversational Mode — SCR-008</p>
+          <p>AI Conversational Mode â€” SCR-008</p>
         </div>
         <div
           role="group"
@@ -290,7 +290,7 @@ function AiConversationalIntakeInner() {
             className="intake-mode-btn active"
             aria-pressed={true}
           >
-            🤖 AI Chat
+            ðŸ¤– AI Chat
           </button>
           <button
             type="button"
@@ -298,12 +298,12 @@ function AiConversationalIntakeInner() {
             aria-pressed={false}
             onClick={handleSwitchToManual}
           >
-            📝 Manual Form
+            ðŸ“ Manual Form
           </button>
         </div>
       </header>
 
-      {/* ─── Persistent manual switch banner (UXR-102) ─────────────────────── */}
+      {/* â”€â”€â”€ Persistent manual switch banner (UXR-102) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       {phase !== 'submitted' && phase !== 'fallback' && (
         <ManualSwitchBanner
           appointmentId={appointmentId ?? ''}
@@ -313,7 +313,7 @@ function AiConversationalIntakeInner() {
         />
       )}
 
-      {/* ─── Fallback banner (AC-5, UXR-603) ──────────────────────────────── */}
+      {/* â”€â”€â”€ Fallback banner (AC-5, UXR-603) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       {phase === 'fallback' && (
         <ManualSwitchBanner
           appointmentId={appointmentId ?? ''}
@@ -323,11 +323,11 @@ function AiConversationalIntakeInner() {
         />
       )}
 
-      {/* ─── Chat thread ────────────────────────────────────────────────────── */}
+      {/* â”€â”€â”€ Chat thread â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       <div className="ai-chat-container">
         <AiChatThread messages={chatMessages} isTyping={isTyping} />
 
-        {/* ─── Confirmation cards (shown alongside chat after extraction) ────── */}
+        {/* â”€â”€â”€ Confirmation cards (shown alongside chat after extraction) â”€â”€â”€â”€â”€â”€ */}
         {phase === 'confirming' && session && (
           <section
             className="ai-confirmation-section"
@@ -343,7 +343,7 @@ function AiConversationalIntakeInner() {
           </section>
         )}
 
-        {/* ─── Chat input bar (hidden after extraction) ───────────────────────── */}
+        {/* â”€â”€â”€ Chat input bar (hidden after extraction) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
         {(phase === 'chat' || phase === 'fallback') && (
           <div className="ai-chat-input-bar">
             <label htmlFor="ai-chat-input" className="sr-only">
@@ -353,7 +353,7 @@ function AiConversationalIntakeInner() {
               id="ai-chat-input"
               ref={textareaRef}
               className="ai-chat-textarea"
-              placeholder="Type your response… (Enter to send)"
+              placeholder="Type your responseâ€¦ (Enter to send)"
               rows={1}
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
@@ -369,12 +369,12 @@ function AiConversationalIntakeInner() {
               disabled={!inputText.trim() || phase === 'fallback'}
               aria-label="Send message"
             >
-              ➤
+              âž¤
             </button>
           </div>
         )}
 
-        {/* ─── Extract CTA — appears once patient has sent messages (AC-6) ─── */}
+        {/* â”€â”€â”€ Extract CTA â€” appears once patient has sent messages (AC-6) â”€â”€â”€ */}
         {canExtract && (
           <div className="ai-extract-cta-bar">
             <p>
@@ -388,13 +388,13 @@ function AiConversationalIntakeInner() {
               disabled={phase === 'extracting'}
               aria-busy={phase === 'extracting'}
             >
-              {phase === 'extracting' ? 'Analyzing…' : '🤖 Get AI Suggestions'}
+              {phase === 'extracting' ? 'Analyzingâ€¦' : 'ðŸ¤– Get AI Suggestions'}
             </button>
           </div>
         )}
       </div>
 
-      {/* ─── Footer submit bar (AC-4) ─────────────────────────────────────── */}
+      {/* â”€â”€â”€ Footer submit bar (AC-4) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       {phase === 'confirming' && (
         <footer className="ai-intake-footer">
           {submitError && (
@@ -404,7 +404,7 @@ function AiConversationalIntakeInner() {
           )}
           <div style={{ marginLeft: 'auto', display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
             {acceptedCount === 0 && (
-              <span style={{ fontSize: '0.875rem', color: '#718096' }}>
+              <span style={{ fontSize: '0.875rem', color: 'var(--color-neutral-500)' }}>
                 Accept at least one item to submit
               </span>
             )}
@@ -415,7 +415,7 @@ function AiConversationalIntakeInner() {
               disabled={isSubmitting || acceptedCount === 0}
               aria-busy={isSubmitting}
             >
-              {isSubmitting ? 'Saving…' : 'Save intake & return to appointments'}
+              {isSubmitting ? 'Savingâ€¦' : 'Save intake & return to appointments'}
             </button>
           </div>
         </footer>
@@ -424,10 +424,10 @@ function AiConversationalIntakeInner() {
   )
 }
 
-// ── Page wrapper with context provider ──────────────────────────────────────
+// â”€â”€ Page wrapper with context provider â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 /**
- * SCR-008 — AI Conversational Intake Page
+ * SCR-008 â€” AI Conversational Intake Page
  *
  * Default intake experience for UC-004. Consumes AI extraction (task_001)
  * and confirmation persistence APIs (task_002).
@@ -437,7 +437,7 @@ export default function AiConversationalIntakePage() {
 
   if (!appointmentId) {
     return (
-      <div style={{ padding: '2rem', color: '#c53030' }} role="alert">
+      <div style={{ padding: '2rem', color: 'var(--color-semantic-critical)' }} role="alert">
         Appointment ID is required to start intake.
       </div>
     )
@@ -449,3 +449,4 @@ export default function AiConversationalIntakePage() {
     </IntakeProvider>
   )
 }
+

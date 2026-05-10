@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { LoadingTable } from '../../components/loading'
 import ToastHost, { type ToastItem } from '../../components/feedback/ToastHost'
 import UserSearchPanel from '../../components/admin/UserSearchPanel'
 import { useAuthSession } from '../../context/AuthSessionContext'
+import { useMinimumSkeletonDisplay } from '../../hooks/useMinimumSkeletonDisplay'
 import {
   resendVerificationEmail,
   searchAdminUsers,
@@ -31,6 +33,7 @@ export default function AdminDashboardPage() {
   const [inviteFailureMessage, setInviteFailureMessage] = useState<string | null>(null)
   const [isResendingInvite, setIsResendingInvite] = useState(false)
   const [toasts, setToasts] = useState<ToastItem[]>([])
+  const showLoadingSkeleton = useMinimumSkeletonDisplay(isLoading)
 
   const handleDismissToast = useCallback((id: string) => {
     setToasts((previous) => previous.filter((item) => item.id !== id))
@@ -132,13 +135,9 @@ export default function AdminDashboardPage() {
   }
 
   const content = useMemo(() => {
-    if (isLoading) {
+    if (showLoadingSkeleton) {
       return (
-        <div className="admin-users-card" aria-busy="true">
-          <div className="admin-skeleton-row" />
-          <div className="admin-skeleton-row" style={{ marginTop: 10 }} />
-          <div className="admin-skeleton-row" style={{ marginTop: 10 }} />
-        </div>
+        <LoadingTable rows={3} columns={5} />
       )
     }
 
@@ -193,7 +192,7 @@ export default function AdminDashboardPage() {
         </table>
       </div>
     )
-  }, [isLoading, navigate, users])
+  }, [showLoadingSkeleton, navigate, users])
 
   return (
     <section className="admin-user-page" aria-labelledby="admin-dashboard-title">

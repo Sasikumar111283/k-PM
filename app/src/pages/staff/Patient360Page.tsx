@@ -6,6 +6,7 @@ import ConflictHistoryPanel from '../../components/patient360/ConflictHistoryPan
 import DataPointCard from '../../components/patient360/DataPointCard'
 import { Patient360Provider, usePatient360Context } from '../../context/Patient360Context'
 import { useAuthSession } from '../../context/AuthSessionContext'
+import { useMinimumSkeletonDisplay } from '../../hooks/useMinimumSkeletonDisplay'
 import { patient360TabOrder, type Patient360Category } from '../../types/patient360Tabbed'
 import '../../styles/accessibility.css'
 import '../../components/booking/slot-search.css'
@@ -32,6 +33,7 @@ function Patient360Content() {
   } = usePatient360Context()
 
   const [conflictActionMessage, setConflictActionMessage] = useState<string | null>(null)
+  const showLoadingSkeleton = useMinimumSkeletonDisplay(isLoading)
 
   const currentTab = profile?.tabs[activeTab]
 
@@ -118,7 +120,7 @@ function Patient360Content() {
 
       {acknowledgedConflicts.length > 0 && <ConflictHistoryPanel conflicts={acknowledgedConflicts} />}
 
-      {isLoading && (
+      {showLoadingSkeleton && (
         <div className="slot-skeleton-grid" aria-busy="true" aria-live="polite">
           <div className="slot-skeleton-card" />
           <div className="slot-skeleton-card" />
@@ -126,7 +128,7 @@ function Patient360Content() {
         </div>
       )}
 
-      {!isLoading && profile && (
+      {!showLoadingSkeleton && profile && (
         <>
           <div className="patient360-category-strip" aria-label="Category summary">
             {profile.categories.map((summary) => (

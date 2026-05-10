@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import ToastHost, { type ToastItem } from '../../components/feedback/ToastHost'
+import LoadingSkeleton from '../../components/common/LoadingSkeleton'
 import ProfileEditForm from '../../components/profile/ProfileEditForm'
 import { useAuthSession } from '../../context/AuthSessionContext'
+import { useMinimumSkeletonDisplay } from '../../hooks/useMinimumSkeletonDisplay'
 import { useProfileFormState } from '../../hooks/useProfileFormState'
 import { getProfile, updateProfile } from '../../services/profileApi'
 import type { ProfileFieldErrors, ProfileFormValues, ProfileUpdateRequest } from '../../types/profile'
@@ -50,6 +52,7 @@ export default function ProfilePage() {
   const [globalError, setGlobalError] = useState<string | null>(null)
   const [validationErrors, setValidationErrors] = useState<ProfileFieldErrors>({})
   const [toasts, setToasts] = useState<ToastItem[]>([])
+  const showLoadingSkeleton = useMinimumSkeletonDisplay(isLoading)
 
   const handleDismissToast = useCallback((id: string) => {
     setToasts((previous) => previous.filter((item) => item.id !== id))
@@ -177,13 +180,13 @@ export default function ProfilePage() {
     ])
   }
 
-  if (isLoading) {
+  if (showLoadingSkeleton) {
     return (
       <section className="profile-page" aria-busy="true" aria-labelledby="profile-title">
         <div className="profile-page-header">
           <h1 id="profile-title">My Profile</h1>
-          <p>Loading your profile details...</p>
         </div>
+        <LoadingSkeleton variant="card-list" count={2} />
       </section>
     )
   }

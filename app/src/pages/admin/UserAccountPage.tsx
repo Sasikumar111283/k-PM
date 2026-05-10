@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import DeactivateUserModal from '../../components/admin/DeactivateUserModal'
+import LoadingSkeleton from '../../components/common/LoadingSkeleton'
 import UserLifecycleForm, {
   type UserLifecycleFieldErrors,
   type UserLifecycleValues,
 } from '../../components/admin/UserLifecycleForm'
 import { useAuthSession } from '../../context/AuthSessionContext'
+import { useMinimumSkeletonDisplay } from '../../hooks/useMinimumSkeletonDisplay'
 import {
   createAdminUser,
   deactivateAdminUser,
@@ -94,6 +96,7 @@ export default function UserAccountPage() {
   const [isLoading, setIsLoading] = useState(mode === 'edit')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isDeactivateModalOpen, setIsDeactivateModalOpen] = useState(false)
+  const showLoadingSkeleton = useMinimumSkeletonDisplay(isLoading)
 
   const disableIdentityFields = mode === 'edit'
 
@@ -279,14 +282,11 @@ export default function UserAccountPage() {
     })
   }
 
-  if (isLoading) {
+  if (showLoadingSkeleton) {
     return (
       <section className="admin-user-page" aria-busy="true">
         <h1>{title}</h1>
-        <div className="admin-users-card">
-          <div className="admin-skeleton-row" />
-          <div className="admin-skeleton-row" style={{ marginTop: 10 }} />
-        </div>
+        <LoadingSkeleton variant="card-list" count={2} />
       </section>
     )
   }

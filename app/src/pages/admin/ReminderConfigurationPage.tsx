@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import ToastHost, { type ToastItem } from '../../components/feedback/ToastHost'
+import LoadingSkeleton from '../../components/common/LoadingSkeleton'
 import ReminderConfigTable from '../../components/reminders/ReminderConfigTable'
 import ReminderTemplateEditor from '../../components/reminders/ReminderTemplateEditor'
 import { useAuthSession } from '../../context/AuthSessionContext'
+import { useMinimumSkeletonDisplay } from '../../hooks/useMinimumSkeletonDisplay'
 import {
   createReminderConfiguration,
   deleteReminderConfiguration,
@@ -84,6 +86,7 @@ export default function ReminderConfigurationPage() {
   const [templateError, setTemplateError] = useState<string | null>(null)
   const [toasts, setToasts] = useState<ToastItem[]>([])
   const [formValues, setFormValues] = useState<ReminderFormValues>(defaultFormValues)
+  const showLoadingSkeleton = useMinimumSkeletonDisplay(isLoading)
 
   const supportedTokenKeys = useMemo(() => parseSupportedTokenKeys(tokens), [tokens])
 
@@ -397,12 +400,8 @@ export default function ReminderConfigurationPage() {
         </section>
       </div>
 
-      {isLoading ? (
-        <div className="admin-users-card" aria-busy="true">
-          <div className="admin-skeleton-row" />
-          <div className="admin-skeleton-row" style={{ marginTop: 10 }} />
-          <div className="admin-skeleton-row" style={{ marginTop: 10 }} />
-        </div>
+      {showLoadingSkeleton ? (
+        <LoadingSkeleton variant="table" rows={3} columns={5} />
       ) : (
         <ReminderConfigTable groups={groups} onEdit={handleEdit} onDelete={(item) => { void handleDelete(item) }} />
       )}

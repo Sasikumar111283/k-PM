@@ -1,8 +1,8 @@
-.swap-upgrade-notice {
-  border-left: 4px solid #d69e2e;
+﻿.swap-upgrade-notice {
+  border-left: 4px solid var(--color-semantic-warning);
   border-radius: 8px;
-  background: #fffff0;
-  color: #1a202c;
+  background: var(--color-semantic-warning-bg);
+  color: var(--color-neutral-900);
   padding: 14px;
   display: flex;
   align-items: flex-start;
@@ -20,12 +20,12 @@
   margin: 0;
   font-size: 1rem;
   font-weight: 700;
-  color: #744210;
+  color: var(--color-warning-text);
 }
 
 .swap-upgrade-notice-message {
   margin: 0;
-  color: #4a5568;
+  color: var(--color-neutral-700);
 }
 
 .swap-upgrade-notice-actions {
@@ -48,24 +48,24 @@
 }
 
 .swap-upgrade-action-link {
-  border: 1px solid #1e3a5f;
-  color: #1e3a5f;
-  background: #ffffff;
+  border: 1px solid var(--color-brand-primary);
+  color: var(--color-brand-primary);
+  background: var(--color-neutral-white);
 }
 
 .swap-upgrade-action-link:hover {
-  background: #f8fbff;
+  background: var(--color-surface-info-soft);
 }
 
 .swap-upgrade-action-button {
   border: none;
-  color: #ffffff;
-  background: #1e3a5f;
+  color: var(--color-neutral-white);
+  background: var(--color-brand-primary);
   cursor: pointer;
 }
 
 .swap-upgrade-action-button:hover {
-  background: #2c5282;
+  background: var(--color-brand-primary-light);
 }
 
 @media (max-width: 768px) {
@@ -79,3 +79,4 @@
     flex-wrap: wrap;
   }
 }
+

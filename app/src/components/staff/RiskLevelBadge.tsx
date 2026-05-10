@@ -1,13 +1,13 @@
-/**
+﻿/**
  * RiskLevelBadge Component
  * Displays appointment no-show risk level with color, icon, and text label
  * Satisfies UXR-205 (accessibility) and UXR-402 (visual design)
  * 
  * Design Tokens Applied:
- * - High Risk: color.semantic.critical (#C53030) + ⚠ icon
- * - Medium Risk: color.semantic.warning (#D69E2E) + ● icon  
- * - Low Risk: color.semantic.success (#38A169) + ✓ icon
- * - Pending: color.neutral.500 (#718096) + ⏱ icon (color-blind safe)
+ * - High Risk: color.semantic.critical (var(--color-semantic-critical)) + âš  icon
+ * - Medium Risk: color.semantic.warning (var(--color-semantic-warning)) + â— icon  
+ * - Low Risk: color.semantic.success (var(--color-semantic-success)) + âœ“ icon
+ * - Pending: color.neutral.500 (var(--color-neutral-500)) + â± icon (color-blind safe)
  */
 
 import type { RiskLevel } from '../../types/staffDashboard'
@@ -35,7 +35,7 @@ export default function RiskLevelBadge({
   // Determine badge appearance based on risk level or fallback to Pending
   const badgeLevel = level ?? 'Pending'
   const badgeLabel = label ?? 'Pending'
-  const badgeIcon = icon ?? '⏱'
+  const badgeIcon = icon ?? 'â±'
   const badgeTone = tone ?? 'neutral'
 
   // Map tone to CSS class for color styling
@@ -57,3 +57,4 @@ export default function RiskLevelBadge({
     </span>
   )
 }
+

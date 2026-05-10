@@ -1,4 +1,4 @@
-import styles from './ConfidenceBar.module.css'
+﻿import styles from './ConfidenceBar.module.css'
 
 interface ConfidenceBarProps {
   /** Confidence score in [0, 1] range. */
@@ -11,9 +11,9 @@ interface ConfidenceBarProps {
  * Reusable confidence bar with always-visible numeric percentage (AC-5, UXR-404, UXR-205).
  *
  * Color tiers (bar fill + number color):
- *   high   80–100%  green   #38a169
- *   medium 60–79%   amber   #d69e2e
- *   low    0–59%    red     #c53030
+ *   high   80â€“100%  green   var(--color-semantic-success)
+ *   medium 60â€“79%   amber   var(--color-semantic-warning)
+ *   low    0â€“59%    red     var(--color-semantic-critical)
  *
  * A numeric label is ALWAYS rendered adjacent to the color bar so the
  * information is conveyed without relying on color alone (UXR-205).
@@ -46,3 +46,4 @@ export default function ConfidenceBar({ score, trackWidth }: ConfidenceBarProps)
     </div>
   )
 }
+

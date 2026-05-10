@@ -1,9 +1,9 @@
-.desktop-recommended-notice {
+﻿.desktop-recommended-notice {
   display: none;
-  border: 1px solid #d69e2e;
+  border: 1px solid var(--color-semantic-warning);
   border-radius: 0.65rem;
-  background: #fffff0;
-  color: #744210;
+  background: var(--color-semantic-warning-bg);
+  color: var(--color-warning-text);
   padding: 0.75rem 0.9rem;
 }
 
@@ -17,3 +17,4 @@
     display: block;
   }
 }
+

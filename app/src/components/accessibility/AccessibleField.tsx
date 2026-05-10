@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react'
+﻿import { useId, type ReactNode } from 'react'
 
 /**
  * AccessibleField
@@ -10,9 +10,9 @@ import { useId, type ReactNode } from 'react'
  * - Enforcing consistent error state styling and messaging
  * 
  * Design Tokens Applied:
- * - Label text: color.neutral.700 (#4A5568), font.size.base (16px)
- * - Help text: color.neutral.700 (#4A5568), font.size.sm (14px)
- * - Error text: color.semantic.critical (#C53030), font.size.sm (14px)
+ * - Label text: color.neutral.700 (var(--color-neutral-700)), font.size.base (16px)
+ * - Help text: color.neutral.700 (var(--color-neutral-700)), font.size.sm (14px)
+ * - Error text: color.semantic.critical (var(--color-semantic-critical)), font.size.sm (14px)
  * 
  * Usage:
  * ```
@@ -74,3 +74,4 @@ export default function AccessibleField({
     </div>
   )
 }
+
