@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { CodeSuggestionCitationBlock as CitationData } from '../../types/clinicalCodeSuggestion'
+import SafeRichText from '../common/SafeRichText'
 import styles from './CodeSuggestionCitationBlock.module.css'
 
 interface CodeSuggestionCitationBlockProps {
@@ -77,7 +78,7 @@ export default function CodeSuggestionCitationBlock({
       {citation.snippetPreview && (
         <div className={styles['snippet-wrap']}>
           <p className={styles['snippet-text']}>
-            {displayedSnippet}
+            <SafeRichText value={displayedSnippet} />
             {citation.snippetHasMore && !isExpanded && (
               <span className={styles['snippet-ellipsis']} aria-hidden="true">…</span>
             )}

@@ -41,6 +41,8 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using System.Security.Authentication;
+using System.Text.Encodings.Web;
+using System.Text.Unicode;
 using Hangfire;
 using Hangfire.PostgreSql;
 using Npgsql;
@@ -142,7 +144,24 @@ try
         });
     });
 
-    builder.Services.AddControllers();
+    builder.Services.AddControllers()
+        .AddJsonOptions(options =>
+        {
+            // Explicitly encode all unicode ranges to avoid unsafe relaxed encoder usage.
+            options.JsonSerializerOptions.Encoder = JavaScriptEncoder.Create(UnicodeRanges.All);
+        });
+    builder.Services.Configure<SecurityHeadersOptions>(
+        builder.Configuration.GetSection(SecurityHeadersOptions.SectionName));
+    builder.Services.Configure<AntiforgeryPolicyOptions>(
+        builder.Configuration.GetSection(AntiforgeryPolicyOptions.SectionName));
+    builder.Services.AddAntiforgery(options =>
+    {
+        options.HeaderName = "X-CSRF-TOKEN";
+        options.Cookie.Name = "__Host-propeliq-csrf";
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        options.Cookie.SameSite = SameSiteMode.Strict;
+        options.Cookie.HttpOnly = false;
+    });
     builder.Services.AddSchedulingModule();
     builder.Services.AddIntakeModule(builder.Configuration);
     builder.Services.AddRiskModule();
@@ -338,7 +357,7 @@ try
         };
     });
 
-    builder.Services.AddAuthorization();
+    builder.Services.AddPropelIQAuthorization(builder.Configuration);
     builder.Services.AddScoped<JwtService>();
     builder.Services.AddScoped<LoginSessionService>();
     builder.Services.AddScoped<ITokenRevocationService, TokenRevocationService>();
@@ -439,6 +458,7 @@ try
     });
 
     app.UseForwardedHeaders();
+    app.UseSecurityHeaders();
 
     if (!app.Environment.IsDevelopment())
     {
@@ -463,6 +483,7 @@ try
     app.UseMiddleware<AuthenticationExceptionMiddleware>();
 
     app.UseAuthentication();
+    app.UseAntiforgeryPolicy();
     app.UseAuthorization();
 
     // Push authenticated UserId into Serilog LogContext for all log events within the request scope (AC-3)

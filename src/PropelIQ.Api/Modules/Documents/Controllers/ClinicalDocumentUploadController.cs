@@ -2,6 +2,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PropelIQ.Api.Infrastructure.Security;
 using PropelIQ.Api.Modules.Documents.Models;
 using PropelIQ.Api.Modules.Documents.Services;
 
@@ -9,6 +10,7 @@ namespace PropelIQ.Api.Modules.Documents.Controllers;
 
 [ApiController]
 [Authorize(Roles = "Patient,Staff")]
+[Authorize(Policy = AuthorizationPolicies.PatientResourceAccessPolicyName)]
 [Route("api/v1/patients/{patientId}/documents")]
 public sealed class ClinicalDocumentUploadController : ControllerBase
 {

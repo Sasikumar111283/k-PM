@@ -1,0 +1,64 @@
+name: Security Audit
+
+on:
+  schedule:
+    - cron: "0 3 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend-security-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: SQL interpolation guardrail
+        shell: pwsh
+        run: ./tools/security/check-efcore-query-interpolation.ps1 -RootPath src
+
+      - name: Restore with full transitive audit
+        run: dotnet restore src/PropelIQ.slnx /p:NuGetAudit=true /p:NuGetAuditMode=all
+
+      - name: Block HIGH/CRITICAL NuGet vulnerabilities
+        shell: pwsh
+        run: |
+          $report = dotnet list src/PropelIQ.Api/PropelIQ.Api.csproj package --vulnerable --include-transitive
+          if ($LASTEXITCODE -ne 0) {
+              throw "dotnet list package --vulnerable failed."
+          }
+
+          $report | Out-String | Write-Host
+
+          if ($report -match '(?im)\b(High|Critical)\b') {
+              throw "Detected HIGH/CRITICAL vulnerable NuGet packages."
+          }
+
+  frontend-security-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm --prefix app ci --legacy-peer-deps
+
+      - name: Block HIGH/CRITICAL npm vulnerabilities
+        run: npm --prefix app audit --audit-level=high
+
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v2
