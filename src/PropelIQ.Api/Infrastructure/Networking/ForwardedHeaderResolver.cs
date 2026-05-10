@@ -49,12 +49,12 @@ public class ForwardedHeaderResolver : IForwardedHeaderResolver
         _trustedNetworks = new HashSet<IPNetwork>(
             new IPNetwork[]
             {
-                IPNetwork.Parse("127.0.0.0/8"),      // IPv4 localhost
-                IPNetwork.Parse("10.0.0.0/8"),       // RFC 1918 private
-                IPNetwork.Parse("172.16.0.0/12"),    // RFC 1918 private
-                IPNetwork.Parse("192.168.0.0/16"),   // RFC 1918 private
-                IPNetwork.Parse("::1/128"),          // IPv6 localhost
-                IPNetwork.Parse("fc00::/7"),         // IPv6 unique local
+                IPNetworkExtensions.Parse("127.0.0.0/8"),      // IPv4 localhost
+                IPNetworkExtensions.Parse("10.0.0.0/8"),       // RFC 1918 private
+                IPNetworkExtensions.Parse("172.16.0.0/12"),    // RFC 1918 private
+                IPNetworkExtensions.Parse("192.168.0.0/16"),   // RFC 1918 private
+                IPNetworkExtensions.Parse("::1/128"),          // IPv6 localhost
+                IPNetworkExtensions.Parse("fc00::/7"),         // IPv6 unique local
             });
     }
 

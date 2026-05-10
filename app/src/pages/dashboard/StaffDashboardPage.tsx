@@ -15,7 +15,7 @@ import LoadingSkeleton from '../../components/common/LoadingSkeleton'
 import DesktopRecommendedNotice from '../../components/responsive/DesktopRecommendedNotice'
 import { useMinimumSkeletonDisplay } from '../../hooks/useMinimumSkeletonDisplay'
 import { getLatestDraftEntry } from '../../services/sessionDraftStorage'
-import '../booking/slot-search.css'
+import '../../components/booking/slot-search.css'
 import './staff-dashboard.css'
 
 /**

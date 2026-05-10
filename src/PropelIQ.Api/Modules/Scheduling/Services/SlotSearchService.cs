@@ -40,10 +40,10 @@ public sealed class SlotSearchService : ISlotSearchService
             .Where(slot => slot.StartDateTime >= fromUtc && slot.StartDateTime < toExclusiveUtc)
             .OrderBy(slot => slot.StartDateTime)
             .Select(slot => new SlotSearchItemResponse(
-                SlotId: slot.SlotId,
-                StartDateTimeUtc: DateTime.SpecifyKind(slot.StartDateTime, DateTimeKind.Utc),
-                EndDateTimeUtc: DateTime.SpecifyKind(slot.EndDateTime, DateTimeKind.Utc),
-                AppointmentType: requestedType))
+                slot.SlotId,
+                DateTime.SpecifyKind(slot.StartDateTime, DateTimeKind.Utc),
+                DateTime.SpecifyKind(slot.EndDateTime, DateTimeKind.Utc),
+                requestedType))
             .ToListAsync(cancellationToken);
     }
 }

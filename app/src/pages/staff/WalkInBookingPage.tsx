@@ -18,7 +18,7 @@ import {
   type WalkInPatientMatchResponse,
 } from '../../types/walkInBooking'
 import '../../styles/accessibility.css'
-import '../booking/slot-search.css'
+import '../../components/booking/slot-search.css'
 import './walkin-booking.css'
 
 interface OutcomeState {

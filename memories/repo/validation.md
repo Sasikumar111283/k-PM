@@ -2,3 +2,6 @@
 - `npm.cmd run build` and `npm.cmd run lint` may still return `Command produced no output`; use `get_errors` as the reliable validation fallback.
 - `/analyze-ux` command is not available in this workspace shell (CommandNotFoundException).
 - `dotnet build` for `src/PropelIQ.Api` currently fails on unrelated baseline compile errors outside localized security changes; use file-scoped diagnostics to validate touched backend files when the global API build is red.
+- The frontend can boot locally under Vite after disabling `verbatimModuleSyntax` in `app/tsconfig.app.json`; otherwise regular type imports can fail at runtime with missing export errors.
+- Local .NET 8 is installed under `C:\Users\SadasivamRaj\.dotnet`; use that `dotnet.exe` explicitly or set `DOTNET_ROOT`, because the machine-wide `dotnet` resolves to .NET 10 only.
+- Backend startup currently fails after host initialization if `src/PropelIQ.Api/appsettings.Development.json` still contains placeholder Upstash Redis credentials.

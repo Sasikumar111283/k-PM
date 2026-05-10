@@ -150,6 +150,7 @@ public sealed class ReminderSchedulingService : IReminderSchedulingService
                         intervalHours,
                         IsHighRiskExtra: false,
                         AttemptContext: dedupeKey,
+                        TemplateSnapshot: null,
                         DispatchAtUtc: dispatchAtUtc));
                 }
             }

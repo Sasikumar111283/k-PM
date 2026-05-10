@@ -6,7 +6,7 @@
  */
 
 import { httpClient } from "./httpClient";
-import {
+import type {
   AiCircuitState,
   AiCircuitResetRequest,
   AiCircuitAcknowledgeRequest,
