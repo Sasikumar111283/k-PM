@@ -1,6 +1,7 @@
 import { FormEvent, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuthSession } from '../../context/AuthSessionContext'
+import '../../styles/accessibility.css'
 import './auth.css'
 
 export default function LoginPage() {

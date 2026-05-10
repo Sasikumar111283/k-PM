@@ -4,6 +4,7 @@ import SwapUpgradeNotice from '../../components/notifications/SwapUpgradeNotice'
 import { useBookingContext } from '../../context/BookingContext'
 import { useNotificationContext } from '../../context/NotificationContext'
 import { getLatestDraftEntry } from '../../services/sessionDraftStorage'
+import '../../styles/accessibility.css'
 import './patient-dashboard.css'
 
 function isUpcoming(slotEndDateTimeUtc: string): boolean {

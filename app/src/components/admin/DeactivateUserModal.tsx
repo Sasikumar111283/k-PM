@@ -1,4 +1,5 @@
-import { useEffect } from 'react'
+import { useRef } from 'react'
+import FocusScope from '../accessibility/FocusScope'
 
 interface DeactivateUserModalProps {
   isOpen: boolean
@@ -15,23 +16,7 @@ export default function DeactivateUserModal({
   onCancel,
   onConfirm,
 }: DeactivateUserModalProps) {
-  useEffect(() => {
-    if (!isOpen) {
-      return
-    }
-
-    function handleKeyDown(event: KeyboardEvent): void {
-      if (event.key === 'Escape' && !isSubmitting) {
-        onCancel()
-      }
-    }
-
-    window.addEventListener('keydown', handleKeyDown)
-
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [isOpen, isSubmitting, onCancel])
+  const cancelButtonRef = useRef<HTMLButtonElement>(null)
 
   if (!isOpen) {
     return null
@@ -39,25 +24,42 @@ export default function DeactivateUserModal({
 
   return (
     <div className="admin-modal-backdrop" role="presentation">
-      <div
-        className="admin-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="admin-deactivate-title"
+      <FocusScope
+        initialFocus={cancelButtonRef}
+        onEscape={onCancel}
       >
-        <h2 id="admin-deactivate-title">Deactivate account?</h2>
-        <p>
-          This will immediately remove sign-in access for <strong>{userName}</strong>.
-        </p>
-        <div className="admin-modal-actions">
-          <button type="button" className="admin-button-secondary" onClick={onCancel} disabled={isSubmitting}>
-            Cancel
-          </button>
-          <button type="button" className="admin-button-danger" onClick={onConfirm} disabled={isSubmitting}>
-            {isSubmitting ? 'Deactivating...' : 'Deactivate'}
-          </button>
+        <div
+          className="admin-modal modal-focus-trap"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="admin-deactivate-title"
+        >
+          <h2 id="admin-deactivate-title">Deactivate account?</h2>
+          <p>
+            This will immediately remove sign-in access for <strong>{userName}</strong>.
+          </p>
+
+          <div style={{ display: 'flex', gap: '12px', marginTop: '20px' }}>
+            <button
+              ref={cancelButtonRef}
+              type="button"
+              className="secondary-button"
+              onClick={onCancel}
+              disabled={isSubmitting}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="primary-button"
+              onClick={onConfirm}
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? 'Deactivating...' : 'Deactivate'}
+            </button>
+          </div>
         </div>
-      </div>
+      </FocusScope>
     </div>
   )
 }

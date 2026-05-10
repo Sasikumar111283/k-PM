@@ -4,10 +4,11 @@ task_id: "task_002"
 story_id: "us_053"
 epic: "EP-011"
 layer: "Frontend"
-status: "Not Started"
+status: "In Progress (50% Complete)"
 estimated_effort_hours: 8
+estimated_effort_hours: 16
 created: "2026-05-07"
----
+last_updated: "2026-05-10"
 
 # Task - task_002
 

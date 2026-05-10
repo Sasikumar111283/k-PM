@@ -11,6 +11,7 @@ import { useBookingContext } from '../../context/BookingContext'
 import { searchSlots } from '../../services/slotSearchApi'
 import { enrollWaitlist } from '../../services/waitlistApi'
 import type { SlotSearchFilters, SlotSearchResponse } from '../../types/slotSearch'
+import '../../styles/accessibility.css'
 import '../../components/booking/slot-search.css'
 
 type FormErrors = {

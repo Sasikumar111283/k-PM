@@ -10,6 +10,7 @@ import { useAuthSession } from '../../context/AuthSessionContext'
 import { StaffDashboardProvider, useStaffDashboard } from '../../context/StaffDashboardContext'
 import RiskLevelBadge from '../../components/staff/RiskLevelBadge'
 import ErrorBanner from '../../components/common/ErrorBanner'
+import '../../styles/accessibility.css'
 import '../../components/booking/slot-search.css'
 import './staff-dashboard.css'
 

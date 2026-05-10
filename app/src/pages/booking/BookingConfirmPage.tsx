@@ -22,6 +22,7 @@ import {
 } from '../../services/insurancePreCheckApi'
 import type { CalendarAuthorizationCallbackState, CalendarProvider } from '../../types/calendarSync'
 import { appointmentTypeLabelFromCode } from '../../types/patientAppointments'
+import '../../styles/accessibility.css'
 import '../../components/booking/slot-search.css'
 
 function formatSlotDate(value: string): string {

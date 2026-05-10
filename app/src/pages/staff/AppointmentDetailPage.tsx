@@ -10,6 +10,7 @@ import { toInsurancePreCheckResult } from '../../services/insurancePreCheckApi'
 import InsurancePreCheckResultBadge from '../../components/booking/InsurancePreCheckResultBadge'
 import RiskLevelBadge from '../../components/staff/RiskLevelBadge'
 import type { StaffAppointmentDetailResponse } from '../../types/staffAppointments'
+import '../../styles/accessibility.css'
 import '../../components/booking/slot-search.css'
 import './appointment-detail.css'
 

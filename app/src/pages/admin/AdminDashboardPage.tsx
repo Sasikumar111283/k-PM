@@ -8,6 +8,7 @@ import {
   searchAdminUsers,
 } from '../../services/adminUsersApi'
 import type { AdminUserListItem } from '../../types/adminUsers'
+import '../../styles/accessibility.css'
 import '../../components/admin/admin-user-management.css'
 
 interface AdminDashboardLocationState {

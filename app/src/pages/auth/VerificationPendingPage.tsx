@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { resendVerification, verifyEmail } from '../../services/authRegistrationApi'
 import { verifyEmailStatuses } from '../../types/authRegistration'
+import '../../styles/accessibility.css'
 import './auth.css'
 
 type VerificationViewState = 'pending' | 'checking' | 'expired' | 'resent'

@@ -16,6 +16,7 @@ import {
   type WalkInLinkMode,
   type WalkInPatientMatchResponse,
 } from '../../types/walkInBooking'
+import '../../styles/accessibility.css'
 import '../booking/slot-search.css'
 import './walkin-booking.css'
 

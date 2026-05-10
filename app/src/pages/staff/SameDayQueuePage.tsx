@@ -6,6 +6,7 @@ import { QueueRemoveConfirmModal } from '../../components/queue/QueueRemoveConfi
 import AppointmentStatusBadge from '../../components/appointments/AppointmentStatusBadge'
 import { useAuthSession } from '../../context/AuthSessionContext'
 import { useStaffQueue } from '../../context/StaffQueueContext'
+import '../../styles/accessibility.css'
 import '../../components/booking/slot-search.css'
 import '../../components/queue/queue-manager.css'
 import './same-day-queue.css'

@@ -20,6 +20,7 @@ import {
   reminderChannelOptions,
   toAppointmentTypeLabel,
 } from '../../types/reminderConfiguration'
+import '../../styles/accessibility.css'
 import './../../components/admin/admin-user-management.css'
 import '../../components/reminders/reminder-config.css'
 

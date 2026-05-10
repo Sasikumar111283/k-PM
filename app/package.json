@@ -8,7 +8,10 @@
     "build": "tsc -b && vite build",
     "lint": "eslint src --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "test": "vitest run",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "a11y:contrast": "node ../tools/accessibility/check-color-contrast.mjs",
+    "a11y:audit": "node ../tools/accessibility/run-screen-audit.mjs",
+    "a11y:ci": "npm run a11y:contrast && npm run a11y:audit"
   },
   "dependencies": {
     "dompurify": "^3.2.6",
@@ -34,6 +37,8 @@
     "typescript": "~5.6.2",
     "typescript-eslint": "^8.0.0",
     "vite": "^5.3.4",
-    "vitest": "^2.1.9"
+    "vitest": "^2.1.9",
+    "playwright": "^1.58.2",
+    "@axe-core/playwright": "^4.11.0"
   }
 }

@@ -14,6 +14,7 @@ import {
 } from '../../services/adminUsersApi'
 import type { AdminCreateUserRole, AdminUserListItem } from '../../types/adminUsers'
 import { mapValidationErrors } from '../../utils/validationMapper'
+import '../../styles/accessibility.css'
 import '../../components/admin/admin-user-management.css'
 
 function splitName(name: string): { firstName: string; lastName: string } {

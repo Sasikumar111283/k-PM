@@ -7,6 +7,7 @@ import DataPointCard from '../../components/patient360/DataPointCard'
 import { Patient360Provider, usePatient360Context } from '../../context/Patient360Context'
 import { useAuthSession } from '../../context/AuthSessionContext'
 import { patient360TabOrder, type Patient360Category } from '../../types/patient360Tabbed'
+import '../../styles/accessibility.css'
 import '../../components/booking/slot-search.css'
 import './patient-360.css'
 

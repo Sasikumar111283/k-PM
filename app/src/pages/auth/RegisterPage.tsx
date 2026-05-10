@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import RegistrationForm from '../../components/auth/RegistrationForm'
+import '../../styles/accessibility.css'
 import './auth.css'
 
 export default function RegisterPage() {
