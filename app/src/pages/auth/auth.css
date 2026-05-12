@@ -1,20 +1,4 @@
 ﻿:root {
-  --color-brand-primary: var(--color-brand-primary);
-  --color-brand-primary-light: var(--color-brand-primary-light);
-  --color-brand-accent: var(--color-brand-accent);
-  --color-success: var(--color-semantic-success);
-  --color-success-bg: var(--color-semantic-success-bg);
-  --color-critical: var(--color-semantic-critical);
-  --color-critical-bg: var(--color-semantic-critical-bg);
-  --color-info: var(--color-semantic-info);
-  --color-info-bg: var(--color-semantic-info-bg);
-  --color-neutral-900: var(--color-neutral-900);
-  --color-neutral-700: var(--color-neutral-700);
-  --color-neutral-500: var(--color-neutral-500);
-  --color-neutral-300: var(--color-neutral-300);
-  --color-neutral-100: var(--color-neutral-100);
-  --color-white: var(--color-neutral-white);
-
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
@@ -41,7 +25,7 @@
 
 .auth-panel {
   width: min(100%, 560px);
-  background: var(--color-white);
+  background: var(--color-neutral-white);
   border: 1px solid var(--color-neutral-300);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
@@ -94,24 +78,36 @@
   font-size: 0.95rem;
 }
 
-.form-group input {
+.form-group input,
+.form-group select,
+.form-group textarea {
   width: 100%;
   height: 44px;
-  border: 1px solid var(--color-neutral-300);
+  border: 1.5px solid var(--color-neutral-400);
   border-radius: var(--radius-base);
   padding: 0 var(--space-3);
   color: var(--color-neutral-900);
   font-size: 1rem;
+  background: var(--color-neutral-white);
 }
 
-.form-group input:focus-visible {
+.form-group input:focus-visible,
+.form-group select:focus-visible,
+.form-group textarea:focus-visible {
   outline: 2px solid var(--color-brand-primary-light);
   outline-offset: 1px;
 }
 
+.form-group textarea {
+  min-height: 88px;
+  height: auto;
+  padding: var(--space-3);
+  resize: vertical;
+}
+
 .field-error {
   margin: 0;
-  color: var(--color-critical);
+  color: var(--color-semantic-critical);
   font-size: 0.875rem;
 }
 
@@ -156,21 +152,21 @@
 }
 
 .status-banner.info {
-  background: var(--color-info-bg);
-  border-left-color: var(--color-info);
-  color: var(--color-info);
+  background: var(--color-semantic-info-bg);
+  border-left-color: var(--color-semantic-info);
+  color: var(--color-semantic-info);
 }
 
 .status-banner.success {
-  background: var(--color-success-bg);
-  border-left-color: var(--color-success);
+  background: var(--color-semantic-success-bg);
+  border-left-color: var(--color-semantic-success);
   color: var(--color-brand-accent);
 }
 
 .status-banner.error {
-  background: var(--color-critical-bg);
-  border-left-color: var(--color-critical);
-  color: var(--color-critical);
+  background: var(--color-semantic-critical-bg);
+  border-left-color: var(--color-semantic-critical);
+  color: var(--color-semantic-critical);
 }
 
 .primary-button {
@@ -179,7 +175,7 @@
   border: none;
   border-radius: var(--radius-base);
   background: var(--color-brand-primary);
-  color: var(--color-white);
+  color: var(--color-neutral-white);
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
@@ -215,6 +211,9 @@
 .remember-me input {
   width: 16px;
   height: 16px;
+  border: 1.5px solid var(--color-neutral-400);
+  border-radius: var(--radius-sm);
+  background: var(--color-neutral-white);
 }
 
 .forgot-link {
@@ -254,10 +253,10 @@
   height: 72px;
   border-radius: var(--radius-full);
   margin: 0 auto var(--space-5);
-  background: var(--color-info-bg);
+  background: var(--color-semantic-info-bg);
   display: grid;
   place-items: center;
-  color: var(--color-info);
+  color: var(--color-semantic-info);
   font-size: 1.8rem;
 }
 
