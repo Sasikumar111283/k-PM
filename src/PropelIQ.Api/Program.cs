@@ -29,6 +29,7 @@ using PropelIQ.Api.Modules.Swap;
 using PropelIQ.Api.Modules.UserManagement.Middleware;
 using PropelIQ.Api.Modules.UserManagement.Extensions;
 using PropelIQ.Api.Modules.UserManagement.Entities;
+using PropelIQ.Api.Modules.UserManagement.Enums;
 using PropelIQ.Api.Modules.UserManagement.Services;
 using PropelIQ.Api.Modules.Intake;
 using PropelIQ.Api.Modules.Waitlist;
@@ -41,6 +42,7 @@ using PropelIQ.Api.Health;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Caching.Distributed;
 using System.Security.Authentication;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
@@ -158,8 +160,12 @@ try
     builder.Services.AddAntiforgery(options =>
     {
         options.HeaderName = "X-CSRF-TOKEN";
-        options.Cookie.Name = "__Host-propeliq-csrf";
-        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        options.Cookie.Name = builder.Environment.IsDevelopment()
+            ? "propeliq-csrf"
+            : "__Host-propeliq-csrf";
+        options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+            ? CookieSecurePolicy.SameAsRequest
+            : CookieSecurePolicy.Always;
         options.Cookie.SameSite = SameSiteMode.Strict;
         options.Cookie.HttpOnly = false;
     });
@@ -236,14 +242,26 @@ try
     Log.Information("PostgreSQL DbContext configured for PropelIQ API.");
 
     // Register Upstash Redis distributed cache (IDistributedCache) + typed cache service
-    var redisConnectionString = builder.Configuration.GetConnectionString("RedisConnection")
-        ?? throw new InvalidOperationException("Connection string 'RedisConnection' not found.");
+    // Uses the REST API over HTTPS (port 443) when configured; falls back to binary protocol.
+    var upstashRestUrl = builder.Configuration["UpstashRedis:RestUrl"];
+    var upstashRestToken = builder.Configuration["UpstashRedis:RestToken"];
 
-    builder.Services.AddStackExchangeRedisCache(options =>
+    if (!string.IsNullOrWhiteSpace(upstashRestUrl) && !string.IsNullOrWhiteSpace(upstashRestToken))
     {
-        options.Configuration = redisConnectionString;
-        options.InstanceName = "PropelIQ:"; // namespace prefix for all Redis keys
-    });
+        var restHttp = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+        builder.Services.AddSingleton<IDistributedCache>(_ =>
+            new UpstashRestDistributedCache(restHttp, upstashRestUrl, upstashRestToken, prefix: "PropelIQ:"));
+    }
+    else
+    {
+        var redisConnectionString = builder.Configuration.GetConnectionString("RedisConnection")
+            ?? throw new InvalidOperationException("Connection string 'RedisConnection' not found.");
+        builder.Services.AddStackExchangeRedisCache(options =>
+        {
+            options.Configuration = redisConnectionString;
+            options.InstanceName = "PropelIQ:";
+        });
+    }
 
     builder.Services.AddSingleton<ISlotCacheService, RedisSlotCacheService>();
 
@@ -254,6 +272,9 @@ try
     {
         options.Password.RequireDigit = true;
         options.Password.RequiredLength = 8;
+        options.Password.RequireLowercase = true;
+        options.Password.RequireUppercase = true;
+        options.Password.RequireNonAlphanumeric = true;
         options.Lockout.MaxFailedAccessAttempts = 5;
         options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
         options.Lockout.AllowedForNewUsers = true;
@@ -358,7 +379,7 @@ try
         };
     });
 
-    builder.Services.AddPropelIQAuthorization(builder.Configuration);
+    builder.Services.AddPropelIQAuthorization(builder.Configuration, builder.Environment);
     builder.Services.AddScoped<JwtService>();
     builder.Services.AddScoped<LoginSessionService>();
     builder.Services.AddScoped<ITokenRevocationService, TokenRevocationService>();
@@ -415,6 +436,45 @@ try
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
         var seederLogger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
         await RoleSeeder.SeedAsync(roleManager, seederLogger);
+    }
+
+    // Development admin seed — idempotent dev-only bootstrap user
+    if (app.Environment.IsDevelopment())
+    {
+        using var devScope = app.Services.CreateScope();
+        var userManager = devScope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+        var devLogger = devScope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+        const string devAdminEmail = "admin@propeliq.dev";
+        var existing = await userManager.FindByEmailAsync(devAdminEmail);
+        if (existing is null)
+        {
+            var devAdmin = new AppUser
+            {
+                UserName = devAdminEmail,
+                Email = devAdminEmail,
+                NormalizedEmail = devAdminEmail.ToUpperInvariant(),
+                NormalizedUserName = devAdminEmail.ToUpperInvariant(),
+                EmailConfirmed = true,
+                IsActive = true,
+                FirstName = "Dev",
+                LastName = "Admin",
+                Role = UserRole.Admin,
+            };
+            var createResult = await userManager.CreateAsync(devAdmin, "Admin@12345!");
+            if (createResult.Succeeded)
+            {
+                await userManager.AddToRoleAsync(devAdmin, "Admin");
+                devLogger.LogInformation("Dev admin user seeded: {Email}", devAdminEmail);
+            }
+            else
+            {
+                devLogger.LogWarning("Dev admin seed failed: {Errors}", string.Join(", ", createResult.Errors.Select(e => e.Description)));
+            }
+        }
+        else
+        {
+            devLogger.LogInformation("Dev admin user already exists: {Email}", devAdminEmail);
+        }
     }
 
     // Hangfire dashboard — Admin-role only (OWASP A01)
@@ -482,6 +542,17 @@ try
 
     app.UseCors("AllowAll");
 
+    // Swagger must be before auth middleware so FallbackPolicy doesn't block it in Development
+    if (app.Environment.IsDevelopment())
+    {
+        app.UseSwagger();
+        app.UseSwaggerUI(options =>
+        {
+            options.SwaggerEndpoint("/swagger/v1/swagger.json", "PropelIQ API v1");
+            options.RoutePrefix = "swagger";
+        });
+    }
+
     app.UseMiddleware<AuthenticationExceptionMiddleware>();
 
     app.UseAuthentication();
@@ -494,16 +565,7 @@ try
     // Fail-closed audit logging for PHI access (FR-005, FR-043, FR-044)
     app.UseAuditLoggingMiddleware();
 
-    // Configure the HTTP request pipeline
-    if (app.Environment.IsDevelopment())
-    {
-        app.UseSwagger();
-        app.UseSwaggerUI(options =>
-        {
-            options.SwaggerEndpoint("/swagger/v1/swagger.json", "PropelIQ API v1");
-            options.RoutePrefix = "swagger";
-        });
-    }
+    // (Swagger already registered above, before auth middleware)
 
     if (tlsPolicy.RejectInsecureHttpRequests)
     {
@@ -522,7 +584,7 @@ try
             await next();
         });
     }
-    else
+    else if (!app.Environment.IsDevelopment())
     {
         app.UseHttpsRedirection();
     }

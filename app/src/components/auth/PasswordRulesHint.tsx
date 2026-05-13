@@ -10,6 +10,14 @@ function meetsDigitRule(password: string): boolean {
   return /\d/.test(password)
 }
 
+function meetsUppercaseRule(password: string): boolean {
+  return /[A-Z]/.test(password)
+}
+
+function meetsSpecialCharRule(password: string): boolean {
+  return /[^a-zA-Z0-9]/.test(password)
+}
+
 export default function PasswordRulesHint({ password }: PasswordRulesHintProps) {
   const rules = [
     {
@@ -21,6 +29,16 @@ export default function PasswordRulesHint({ password }: PasswordRulesHintProps) 
       id: 'digit',
       label: 'At least one number',
       met: meetsDigitRule(password),
+    },
+    {
+      id: 'uppercase',
+      label: 'At least one uppercase letter',
+      met: meetsUppercaseRule(password),
+    },
+    {
+      id: 'special',
+      label: 'At least one special character',
+      met: meetsSpecialCharRule(password),
     },
   ]
 

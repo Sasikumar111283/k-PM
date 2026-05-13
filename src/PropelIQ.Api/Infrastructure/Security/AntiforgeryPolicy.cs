@@ -91,14 +91,32 @@ public sealed class AntiforgeryPolicyMiddleware
 
     private bool ShouldBypass(HttpContext context)
     {
+        // JWT Bearer requests are not CSRF-vulnerable — bypass CSRF for any request with Authorization header
+        if (context.Request.Headers.ContainsKey("Authorization"))
+        {
+            return true;
+        }
+
         var endpoint = context.GetEndpoint();
         if (endpoint is not null)
         {
+            // Internal machine-to-machine endpoints bypass CSRF
             var authorizeMetadata = endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>();
             if (authorizeMetadata.Any(a => string.Equals(a.Policy, AuthorizationPolicies.InternalEndpointPolicyName, StringComparison.Ordinal)))
             {
                 return true;
             }
+
+            // Public endpoints with no [Authorize] attribute have no session to protect
+            if (!authorizeMetadata.Any())
+            {
+                return true;
+            }
+        }
+        else
+        {
+            // No endpoint matched — no session context, bypass
+            return true;
         }
 
         foreach (var pathPrefix in _options.BypassPathPrefixes)

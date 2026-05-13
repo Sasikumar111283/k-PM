@@ -45,6 +45,7 @@ public class AuthController : ControllerBase
     /// POST /api/v1/auth/login
     /// Validates credentials and issues a JWT access token + refresh token (AC-1).
     /// </summary>
+    [AllowAnonymous]
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] LoginRequest request, CancellationToken cancellationToken)
     {
@@ -81,6 +82,7 @@ public class AuthController : ControllerBase
     /// Validates refresh token, rotates the pair, and invalidates the old token (AC-4).
     /// Detects replay attacks by revoking the entire family on reuse.
     /// </summary>
+    [AllowAnonymous]
     [HttpPost("refresh")]
     public async Task<IActionResult> Refresh([FromBody] RefreshRequest request, CancellationToken cancellationToken)
     {
@@ -166,6 +168,7 @@ public class AuthController : ControllerBase
     /// already-active accounts (AC-3).
     /// Returns 422 with field-level errors for invalid payloads or weak passwords (AC-5).
     /// </summary>
+    [AllowAnonymous]
     [HttpPost("register")]
     public async Task<IActionResult> Register(
         [FromBody] RegisterPatientRequest request,
@@ -191,7 +194,7 @@ public class AuthController : ControllerBase
                 UnprocessableEntity(new { errors = new { Password = result.Errors } }),
 
             RegistrationOutcome.IdentityError =>
-                UnprocessableEntity(new { errors = result.Errors }),
+                UnprocessableEntity(new { errors = new { General = result.Errors } }),
 
             _ => StatusCode(StatusCodes.Status500InternalServerError,
                 new { error = "An unexpected error occurred during registration." })
@@ -203,6 +206,7 @@ public class AuthController : ControllerBase
     /// Activates a pending account when a valid confirmation token is provided.
     /// Returns deterministic states for activated, already-verified, and expired/invalid links.
     /// </summary>
+    [AllowAnonymous]
     [HttpGet("verify-email")]
     public async Task<IActionResult> VerifyEmail(
         [FromQuery] string userId,
@@ -233,6 +237,7 @@ public class AuthController : ControllerBase
     /// Re-dispatches a verification email only for pending inactive accounts.
     /// The response is generic to avoid account enumeration.
     /// </summary>
+    [AllowAnonymous]
     [HttpPost("resend-verification")]
     public async Task<IActionResult> ResendVerification(
         [FromBody] ResendVerificationRequest request,

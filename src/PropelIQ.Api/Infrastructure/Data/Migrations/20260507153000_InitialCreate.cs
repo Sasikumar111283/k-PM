@@ -9,7 +9,16 @@ public partial class InitialCreate : Migration
     protected override void Up(MigrationBuilder migrationBuilder)
     {
         // Enable pgvector extension before any vector column creation.
-        migrationBuilder.Sql("CREATE EXTENSION IF NOT EXISTS vector;");
+        // Wrapped in a DO block so startup succeeds on systems where pgvector is not installed.
+        migrationBuilder.Sql("""
+            DO $$
+            BEGIN
+              CREATE EXTENSION IF NOT EXISTS vector;
+            EXCEPTION WHEN OTHERS THEN
+              RAISE NOTICE 'pgvector extension not available on this system, skipping.';
+            END;
+            $$;
+            """);
     }
 
     protected override void Down(MigrationBuilder migrationBuilder)

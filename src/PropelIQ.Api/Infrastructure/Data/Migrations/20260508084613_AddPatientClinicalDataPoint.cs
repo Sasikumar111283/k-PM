@@ -1,6 +1,5 @@
 ﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
-using Pgvector;
 
 #nullable disable
 
@@ -25,7 +24,8 @@ namespace PropelIQ.Api.Infrastructure.Data.Migrations
                     IsDuplicate = table.Column<bool>(type: "boolean", nullable: false),
                     MergedIntoDataPointId = table.Column<Guid>(type: "uuid", nullable: true),
                     ExtractedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    Embedding = table.Column<Vector>(type: "vector(768)", nullable: true)
+                    // Embedding stored as text when pgvector is not installed; ALTER to vector(768) when extension is available.
+                    Embedding = table.Column<string>(type: "text", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -64,9 +64,19 @@ namespace PropelIQ.Api.Infrastructure.Data.Migrations
                 table: "PatientClinicalDataPoints",
                 column: "SourceDocumentId");
 
-            migrationBuilder.Sql(
-                "CREATE INDEX IF NOT EXISTS \"IX_PatientClinicalDataPoints_Embedding_Cosine\" " +
-                "ON \"PatientClinicalDataPoints\" USING hnsw (\"Embedding\" vector_cosine_ops);",
+            migrationBuilder.Sql("""
+                DO $$
+                BEGIN
+                  IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'vector') THEN
+                    -- Upgrade Embedding column to native vector type and create HNSW index
+                    ALTER TABLE "PatientClinicalDataPoints"
+                      ALTER COLUMN "Embedding" TYPE vector(768) USING NULL;
+                    EXECUTE 'CREATE INDEX IF NOT EXISTS "IX_PatientClinicalDataPoints_Embedding_Cosine"
+                      ON "PatientClinicalDataPoints" USING hnsw ("Embedding" vector_cosine_ops)';
+                  END IF;
+                END;
+                $$;
+                """,
                 suppressTransaction: true);
         }
 

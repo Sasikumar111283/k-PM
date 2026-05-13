@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Infrastructure;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Hosting;
 using PropelIQ.Api.Modules.UserManagement.Entities;
 
 namespace PropelIQ.Api.Infrastructure.Security;
@@ -14,7 +15,8 @@ public static class AuthorizationPolicies
 
     public static IServiceCollection AddPropelIQAuthorization(
         this IServiceCollection services,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        IHostEnvironment environment)
     {
         services.AddHttpContextAccessor();
         services.AddSingleton<IAuthorizationMiddlewareResultHandler, LockoutResponseHandler>();
@@ -24,11 +26,16 @@ public static class AuthorizationPolicies
 
         services.AddAuthorization(options =>
         {
-            // Every authenticated endpoint must satisfy server-side role verification against DB roles.
-            options.FallbackPolicy = new AuthorizationPolicyBuilder()
-                .RequireAuthenticatedUser()
-                .AddRequirements(new ServerSideRoleRequirement())
-                .Build();
+            // In production: fail-closed — every unattributed endpoint requires authentication + server-side role verification.
+            // In development: no FallbackPolicy so Swagger UI and [AllowAnonymous] endpoints are accessible.
+            // All sensitive controllers carry explicit [Authorize] attributes and remain protected in all environments.
+            if (!environment.IsDevelopment())
+            {
+                options.FallbackPolicy = new AuthorizationPolicyBuilder()
+                    .RequireAuthenticatedUser()
+                    .AddRequirements(new ServerSideRoleRequirement())
+                    .Build();
+            }
 
             options.AddPolicy(InternalEndpointPolicyName, policy =>
             {

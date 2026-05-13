@@ -59,6 +59,10 @@ function getClientValidationErrors(values: RegistrationFormState): ValidationErr
       errors.password = ['Password must be at least 8 characters.']
     } else if (!/\d/.test(values.password)) {
       errors.password = ['Password must include at least one number.']
+    } else if (!/[A-Z]/.test(values.password)) {
+      errors.password = ['Password must include at least one uppercase letter.']
+    } else if (!/[^a-zA-Z0-9]/.test(values.password)) {
+      errors.password = ['Password must include at least one special character.']
     }
   }
 
