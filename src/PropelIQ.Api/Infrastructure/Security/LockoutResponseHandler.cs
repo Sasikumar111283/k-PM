@@ -30,6 +30,14 @@ public class LockoutResponseHandler : IAuthorizationMiddlewareResultHandler
         {
             context.Response.StatusCode = StatusCodes.Status401Unauthorized;
             context.Response.ContentType = "application/json";
+            await context.Response.WriteAsJsonAsync(new { error = "Unauthorized." });
+            return;
+        }
+
+        if (!authorizeResult.Succeeded && context.User.Identity?.IsAuthenticated == true)
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            context.Response.ContentType = "application/json";
             await context.Response.WriteAsJsonAsync(new { error = "Account locked." });
             return;
         }

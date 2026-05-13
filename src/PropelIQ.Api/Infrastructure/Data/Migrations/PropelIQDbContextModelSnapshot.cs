@@ -158,18 +158,17 @@ namespace PropelIQ.Api.Infrastructure.Data.Migrations
             modelBuilder.Entity("PropelIQ.Api.Modules.AiResilience.Entities.AiPipelineHealthState", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedNever()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
+
+                    b.Property<DateTime?>("AcknowledgedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("acknowledged_at_utc");
 
                     b.Property<string>("AcknowledgedByUserId")
                         .HasMaxLength(450)
                         .HasColumnType("character varying(450)")
                         .HasColumnName("acknowledged_by_user_id");
-
-                    b.Property<DateTime?>("AcknowledgedAtUtc")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("acknowledged_at_utc");
 
                     b.Property<string>("AcknowledgmentReason")
                         .HasMaxLength(500)
@@ -216,236 +215,118 @@ namespace PropelIQ.Api.Infrastructure.Data.Migrations
                     b.HasIndex("IsAlertActive")
                         .HasDatabaseName("idx_ai_health_alert_active");
 
-                    b.HasIndex("State")
-                        .HasDatabaseName("idx_ai_health_state");
-
                     b.HasIndex("LastTransitionAtUtc")
                         .HasDatabaseName("idx_ai_health_transition_time");
 
-                    b.ToTable("ai_pipeline_health_states");
+                    b.HasIndex("State")
+                        .HasDatabaseName("idx_ai_health_state");
+
+                    b.ToTable("ai_pipeline_health_states", (string)null);
                 });
 
-            modelBuilder.Entity("PropelIQ.Api.Modules.ClinicalIntelligence.Entities.ClinicalConflict", b =>
+            modelBuilder.Entity("PropelIQ.Api.Modules.CalendarSync.Models.CalendarConnection", b =>
                 {
-                    b.Property<Guid>("ConflictId")
+                    b.Property<Guid>("ConnectionId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasDefaultValueSql("gen_random_uuid()");
 
-                    b.Property<string>("AcknowledgedBy")
-                        .HasColumnType("text");
+                    b.Property<string>("AccessToken")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)");
 
-                    b.Property<int>("ConflictType")
-                        .HasColumnType("integer");
-
-                    b.Property<Guid>("DataPointId_A")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("DataPointId_B")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("DetectedAt")
+                    b.Property<DateTime?>("AccessTokenExpiresAtUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<bool>("IsAcknowledged")
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsRevoked")
                         .HasColumnType("boolean");
 
+                    b.Property<DateTime>("LastAuthorizedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("LastFailureAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastFailureCode")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
                     b.Property<string>("PatientId")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
 
-                    b.Property<int>("Severity")
+                    b.Property<int>("Provider")
                         .HasColumnType("integer");
 
-                    b.HasKey("ConflictId");
+                    b.Property<string>("RefreshToken")
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)");
 
-                    b.HasIndex("AcknowledgedBy");
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
 
-                    b.HasIndex("DataPointId_A");
+                    b.HasKey("ConnectionId");
 
-                    b.HasIndex("DataPointId_B");
+                    b.HasIndex("PatientId", "Provider")
+                        .IsUnique()
+                        .HasDatabaseName("UX_CalendarConnections_PatientId_Provider");
 
-                    b.HasIndex("PatientId");
-
-                    b.ToTable("ClinicalConflicts");
+                    b.ToTable("CalendarConnections");
                 });
 
-            modelBuilder.Entity("PropelIQ.Api.Modules.ClinicalIntelligence.Entities.ClinicalDocument", b =>
+            modelBuilder.Entity("PropelIQ.Api.Modules.CalendarSync.Models.CalendarEventReference", b =>
                 {
-                    b.Property<Guid>("DocumentId")
+                    b.Property<Guid>("EventReferenceId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasDefaultValueSql("gen_random_uuid()");
-
-                    b.Property<string>("FileName")
-                        .IsRequired()
-                        .HasMaxLength(512)
-                        .HasColumnType("character varying(512)");
-
-                    b.Property<long>("FileSizeBytes")
-                        .HasColumnType("bigint");
-
-                    b.Property<string>("PatientId")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<DateTime?>("ProcessingCompletedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int>("ProcessingStatus")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasDefaultValue(0);
-
-                    b.Property<string>("StoragePath")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasComment("PHI: AES-256 encrypted by application layer before write. Plaintext MUST NOT be inserted.");
-
-                    b.Property<DateTime>("UploadedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("UploadedBy")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.HasKey("DocumentId");
-
-                    b.HasIndex("PatientId");
-
-                    b.HasIndex("UploadedBy");
-
-                    b.ToTable("ClinicalDocuments");
-                });
-
-            modelBuilder.Entity("PropelIQ.Api.Modules.ClinicalIntelligence.Entities.IntakeRecord", b =>
-                {
-                    b.Property<Guid>("IntakeId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasDefaultValueSql("gen_random_uuid()");
-
-                    b.Property<string>("Allergies")
-                        .HasColumnType("jsonb");
 
                     b.Property<Guid>("AppointmentId")
                         .HasColumnType("uuid");
 
-                    b.Property<bool>("IsConfirmedByPatient")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(false);
-
-                    b.Property<DateTime>("LastEditedAt")
+                    b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("MedicalHistory")
-                        .HasColumnType("jsonb");
-
-                    b.Property<string>("Medications")
-                        .HasColumnType("jsonb");
-
-                    b.Property<int>("Source")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime>("SubmittedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Vitals")
-                        .HasColumnType("jsonb");
-
-                    b.HasKey("IntakeId");
-
-                    b.HasIndex("AppointmentId")
-                        .IsUnique();
-
-                    b.ToTable("IntakeRecords");
-                });
-
-            modelBuilder.Entity("PropelIQ.Api.Modules.ClinicalIntelligence.Entities.MedicalCodeSuggestion", b =>
-                {
-                    b.Property<Guid>("SuggestionId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasDefaultValueSql("gen_random_uuid()");
-
-                    b.Property<string>("CodeDescription")
+                    b.Property<string>("ExternalCalendarId")
                         .IsRequired()
-                        .HasMaxLength(512)
-                        .HasColumnType("character varying(512)");
-
-                    b.Property<int>("CodeType")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("CodeValue")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
-
-                    b.Property<decimal>("ConfidenceScore")
-                        .HasColumnType("decimal(5,4)");
-
-                    b.Property<string>("ExtractedTextSnippet")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("PatientId")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("ProcessingRunId")
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
 
-                    b.Property<DateTime?>("ReviewedAt")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<string>("ExternalEventId")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
 
-                    b.Property<string>("ReviewedBy")
-                        .HasColumnType("text");
+                    b.Property<string>("LastSyncError")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
 
-                    b.Property<Guid>("SourceDocumentId")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("StaffAction")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasDefaultValue(0);
-
-                    b.Property<string>("StaffSubstituteCode")
+                    b.Property<string>("LastSyncStatus")
+                        .IsRequired()
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");
 
-                    b.Property<string>("RejectReason")
-                        .HasMaxLength(1024)
-                        .HasColumnType("character varying(1024)");
-
-                    b.Property<DateTime>("SuggestedAt")
+                    b.Property<DateTime>("LastSyncedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.HasKey("SuggestionId");
+                    b.Property<int>("Provider")
+                        .HasColumnType("integer");
 
-                    b.HasIndex("PatientId");
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
 
-                    b.HasIndex(new[] { "PatientId", "SuggestedAt" })
-                        .HasDatabaseName("IX_MedicalCodeSuggestions_PatientId_SuggestedAt");
+                    b.HasKey("EventReferenceId");
 
-                    b.HasIndex(new[] { "PatientId", "StaffAction" })
-                        .HasDatabaseName("IX_MedicalCodeSuggestions_PatientId_StaffAction");
-
-                    b.HasIndex(new[] { "PatientId", "StaffAction", "ConfidenceScore", "ReviewedAt" })
-                        .IsDescending(false, false, true, false)
-                        .HasDatabaseName("idx_medical_code_suggestion_staff_review");
-
-                    b.HasIndex(new[] { "PatientId", "SourceDocumentId", "CodeType", "CodeValue", "ProcessingRunId" })
+                    b.HasIndex("AppointmentId", "Provider")
                         .IsUnique()
-                        .HasFilter("\"ProcessingRunId\" IS NOT NULL")
-                        .HasDatabaseName("idx_medical_code_suggestion_run_dedup");
+                        .HasDatabaseName("UX_CalendarEventReferences_AppointmentId_Provider");
 
-                    b.HasIndex("ReviewedBy");
-
-                    b.HasIndex("SourceDocumentId");
-
-                    b.ToTable("MedicalCodeSuggestions");
+                    b.ToTable("CalendarEventReferences");
                 });
 
             modelBuilder.Entity("PropelIQ.Api.Modules.ClinicalIntelligence.Entities.AiPipelineSloMetric", b =>
@@ -502,20 +383,253 @@ namespace PropelIQ.Api.Infrastructure.Data.Migrations
 
                     b.HasKey("MetricId");
 
-                    b.HasIndex(new[] { "RecordedAtUtc", "IsSuccess" })
-                        .HasDatabaseName("idx_ai_slo_metric_window_p95");
+                    b.HasIndex("ProcessingRunId")
+                        .HasDatabaseName("idx_ai_slo_metric_processing_run")
+                        .HasFilter("\"ProcessingRunId\" IS NOT NULL");
 
-                    b.HasIndex(new[] { "PatientId", "RecordedAtUtc" })
+                    b.HasIndex("SourceDocumentId");
+
+                    b.HasIndex("PatientId", "RecordedAtUtc")
                         .HasDatabaseName("idx_ai_slo_metric_patient_timeline");
 
-                    b.HasIndex("ProcessingRunId")
-                        .HasFilter("\"ProcessingRunId\" IS NOT NULL")
-                        .HasDatabaseName("idx_ai_slo_metric_processing_run");
-
-                    b.HasIndex("SourceDocumentId")
-                        .HasDatabaseName("IX_AiPipelineSloMetrics_SourceDocumentId");
+                    b.HasIndex("RecordedAtUtc", "IsSuccess")
+                        .HasDatabaseName("idx_ai_slo_metric_window_p95");
 
                     b.ToTable("AiPipelineSloMetrics");
+                });
+
+            modelBuilder.Entity("PropelIQ.Api.Modules.ClinicalIntelligence.Entities.ClinicalConflict", b =>
+                {
+                    b.Property<Guid>("ConflictId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<string>("AcknowledgedBy")
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<int>("ConflictType")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("DataPointId_A")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("DataPointId_B")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("DetectedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsAcknowledged")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("PatientId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Severity")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ConflictId");
+
+                    b.HasIndex("AcknowledgedBy");
+
+                    b.HasIndex("DataPointId_A");
+
+                    b.HasIndex("DataPointId_B");
+
+                    b.HasIndex("PatientId", "IsAcknowledged", "DetectedAt");
+
+                    b.HasIndex("PatientId", "ConflictType", "DataPointId_A", "DataPointId_B")
+                        .IsUnique();
+
+                    b.ToTable("ClinicalConflicts");
+                });
+
+            modelBuilder.Entity("PropelIQ.Api.Modules.ClinicalIntelligence.Entities.ClinicalDocument", b =>
+                {
+                    b.Property<Guid>("DocumentId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<long>("FileSizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("PatientId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("ProcessingCompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("ProcessingStatus")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.Property<string>("StoragePath")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UploadedBy")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("DocumentId");
+
+                    b.HasIndex("PatientId");
+
+                    b.HasIndex("UploadedBy");
+
+                    b.HasIndex("ProcessingStatus", "UploadedAt");
+
+                    b.ToTable("ClinicalDocuments");
+                });
+
+            modelBuilder.Entity("PropelIQ.Api.Modules.ClinicalIntelligence.Entities.IntakeRecord", b =>
+                {
+                    b.Property<Guid>("IntakeId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<string>("Allergies")
+                        .HasColumnType("jsonb");
+
+                    b.Property<Guid>("AppointmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsConfirmedByPatient")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<DateTime>("LastEditedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("MedicalHistory")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Medications")
+                        .HasColumnType("jsonb");
+
+                    b.Property<int>("Source")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Symptoms")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Vitals")
+                        .HasColumnType("jsonb");
+
+                    b.HasKey("IntakeId");
+
+                    b.HasIndex("AppointmentId")
+                        .IsUnique();
+
+                    b.ToTable("IntakeRecords");
+                });
+
+            modelBuilder.Entity("PropelIQ.Api.Modules.ClinicalIntelligence.Entities.MedicalCodeSuggestion", b =>
+                {
+                    b.Property<Guid>("SuggestionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<string>("CodeDescription")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<int>("CodeType")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("CodeValue")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<decimal>("ConfidenceScore")
+                        .HasColumnType("decimal(5,4)");
+
+                    b.Property<string>("ExtractedTextSnippet")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PatientId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ProcessingRunId")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("RejectReason")
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ReviewedBy")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("SourceDocumentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("StaffAction")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.Property<string>("StaffSubstituteCode")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("SuggestedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("SuggestionId");
+
+                    b.HasIndex("SourceDocumentId");
+
+                    b.HasIndex("PatientId", "StaffAction");
+
+                    b.HasIndex("PatientId", "SuggestedAt");
+
+                    b.HasIndex("ReviewedBy", "StaffAction")
+                        .HasDatabaseName("idx_medical_code_suggestion_provider_rate");
+
+                    b.HasIndex("StaffAction", "ReviewedAt")
+                        .IsDescending(false, true)
+                        .HasDatabaseName("idx_medical_code_suggestion_recent_rejected");
+
+                    b.HasIndex("PatientId", "StaffAction", "ConfidenceScore", "ReviewedAt")
+                        .IsDescending(false, false, true, false)
+                        .HasDatabaseName("idx_medical_code_suggestion_staff_review");
+
+                    b.HasIndex("PatientId", "SourceDocumentId", "CodeType", "CodeValue", "ProcessingRunId")
+                        .IsUnique()
+                        .HasDatabaseName("idx_medical_code_suggestion_run_dedup")
+                        .HasFilter("\"ProcessingRunId\" IS NOT NULL");
+
+                    b.ToTable("MedicalCodeSuggestions");
                 });
 
             modelBuilder.Entity("PropelIQ.Api.Modules.ClinicalIntelligence.Entities.PatientClinicalDataPoint", b =>
@@ -541,8 +655,12 @@ namespace PropelIQ.Api.Infrastructure.Data.Migrations
 
                     b.Property<string>("FieldValue")
                         .IsRequired()
-                        .HasColumnType("text")
-                        .HasComment("PHI: AES-256 encrypted by application layer before write.");
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsDedupPending")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<bool>("IsDuplicate")
                         .HasColumnType("boolean");
@@ -561,11 +679,75 @@ namespace PropelIQ.Api.Infrastructure.Data.Migrations
 
                     b.HasIndex("MergedIntoDataPointId");
 
-                    b.HasIndex("PatientId");
-
                     b.HasIndex("SourceDocumentId");
 
-                    b.ToTable("PatientClinicalDataPoints");
+                    b.HasIndex("PatientId", "IsDedupPending");
+
+                    b.HasIndex("PatientId", "MergedIntoDataPointId");
+
+                    b.HasIndex("PatientId", "Category", "ExtractedAt");
+
+                    b.HasIndex("PatientId", "SourceDocumentId", "Category", "FieldName", "FieldValue")
+                        .IsUnique();
+
+                    b.ToTable("PatientClinicalDataPoints", t =>
+                        {
+                            t.HasCheckConstraint("CK_PatientClinicalDataPoint_NoSelfMerge", "\"MergedIntoDataPointId\" IS NULL OR \"MergedIntoDataPointId\" <> \"DataPointId\"");
+                        });
+                });
+
+            modelBuilder.Entity("PropelIQ.Api.Modules.Documents.Entities.AppointmentConfirmationDocument", b =>
+                {
+                    b.Property<Guid>("DocumentId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<Guid>("AppointmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<byte[]>("DocumentBytes")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<long>("FileSizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("GeneratedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Sha256Hash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("StorageProvider")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("DocumentId");
+
+                    b.HasIndex("AppointmentId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_AppointmentConfirmationDocuments_AppointmentId");
+
+                    b.HasIndex("GeneratedAtUtc")
+                        .HasDatabaseName("IX_AppointmentConfirmationDocuments_GeneratedAtUtc");
+
+                    b.ToTable("AppointmentConfirmationDocuments", (string)null);
                 });
 
             modelBuilder.Entity("PropelIQ.Api.Modules.Notifications.Entities.NotificationLog", b =>
@@ -578,6 +760,10 @@ namespace PropelIQ.Api.Infrastructure.Data.Migrations
                     b.Property<Guid>("AppointmentId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("AttemptContext")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
                     b.Property<int>("AttemptCount")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
@@ -585,6 +771,11 @@ namespace PropelIQ.Api.Infrastructure.Data.Migrations
 
                     b.Property<int>("Channel")
                         .HasColumnType("integer");
+
+                    b.Property<bool>("IsHighRiskExtraReminder")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<DateTime?>("LastAttemptAt")
                         .HasColumnType("timestamp with time zone");
@@ -596,6 +787,9 @@ namespace PropelIQ.Api.Infrastructure.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(320)
                         .HasColumnType("character varying(320)");
+
+                    b.Property<int?>("ReminderIntervalHours")
+                        .HasColumnType("integer");
 
                     b.Property<int>("Status")
                         .ValueGeneratedOnAdd()
@@ -644,6 +838,63 @@ namespace PropelIQ.Api.Infrastructure.Data.Migrations
                     b.ToTable("ReminderConfigurations");
                 });
 
+            modelBuilder.Entity("PropelIQ.Api.Modules.Queue.Entities.SameDayQueueEntry", b =>
+                {
+                    b.Property<Guid>("QueueEntryId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<Guid>("AppointmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("PatientId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<DateOnly>("QueueDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("QueuePosition")
+                        .HasColumnType("integer");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<Guid?>("SlotId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.HasKey("QueueEntryId");
+
+                    b.HasIndex("AppointmentId", "Status")
+                        .HasDatabaseName("IX_SameDayQueue_Appointment_Status");
+
+                    b.HasIndex("PatientId", "QueueDate")
+                        .HasDatabaseName("IX_SameDayQueue_Patient_Date");
+
+                    b.HasIndex("QueueDate", "Status", "CreatedAtUtc")
+                        .HasDatabaseName("IX_SameDayQueue_Date_Status_CreatedAtUtc");
+
+                    b.HasIndex("QueueDate", "Status", "QueuePosition")
+                        .IsUnique()
+                        .HasDatabaseName("IX_SameDayQueue_Date_Status_Position");
+
+                    b.ToTable("SameDayQueueEntries", t =>
+                        {
+                            t.HasCheckConstraint("CK_SameDayQueueEntry_Position_Positive", "\"QueuePosition\" > 0");
+                        });
+                });
+
             modelBuilder.Entity("PropelIQ.Api.Modules.Scheduling.Entities.Appointment", b =>
                 {
                     b.Property<Guid>("AppointmentId")
@@ -661,7 +912,13 @@ namespace PropelIQ.Api.Infrastructure.Data.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("InsurancePreCheckResult")
+                        .HasMaxLength(64)
                         .HasColumnType("text");
+
+                    b.Property<bool>("IsNewPatient")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<string>("LateArrivalNote")
                         .HasMaxLength(512)
@@ -704,6 +961,9 @@ namespace PropelIQ.Api.Infrastructure.Data.Migrations
 
                     b.HasIndex("Status", "ArrivedAt")
                         .HasDatabaseName("IX_Appointments_Status_ArrivedAt");
+
+                    b.HasIndex("Status", "CreatedAt")
+                        .HasDatabaseName("IX_Appointments_Status_CreatedAt");
 
                     b.ToTable("Appointments");
                 });
@@ -785,19 +1045,19 @@ namespace PropelIQ.Api.Infrastructure.Data.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateOnly?>("DateOfBirth")
-                        .HasColumnType("date");
+                    b.Property<string>("DateOfBirth")
+                        .HasColumnType("text");
 
                     b.Property<string>("Email")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
 
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("boolean");
 
                     b.Property<string>("FirstName")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
 
                     b.Property<bool>("IsActive")
                         .ValueGeneratedOnAdd()
@@ -808,8 +1068,8 @@ namespace PropelIQ.Api.Infrastructure.Data.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("LastName")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean");
@@ -829,8 +1089,8 @@ namespace PropelIQ.Api.Infrastructure.Data.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("PhoneNumber")
-                        .HasMaxLength(32)
-                        .HasColumnType("character varying(32)");
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
 
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("boolean");
@@ -915,6 +1175,12 @@ namespace PropelIQ.Api.Infrastructure.Data.Migrations
                     b.HasIndex("Timestamp")
                         .HasDatabaseName("IX_AuditLogs_Timestamp");
 
+                    b.HasIndex("EntityId", "Timestamp")
+                        .HasDatabaseName("IX_AuditLogs_EntityId_Timestamp");
+
+                    b.HasIndex("ActorRole", "Action", "Timestamp")
+                        .HasDatabaseName("IX_AuditLogs_ActorRole_Action_Timestamp");
+
                     b.ToTable("AuditLogs");
                 });
 
@@ -987,6 +1253,58 @@ namespace PropelIQ.Api.Infrastructure.Data.Migrations
                     b.ToTable("SecurityAuditLogs");
                 });
 
+            modelBuilder.Entity("PropelIQ.Api.Modules.Waitlist.Entities.WaitlistEntry", b =>
+                {
+                    b.Property<Guid>("WaitlistEntryId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<int>("AppointmentType")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("DesiredFromDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("DesiredToDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime?>("LastNotificationAttemptAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("LastNotificationSlotId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("NotificationAttemptCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.Property<string>("PatientId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<DateTime?>("RemovedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.HasKey("WaitlistEntryId");
+
+                    b.HasIndex("PatientId", "Status")
+                        .HasDatabaseName("IX_WaitlistEntries_PatientId_Status");
+
+                    b.HasIndex("Status", "AppointmentType", "DesiredFromDate", "DesiredToDate", "CreatedAtUtc")
+                        .HasDatabaseName("IX_WaitlistEntries_Status_Type_Window_CreatedAt");
+
+                    b.ToTable("WaitlistEntries");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -1036,6 +1354,26 @@ namespace PropelIQ.Api.Infrastructure.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("PropelIQ.Api.Modules.CalendarSync.Models.CalendarEventReference", b =>
+                {
+                    b.HasOne("PropelIQ.Api.Modules.Scheduling.Entities.Appointment", null)
+                        .WithMany()
+                        .HasForeignKey("AppointmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PropelIQ.Api.Modules.ClinicalIntelligence.Entities.AiPipelineSloMetric", b =>
+                {
+                    b.HasOne("PropelIQ.Api.Modules.ClinicalIntelligence.Entities.ClinicalDocument", "SourceDocument")
+                        .WithMany()
+                        .HasForeignKey("SourceDocumentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("SourceDocument");
                 });
 
             modelBuilder.Entity("PropelIQ.Api.Modules.ClinicalIntelligence.Entities.ClinicalConflict", b =>
@@ -1102,17 +1440,6 @@ namespace PropelIQ.Api.Infrastructure.Data.Migrations
                     b.Navigation("Appointment");
                 });
 
-            modelBuilder.Entity("PropelIQ.Api.Modules.ClinicalIntelligence.Entities.AiPipelineSloMetric", b =>
-                {
-                    b.HasOne("PropelIQ.Api.Modules.ClinicalIntelligence.Entities.ClinicalDocument", "SourceDocument")
-                        .WithMany()
-                        .HasForeignKey("SourceDocumentId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("SourceDocument");
-                });
-
             modelBuilder.Entity("PropelIQ.Api.Modules.ClinicalIntelligence.Entities.MedicalCodeSuggestion", b =>
                 {
                     b.HasOne("PropelIQ.Api.Modules.UserManagement.Entities.AppUser", "Patient")
@@ -1165,6 +1492,17 @@ namespace PropelIQ.Api.Infrastructure.Data.Migrations
                     b.Navigation("SourceDocument");
                 });
 
+            modelBuilder.Entity("PropelIQ.Api.Modules.Documents.Entities.AppointmentConfirmationDocument", b =>
+                {
+                    b.HasOne("PropelIQ.Api.Modules.Scheduling.Entities.Appointment", "Appointment")
+                        .WithMany()
+                        .HasForeignKey("AppointmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Appointment");
+                });
+
             modelBuilder.Entity("PropelIQ.Api.Modules.Notifications.Entities.NotificationLog", b =>
                 {
                     b.HasOne("PropelIQ.Api.Modules.Scheduling.Entities.Appointment", "Appointment")
@@ -1211,6 +1549,17 @@ namespace PropelIQ.Api.Infrastructure.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("PropelIQ.Api.Modules.Waitlist.Entities.WaitlistEntry", b =>
+                {
+                    b.HasOne("PropelIQ.Api.Modules.UserManagement.Entities.AppUser", "Patient")
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Patient");
                 });
 
             modelBuilder.Entity("PropelIQ.Api.Modules.Scheduling.Entities.AppointmentSlot", b =>
