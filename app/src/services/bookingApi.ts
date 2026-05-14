@@ -4,6 +4,7 @@ import type {
   BookingConfirmRequest,
   BookingConfirmResponse,
 } from '../types/bookingConfirm'
+import { notifyUnauthorized } from './httpClient'
 
 interface ErrorPayload {
   code?: string
@@ -71,6 +72,10 @@ export async function confirmBooking(
     const payload = await readJsonBody<BookingConfirmResponse & ErrorPayload>(response)
 
     if (!response.ok) {
+      if (response.status === 401) {
+        notifyUnauthorized()
+      }
+
       return {
         ok: false,
         error: toApiError(response.status, payload, 'Unable to confirm booking right now.'),

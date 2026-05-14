@@ -26,6 +26,10 @@ export function setUnauthorizedHandler(handler: UnauthorizedHandler | null): voi
   unauthorizedHandler = handler
 }
 
+export function notifyUnauthorized(): void {
+  unauthorizedHandler?.()
+}
+
 export interface ApiRequestOptions extends Omit<RequestInit, 'body'> {
   body?: unknown
   accessToken?: string

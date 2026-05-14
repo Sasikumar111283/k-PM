@@ -19,6 +19,11 @@ public interface IAppointmentPdfService
         Guid appointmentId,
         string patientId,
         CancellationToken cancellationToken = default);
+
+    Task<AppointmentConfirmationDocument?> GetOrGenerateForPatientAsync(
+        Guid appointmentId,
+        string patientId,
+        CancellationToken cancellationToken = default);
 }
 
 public sealed record GenerateAppointmentPdfResult(
@@ -93,6 +98,44 @@ public sealed class AppointmentPdfService : IAppointmentPdfService
             .FirstOrDefaultAsync(
                 x => x.AppointmentId == appointmentId && x.Appointment.PatientId == patientId,
                 cancellationToken);
+    }
+
+    public async Task<AppointmentConfirmationDocument?> GetOrGenerateForPatientAsync(
+        Guid appointmentId,
+        string patientId,
+        CancellationToken cancellationToken = default)
+    {
+        var existing = await GetForPatientAsync(appointmentId, patientId, cancellationToken);
+        if (existing is not null)
+        {
+            return existing;
+        }
+
+        await using var dbContext = await _dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var appointmentBelongsToPatient = await dbContext.Appointments
+            .AsNoTracking()
+            .AnyAsync(
+                x => x.AppointmentId == appointmentId && x.PatientId == patientId,
+                cancellationToken);
+
+        if (!appointmentBelongsToPatient)
+        {
+            return null;
+        }
+
+        var generateResult = await GenerateAndStoreAsync(appointmentId, cancellationToken);
+        if (!generateResult.Success)
+        {
+            _logger.LogWarning(
+                "On-demand appointment confirmation PDF generation failed for appointment {AppointmentId} and patient {PatientId}. Error={Error}",
+                appointmentId,
+                patientId,
+                generateResult.Error ?? "UNKNOWN");
+
+            return null;
+        }
+
+        return await GetForPatientAsync(appointmentId, patientId, cancellationToken);
     }
 
     private static AppointmentPdfPayload BuildPayload(Scheduling.Entities.Appointment appointment, DateTime nowUtc)
