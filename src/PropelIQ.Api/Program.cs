@@ -499,6 +499,39 @@ try
         {
             devLogger.LogInformation("Dev admin user already exists: {Email}", devAdminEmail);
         }
+
+        const string devPatientEmail = "patient@propeliq.dev";
+        var existingPatient = await userManager.FindByEmailAsync(devPatientEmail);
+        if (existingPatient is null)
+        {
+            var devPatient = new AppUser
+            {
+                UserName = devPatientEmail,
+                Email = devPatientEmail,
+                NormalizedEmail = devPatientEmail.ToUpperInvariant(),
+                NormalizedUserName = devPatientEmail.ToUpperInvariant(),
+                EmailConfirmed = true,
+                IsActive = true,
+                FirstName = "Dev",
+                LastName = "Patient",
+                Role = UserRole.Patient,
+            };
+
+            var createPatientResult = await userManager.CreateAsync(devPatient, "Patient@12345!");
+            if (createPatientResult.Succeeded)
+            {
+                await userManager.AddToRoleAsync(devPatient, "Patient");
+                devLogger.LogInformation("Dev patient user seeded: {Email}", devPatientEmail);
+            }
+            else
+            {
+                devLogger.LogWarning("Dev patient seed failed: {Errors}", string.Join(", ", createPatientResult.Errors.Select(e => e.Description)));
+            }
+        }
+        else
+        {
+            devLogger.LogInformation("Dev patient user already exists: {Email}", devPatientEmail);
+        }
     }
 
     // Hangfire dashboard — Admin-role only (OWASP A01)

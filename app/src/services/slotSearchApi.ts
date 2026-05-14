@@ -29,24 +29,20 @@ async function readJsonBody<T>(response: Response): Promise<T | null> {
     return null
   }
 
-  return JSON.parse(text) as T
-}
-
-function toApiError(status: number, payload: ErrorPayload | null, fallback: string): SlotSearchApiError {
-  return {
-    status,
-    code: payload?.code ?? null,
-    message: payload?.message ?? payload?.error ?? fallback,
-    errors: payload?.errors,
+  try {
+    return JSON.parse(text) as T
+  } catch {
+    return null
   }
 }
 
-export async function searchSlots(
+async function executeSearchRequest(
+  url: string,
   accessToken: string,
   request: SlotSearchRequest,
 ): Promise<SlotSearchApiResult> {
   try {
-    const response = await fetch(getApiUrl('/api/v1/slots/search'), {
+    const response = await fetch(url, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${accessToken}`,
@@ -89,4 +85,31 @@ export async function searchSlots(
       },
     }
   }
+}
+
+function toApiError(status: number, payload: ErrorPayload | null, fallback: string): SlotSearchApiError {
+  return {
+    status,
+    code: payload?.code ?? null,
+    message: payload?.message ?? payload?.error ?? fallback,
+    errors: payload?.errors,
+  }
+}
+
+export async function searchSlots(
+  accessToken: string,
+  request: SlotSearchRequest,
+): Promise<SlotSearchApiResult> {
+  const primaryUrl = getApiUrl('/api/v1/slots/search')
+  const primaryResult = await executeSearchRequest(primaryUrl, accessToken, request)
+
+  if (primaryResult.ok || !apiBaseUrl || primaryUrl === '/api/v1/slots/search') {
+    return primaryResult
+  }
+
+  if (primaryResult.error.status === 0 || primaryResult.error.status >= 500) {
+    return executeSearchRequest('/api/v1/slots/search', accessToken, request)
+  }
+
+  return primaryResult
 }

@@ -25,13 +25,6 @@ import { appointmentTypeLabelFromCode } from '../../types/patientAppointments'
 import '../../styles/accessibility.css'
 import '../../components/booking/slot-search.css'
 
-function formatSlotDate(value: string): string {
-  return new Date(value).toLocaleString([], {
-    dateStyle: 'full',
-    timeStyle: 'short',
-  })
-}
-
 export default function BookingConfirmPage() {
   const navigate = useNavigate()
   const { session, profileSnapshot } = useAuthSession()
@@ -520,43 +513,60 @@ export default function BookingConfirmPage() {
 
   if (confirmation) {
     return (
-      <section className="slot-search-page" aria-labelledby="booking-confirmed-title">
-        <div className="slot-banner slot-banner-success" role="status" aria-live="polite">
-          <strong>Appointment booked successfully.</strong> {confirmation.confirmationMessage}
-        </div>
+      <section className="slot-search-page booking-confirm-shell" aria-labelledby="booking-confirmed-title">
+        <header className="slot-search-header">
+          <h1>Booking Confirmation</h1>
+        </header>
 
-        <article className="booking-confirm-card">
-          <h1 id="booking-confirmed-title">You are all set</h1>
-          <p className="booking-reference">Booking reference: {confirmation.appointmentId}</p>
+        <main className="booking-confirm-main">
+          <div className="slot-banner slot-banner-success" role="status" aria-live="polite">
+            <strong>Appointment booked successfully.</strong> {confirmation.confirmationMessage}
+          </div>
 
-          <dl className="booking-confirm-details">
-            <dt>Patient</dt>
-            <dd>{insuranceDraft.patientName || 'Patient'}</dd>
-            <dt>Appointment</dt>
-            <dd>{formatSlotDate(selectedSlot.startDateTimeUtc)}</dd>
-            <dt>Status</dt>
-            <dd>{confirmation.status}</dd>
-            <dt>Insurance</dt>
-            <dd>{confirmation.insuranceSummary}</dd>
-            <dt>No-show risk</dt>
-            <dd>Assessment in progress</dd>
-          </dl>
+          <article className="booking-confirm-card booking-confirm-card-centered">
+            <div className="booking-confirm-success-head">
+              <div className="booking-confirm-success-icon" aria-hidden="true">📅</div>
+              <h2 id="booking-confirmed-title">You're all set!</h2>
+              <p className="booking-reference">Booking reference: {confirmation.appointmentId}</p>
+            </div>
 
-          <InsurancePreCheckResultBadge result={confirmation.insuranceResult} />
+            <dl className="booking-confirm-details booking-confirm-details-compact">
+              <dt>Type</dt>
+              <dd>{appointmentTypeLabelFromCode(selectedSlot.appointmentType)}</dd>
+              <dt>Date</dt>
+              <dd>{new Date(selectedSlot.startDateTimeUtc).toLocaleDateString([], { dateStyle: 'full' })}</dd>
+              <dt>Time</dt>
+              <dd>
+                {new Date(selectedSlot.startDateTimeUtc).toLocaleTimeString([], { timeStyle: 'short' })}
+                {' – '}
+                {new Date(selectedSlot.endDateTimeUtc).toLocaleTimeString([], { timeStyle: 'short' })}
+              </dd>
+              <dt>Patient</dt>
+              <dd>{insuranceDraft.patientName || 'Patient'}</dd>
+              <dt>Insurance</dt>
+              <dd>{confirmation.insuranceSummary}</dd>
+              <dt>Status</dt>
+              <dd>{confirmation.status}</dd>
+            </dl>
 
-          {confirmation.preferredSlotId && (
-            <p className="slot-helper-text" role="status" aria-live="polite">
-              Preferred slot preference recorded and will be considered if availability changes.
-            </p>
-          )}
+            <InsurancePreCheckResultBadge result={confirmation.insuranceResult} />
+
+            {confirmation.preferredSlotId && (
+              <p className="slot-helper-text" role="status" aria-live="polite">
+                Preferred slot preference recorded and will be considered if availability changes.
+              </p>
+            )}
+
+            <div className="slot-banner slot-banner-info" role="note">
+              <strong>Reminder:</strong> Complete your health intake before your appointment so your provider can prepare.
+            </div>
+          </article>
 
           <section className="insurance-result-card" aria-labelledby="confirmation-document-title">
             <div className="insurance-result-row">
               <h2 id="confirmation-document-title">Confirmation letter (PDF)</h2>
             </div>
-            <p className="insurance-disclaimer">
-              Download is available independently of email delivery retries.
-            </p>
+            <p className="insurance-disclaimer">Download is available independently of email delivery retries.</p>
 
             {downloadInfoMessage && (
               <div className="slot-banner slot-banner-info" role="status" aria-live="polite">
@@ -592,16 +602,16 @@ export default function BookingConfirmPage() {
             }}
             onDismissLaunchError={() => setCalendarLaunchError(null)}
           />
-        </article>
 
-        <div className="booking-confirm-actions">
-          <Link to="/patient/dashboard" className="slot-button-primary">
-            Back to dashboard
-          </Link>
-          <Link to="/patient/appointments/slots" className="slot-button-secondary">
-            Book another appointment
-          </Link>
-        </div>
+          <div className="booking-confirm-actions booking-confirm-actions-wide">
+            <Link to="/patient/intake" className="slot-button-primary">
+              Complete health intake
+            </Link>
+            <Link to="/patient/dashboard" className="slot-button-secondary">
+              Back to dashboard
+            </Link>
+          </div>
+        </main>
 
         <ToastHost items={toasts} onDismiss={handleDismissToast} />
       </section>
@@ -616,90 +626,100 @@ export default function BookingConfirmPage() {
     )
 
   return (
-    <section className="slot-search-page" aria-labelledby="booking-confirm-title">
+    <section className="slot-search-page booking-confirm-shell" aria-labelledby="booking-confirm-title">
       <header className="slot-search-header">
-        <div>
-          <h1 id="booking-confirm-title">Review and confirm booking</h1>
-          <p>
-            {rescheduleIntent
-              ? 'Confirm your new slot to complete rescheduling.'
-              : 'Step 5 of 5. Confirm your slot and optional preference.'}
-          </p>
-        </div>
+        <h1 id="booking-confirm-title">Booking Confirmation</h1>
       </header>
 
-      {errorMessage && (
-        <div className="slot-banner slot-banner-critical slot-banner-action" role="alert" aria-live="assertive">
-          <p>{errorMessage}</p>
-          <div className="slot-banner-actions">
-            <button type="button" className="slot-button-ghost" onClick={() => setErrorMessage(null)}>
-              Dismiss
+      <main className="booking-confirm-main">
+        {errorMessage && (
+          <div className="slot-banner slot-banner-critical slot-banner-action" role="alert" aria-live="assertive">
+            <p>{errorMessage}</p>
+            <div className="slot-banner-actions">
+              <button type="button" className="slot-button-ghost" onClick={() => setErrorMessage(null)}>
+                Dismiss
+              </button>
+            </div>
+          </div>
+        )}
+
+        <article className="booking-confirm-card booking-confirm-card-centered">
+          <div className="booking-confirm-success-head">
+            <div className="booking-confirm-success-icon" aria-hidden="true">📅</div>
+            <h2>
+              {rescheduleIntent ? 'Confirm your new appointment' : 'Review your appointment'}
+            </h2>
+            <p className="booking-reference">Final step before confirmation</p>
+          </div>
+
+          <dl className="booking-confirm-details booking-confirm-details-compact">
+            <dt>Type</dt>
+            <dd>{appointmentTypeLabelFromCode(selectedSlot.appointmentType)}</dd>
+            <dt>Date</dt>
+            <dd>{new Date(selectedSlot.startDateTimeUtc).toLocaleDateString([], { dateStyle: 'full' })}</dd>
+            <dt>Time</dt>
+            <dd>
+              {new Date(selectedSlot.startDateTimeUtc).toLocaleTimeString([], { timeStyle: 'short' })}
+              {' – '}
+              {new Date(selectedSlot.endDateTimeUtc).toLocaleTimeString([], { timeStyle: 'short' })}
+            </dd>
+          </dl>
+
+          <div className="slot-search-form-grid">
+            <div className="slot-search-form-group">
+              <label htmlFor="booking-patient-name">Patient name</label>
+              <input
+                id="booking-patient-name"
+                type="text"
+                value={insuranceDraft.patientName}
+                onChange={(event) => {
+                  setInsuranceDraft({
+                    ...insuranceDraft,
+                    patientName: event.target.value,
+                  })
+                }}
+                disabled={isSubmitting}
+              />
+            </div>
+          </div>
+
+          <InsurancePreCheckPanel
+            value={insuranceDraft}
+            errors={insuranceErrors}
+            disabled={isSubmitting}
+            onChange={(next) => {
+              setInsuranceDraft(next)
+              setInsuranceResult(null)
+              if (insuranceErrors.providerName || insuranceErrors.memberId) {
+                setInsuranceErrors({})
+              }
+            }}
+          />
+
+          <InsurancePreCheckResultBadge result={displayedInsuranceResult} />
+
+          <PreferredSlotSelector
+            selectedSlotId={preferredSlotId}
+            options={preferredOptions}
+            onChange={setPreferredSlotId}
+            disabled={isSubmitting}
+          />
+
+          <div className="booking-confirm-actions booking-confirm-actions-wide">
+            <button
+              type="button"
+              className="slot-button-secondary"
+              onClick={() => navigate('/patient/appointments/slots')}
+              disabled={isSubmitting}
+            >
+              Back to slots
+            </button>
+            <button type="button" className="slot-button-primary" onClick={() => void handleSubmit()} disabled={isSubmitting}>
+              {isSubmitting ? 'Confirming...' : 'Confirm booking'}
             </button>
           </div>
-        </div>
-      )}
-
-      <article className="booking-confirm-card">
-        <h2>Selected slot</h2>
-        <p className="slot-card-time">{formatSlotDate(selectedSlot.startDateTimeUtc)}</p>
-        <p className="slot-card-duration">
-          Ends {new Date(selectedSlot.endDateTimeUtc).toLocaleTimeString([], { timeStyle: 'short' })}
-        </p>
-
-        <div className="slot-search-form-grid">
-          <div className="slot-search-form-group">
-            <label htmlFor="booking-patient-name">Patient name</label>
-            <input
-              id="booking-patient-name"
-              type="text"
-              value={insuranceDraft.patientName}
-              onChange={(event) => {
-                setInsuranceDraft({
-                  ...insuranceDraft,
-                  patientName: event.target.value,
-                })
-              }}
-              disabled={isSubmitting}
-            />
-          </div>
-        </div>
-
-        <InsurancePreCheckPanel
-          value={insuranceDraft}
-          errors={insuranceErrors}
-          disabled={isSubmitting}
-          onChange={(next) => {
-            setInsuranceDraft(next)
-            setInsuranceResult(null)
-            if (insuranceErrors.providerName || insuranceErrors.memberId) {
-              setInsuranceErrors({})
-            }
-          }}
-        />
-
-        <InsurancePreCheckResultBadge result={displayedInsuranceResult} />
-
-        <PreferredSlotSelector
-          selectedSlotId={preferredSlotId}
-          options={preferredOptions}
-          onChange={setPreferredSlotId}
-          disabled={isSubmitting}
-        />
-
-        <div className="booking-confirm-actions">
-          <button
-            type="button"
-            className="slot-button-secondary"
-            onClick={() => navigate('/patient/appointments/slots')}
-            disabled={isSubmitting}
-          >
-            Back to slots
-          </button>
-          <button type="button" className="slot-button-primary" onClick={() => void handleSubmit()} disabled={isSubmitting}>
-            {isSubmitting ? 'Confirming...' : 'Confirm booking'}
-          </button>
-        </div>
-      </article>
+        </article>
+      </main>
 
       <ToastHost items={toasts} onDismiss={handleDismissToast} />
     </section>

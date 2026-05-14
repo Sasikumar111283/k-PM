@@ -47,7 +47,11 @@ async function readJsonBody<T>(response: Response): Promise<T | null> {
     return null
   }
 
-  return JSON.parse(text) as T
+  try {
+    return JSON.parse(text) as T
+  } catch {
+    return null
+  }
 }
 
 function isSessionExpiredPayload(payload: SessionExpiredPayload | null): boolean {
