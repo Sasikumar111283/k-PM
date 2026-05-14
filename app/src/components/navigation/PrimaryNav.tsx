@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom'
+import { useAuthSession } from '../../context/AuthSessionContext'
 import { useNotificationContext } from '../../context/NotificationContext'
 import type { UserRole } from '../../types/authSession'
 import './primary-nav.css'
@@ -94,10 +95,16 @@ const navItems: NavItem[] = [
 export default function PrimaryNav({ role }: { role: UserRole }) {
   const visibleItems = navItems.filter((item) => item.roles.includes(role))
   const { unreadCount } = useNotificationContext()
+  const { signOut } = useAuthSession()
 
   return (
     <nav className="primary-nav" aria-label="Primary navigation">
-      <h2 className="primary-nav-title">Navigation</h2>
+      <div className="primary-nav-logo">
+        Patient<span>Access</span>
+      </div>
+
+      <div className="primary-nav-role-badge">{role}</div>
+
       <ul className="primary-nav-list">
         {visibleItems.map((item) => (
           <li key={item.id}>
@@ -117,6 +124,16 @@ export default function PrimaryNav({ role }: { role: UserRole }) {
           </li>
         ))}
       </ul>
+
+      <div className="primary-nav-footer">
+        <button
+          type="button"
+          className="primary-nav-logout-btn"
+          onClick={() => signOut('manual')}
+        >
+          Sign out
+        </button>
+      </div>
     </nav>
   )
 }

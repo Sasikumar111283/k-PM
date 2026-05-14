@@ -252,10 +252,16 @@ public sealed class PatientRegistrationService : IPatientRegistrationService
 
     private static string BuildVerificationEmailBody(string firstName, string verificationUrl, int expiryHours) =>
         $"""
-        <html><body>
+        <html><body style="font-family:Arial,sans-serif;color:#1a1a1a;">
         <p>Hi {System.Net.WebUtility.HtmlEncode(firstName)},</p>
-        <p>Thank you for registering with PropelIQ. Please verify your email address by clicking the link below:</p>
-        <p><a href="{System.Net.WebUtility.HtmlEncode(verificationUrl)}">Verify my email</a></p>
+        <p>Thank you for registering with PropelIQ. Please verify your email address by clicking the button below:</p>
+        <p style="text-align:center;margin:24px 0;">
+          <a href="{System.Net.WebUtility.HtmlEncode(verificationUrl)}"
+             style="display:inline-block;padding:12px 28px;background-color:#0F5BE8;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:600;font-size:15px;">
+            Verify my email
+          </a>
+        </p>
+        <p style="font-size:12px;color:#6b7280;">If the button above does not work, copy and paste this link into your browser:<br/>{System.Net.WebUtility.HtmlEncode(verificationUrl)}</p>
         <p>This link expires in {expiryHours} hour{(expiryHours == 1 ? "" : "s")}.</p>
         <p>If you did not create this account, you can safely ignore this email.</p>
         </body></html>

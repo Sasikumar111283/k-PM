@@ -23,6 +23,39 @@
   background: linear-gradient(180deg, var(--color-neutral-100) 0%, var(--color-neutral-150) 100%);
 }
 
+/* ── Login page full layout (header + center + footer) ──────────────────── */
+.public-center {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-8) var(--space-4);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--color-neutral-white);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: 40px;
+}
+
+.auth-card h1 {
+  margin: 0;
+  color: var(--color-neutral-900);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.public-footer {
+  text-align: center;
+  padding: var(--space-4);
+  font-size: 0.75rem;
+  color: var(--color-neutral-500);
+}
+
 .auth-panel {
   width: min(100%, 560px);
   background: var(--color-neutral-white);
@@ -44,9 +77,10 @@
 }
 
 .auth-subtitle {
-  margin-top: var(--space-3);
-  margin-bottom: var(--space-6);
-  color: var(--color-neutral-700);
+  margin-top: var(--space-2);
+  margin-bottom: var(--space-8);
+  color: var(--color-neutral-500);
+  font-size: 0.875rem;
 }
 
 .auth-form {
@@ -141,6 +175,15 @@
   padding: var(--space-4);
   text-align: left;
   margin-bottom: var(--space-5);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.alert-icon {
+  flex-shrink: 0;
+  font-size: 1rem;
+  line-height: 1.5;
 }
 
 .status-banner p {
@@ -221,6 +264,41 @@
   font-size: 0.9rem;
 }
 
+/* ── Password show/hide toggle ──────────────────────────────────────────── */
+.password-input-wrap {
+  position: relative;
+}
+
+.password-input-wrap input {
+  padding-right: 56px;
+}
+
+.show-password-btn {
+  position: absolute;
+  right: var(--space-3);
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-neutral-500);
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0;
+  line-height: 1;
+}
+
+.show-password-btn:hover {
+  color: var(--color-brand-primary);
+}
+
+/* ── Divider between form and register link ─────────────────────────────── */
+.auth-divider {
+  height: 1px;
+  background: var(--color-neutral-300);
+  margin: var(--space-6) 0;
+}
+
 .forgot-link[aria-disabled='true'] {
   color: var(--color-neutral-500);
   text-decoration: none;
@@ -265,6 +343,14 @@
     padding: var(--space-6) var(--space-3);
   }
 
+  .public-center {
+    padding: var(--space-6) var(--space-3);
+  }
+
+  .auth-card {
+    padding: var(--space-6);
+  }
+
   .auth-panel {
     padding: var(--space-6);
   }
@@ -282,6 +368,14 @@
 @media (max-width: 480px) {
   .public-page {
     padding: var(--space-4) var(--space-2);
+  }
+
+  .public-center {
+    padding: var(--space-4) var(--space-2);
+  }
+
+  .auth-card {
+    padding: var(--space-4);
   }
 
   .auth-panel {

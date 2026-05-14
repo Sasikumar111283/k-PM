@@ -6,6 +6,7 @@ export interface UserLifecycleValues {
   lastName: string
   email: string
   role: AdminUserRole
+  password: string
 }
 
 export interface UserLifecycleFieldErrors {
@@ -13,6 +14,7 @@ export interface UserLifecycleFieldErrors {
   lastName?: string[]
   email?: string[]
   role?: string[]
+  password?: string[]
   general?: string[]
 }
 
@@ -53,6 +55,7 @@ export default function UserLifecycleForm({
   const lastNameError = firstError(errors.lastName)
   const emailError = firstError(errors.email)
   const roleError = firstError(errors.role)
+  const passwordError = firstError(errors.password)
 
   const roleOptions: Array<AdminCreateUserRole | AdminUserRole> =
     mode === 'create' ? ['Patient', 'Staff'] : ['Patient', 'Staff', 'Admin']
@@ -124,6 +127,31 @@ export default function UserLifecycleForm({
             </p>
           )}
         </div>
+
+        {mode === 'create' && (
+          <div className="admin-form-group">
+            <label htmlFor="admin-user-password">
+              Password <span className="admin-field-optional">(optional — leave blank to auto-generate)</span>
+            </label>
+            <input
+              id="admin-user-password"
+              type="password"
+              autoComplete="new-password"
+              value={values.password}
+              onChange={(event) => onFieldChange('password', event.target.value)}
+              className={passwordError ? 'field-invalid' : undefined}
+              aria-invalid={Boolean(passwordError)}
+              aria-describedby={passwordError ? 'admin-user-password-error' : undefined}
+              placeholder="Min. 8 characters"
+              disabled={isSubmitting}
+            />
+            {passwordError && (
+              <p id="admin-user-password-error" className="admin-field-error" role="alert">
+                {passwordError}
+              </p>
+            )}
+          </div>
+        )}
       </section>
 
       <section className="admin-form-card" aria-labelledby="admin-user-access-heading">

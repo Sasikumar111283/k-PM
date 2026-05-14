@@ -56,6 +56,10 @@ function getClientValidationErrors(
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
       errors.email = ['A valid email address is required.']
     }
+
+    if (values.password && values.password.length < 8) {
+      errors.password = ['Password must be at least 8 characters.']
+    }
   }
 
   if (!values.role) {
@@ -65,7 +69,7 @@ function getClientValidationErrors(
   return errors
 }
 
-function mapAdminValidationErrors(errors: unknown): UserLifecycleFieldErrors {
+  function mapAdminValidationErrors(errors: unknown): UserLifecycleFieldErrors {
   const mapped = mapValidationErrors(errors)
 
   return {
@@ -73,6 +77,7 @@ function mapAdminValidationErrors(errors: unknown): UserLifecycleFieldErrors {
     lastName: mapped.lastname,
     email: mapped.email,
     role: mapped.role,
+    password: mapped.password,
     general: mapped.general,
   }
 }
@@ -89,6 +94,7 @@ export default function UserAccountPage() {
     lastName: '',
     email: '',
     role: 'Staff',
+    password: '',
   })
   const [activeUser, setActiveUser] = useState<AdminUserListItem | null>(null)
   const [fieldErrors, setFieldErrors] = useState<UserLifecycleFieldErrors>({})
@@ -158,6 +164,7 @@ export default function UserAccountPage() {
         lastName: split.lastName,
         email: selected.email,
         role: selected.role,
+        password: '',
       })
       setGlobalError(null)
       setIsLoading(false)
@@ -199,6 +206,7 @@ export default function UserAccountPage() {
         lastName: values.lastName.trim(),
         email: values.email.trim(),
         role: values.role as AdminCreateUserRole,
+        password: values.password.trim() || undefined,
       })
 
       setIsSubmitting(false)

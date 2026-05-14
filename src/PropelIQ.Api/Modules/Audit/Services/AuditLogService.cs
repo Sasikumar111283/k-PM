@@ -1,4 +1,6 @@
+using Microsoft.EntityFrameworkCore;
 using PropelIQ.Api.Infrastructure.Data;
+using PropelIQ.Api.Modules.Audit.Models;
 using PropelIQ.Api.Modules.UserManagement.Entities;
 using PropelIQ.Api.Modules.UserManagement.Enums;
 using System.Text.Json;
@@ -71,6 +73,20 @@ public interface IAuditLogService
     /// Failures are logged structured and propagated to middleware/caller.
     /// </summary>
     Task SaveChangesAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Returns a paginated, filtered list of audit log entries for admin review.
+    /// Implements FR-043 (audit log viewer) and FR-044 (audit log filtering).
+    /// </summary>
+    Task<AuditLogPagedResponse> QueryAsync(
+        int page,
+        int pageSize,
+        DateTime? fromUtc,
+        DateTime? toUtc,
+        string? actorRole,
+        string? action,
+        string? entityId,
+        CancellationToken cancellationToken = default);
 }
 
 public sealed class AuditLogService : IAuditLogService
@@ -257,5 +273,56 @@ public sealed class AuditLogService : IAuditLogService
             throw new InvalidOperationException(
                 "Failed to persist audit logs. Audit infrastructure failure detected.", ex);
         }
+    }
+
+    public async Task<AuditLogPagedResponse> QueryAsync(
+        int page,
+        int pageSize,
+        DateTime? fromUtc,
+        DateTime? toUtc,
+        string? actorRole,
+        string? action,
+        string? entityId,
+        CancellationToken cancellationToken = default)
+    {
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 1, 100);
+
+        var query = _dbContext.AuditLogs.AsNoTracking();
+
+        if (fromUtc.HasValue)
+            query = query.Where(a => a.Timestamp >= fromUtc.Value);
+
+        if (toUtc.HasValue)
+            query = query.Where(a => a.Timestamp <= toUtc.Value);
+
+        if (!string.IsNullOrWhiteSpace(actorRole))
+            query = query.Where(a => a.ActorRole == actorRole);
+
+        if (!string.IsNullOrWhiteSpace(action) && Enum.TryParse<AuditAction>(action, ignoreCase: true, out var parsedAction))
+            query = query.Where(a => a.Action == parsedAction);
+
+        if (!string.IsNullOrWhiteSpace(entityId))
+            query = query.Where(a => a.EntityId == entityId);
+
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        var items = await query
+            .OrderByDescending(a => a.Timestamp)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(a => new AuditLogItemResponse(
+                a.AuditId,
+                a.ActorUserId,
+                a.ActorRole,
+                a.Action.ToString(),
+                a.EntityType,
+                a.EntityId,
+                a.Timestamp,
+                a.SourceIPAddress,
+                a.AdditionalContext))
+            .ToListAsync(cancellationToken);
+
+        return new AuditLogPagedResponse(items, totalCount, page, pageSize);
     }
 }
