@@ -12,10 +12,21 @@ export function useFileDownload() {
     const link = document.createElement('a')
     link.href = objectUrl
     link.download = fileName
+    link.style.display = 'none'
     document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
 
-    URL.revokeObjectURL(objectUrl)
+    try {
+      link.click()
+    } catch {
+      // Fallback for restrictive browser environments.
+      window.open(objectUrl, '_blank', 'noopener,noreferrer')
+    } finally {
+      document.body.removeChild(link)
+    }
+
+    // Delay cleanup to avoid revoking before the browser starts the download.
+    window.setTimeout(() => {
+      URL.revokeObjectURL(objectUrl)
+    }, 3000)
   }, [])
 }

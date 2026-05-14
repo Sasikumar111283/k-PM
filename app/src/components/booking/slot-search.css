@@ -1082,6 +1082,11 @@
   align-self: flex-start;
 }
 
+.booking-pdf-download-button {
+  margin-top: 0;
+  margin-left: auto;
+}
+
 .calendar-sync-skeleton {
   border: 1px dashed var(--color-neutral-300);
   border-radius: 0.6rem;
@@ -1128,6 +1133,7 @@
   display: flex;
   align-items: center;
   gap: 0.45rem;
+  justify-content: space-between;
 }
 
 .insurance-result-pill {
@@ -1159,6 +1165,30 @@
   margin: 0;
   color: var(--color-neutral-700);
   font-size: 0.85rem;
+}
+
+.insurance-inline-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.12rem 0.5rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  background: var(--color-semantic-success-bg);
+  color: var(--color-success-700);
+  border: 1px solid var(--color-semantic-success);
+}
+
+.booking-status-chip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.12rem 0.55rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  background: rgba(30, 58, 95, 0.08);
+  color: var(--color-brand-primary);
+  border: 1px solid rgba(30, 58, 95, 0.16);
 }
 
 .appointment-detail-page {

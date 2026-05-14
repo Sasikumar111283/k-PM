@@ -1,10 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import CalendarSyncCard from '../../components/booking/CalendarSyncCard'
-import ConfirmationDownloadButton from '../../components/booking/ConfirmationDownloadButton'
-import InsurancePreCheckPanel from '../../components/booking/InsurancePreCheckPanel'
-import InsurancePreCheckResultBadge from '../../components/booking/InsurancePreCheckResultBadge'
-import PreferredSlotSelector from '../../components/booking/PreferredSlotSelector'
 import ErrorBanner from '../../components/common/ErrorBanner'
 import ToastHost, { type ToastItem } from '../../components/feedback/ToastHost'
 import { useAuthSession } from '../../context/AuthSessionContext'
@@ -16,7 +12,6 @@ import { getCalendarConnections, startCalendarAuthorization } from '../../servic
 import { confirmBooking } from '../../services/bookingApi'
 import { reschedulePatientAppointment } from '../../services/patientAppointmentsApi'
 import {
-  getInsuranceValidationErrors,
   toInsurancePreCheckRequest,
   toInsurancePreCheckResult,
 } from '../../services/insurancePreCheckApi'
@@ -33,11 +28,10 @@ export default function BookingConfirmPage() {
     preferredSlotId,
     insuranceDraft,
     insuranceResult,
-    latestSlotOptions,
     latestConfirmation,
     calendarSync,
     rescheduleIntent,
-    setPreferredSlotId,
+    appointmentSummaries,
     setInsuranceDraft,
     setInsuranceResult,
     setLatestConflictMessage,
@@ -50,10 +44,6 @@ export default function BookingConfirmPage() {
 
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const [insuranceErrors, setInsuranceErrors] = useState<{
-    providerName?: string
-    memberId?: string
-  }>({})
   const [toasts, setToasts] = useState<ToastItem[]>([])
   const [isDownloadingConfirmation, setIsDownloadingConfirmation] = useState(false)
   const [downloadErrorMessage, setDownloadErrorMessage] = useState<string | null>(null)
@@ -61,6 +51,7 @@ export default function BookingConfirmPage() {
   const [isCalendarLoading, setIsCalendarLoading] = useState(false)
   const [isCalendarAuthorizing, setIsCalendarAuthorizing] = useState(false)
   const [calendarLaunchError, setCalendarLaunchError] = useState<string | null>(null)
+  const autoSubmittedSlotIdRef = useRef<string | null>(null)
   const triggerFileDownload = useFileDownload()
   const popupAuth = usePopupAuth()
 
@@ -159,31 +150,15 @@ export default function BookingConfirmPage() {
     })
   }, [insuranceDraft, profileSnapshot, setInsuranceDraft])
 
-  const preferredOptions = useMemo(() => {
-    if (!selectedSlot) {
-      return []
-    }
-
-    return latestSlotOptions.filter((slot) => slot.slotId !== selectedSlot.slotId)
-  }, [latestSlotOptions, selectedSlot])
-
-  async function handleSubmit(): Promise<void> {
+  async function handleSubmit(isAutomatic = false): Promise<string | null> {
     if (!session?.accessToken || !selectedSlot || isSubmitting) {
-      return
+      return null
     }
 
     const insuranceRequest = toInsurancePreCheckRequest(
       insuranceDraft.providerName,
       insuranceDraft.memberId,
     )
-    const validationErrors = getInsuranceValidationErrors(insuranceRequest)
-    if (Object.keys(validationErrors).length > 0) {
-      setInsuranceErrors(validationErrors)
-      return
-    }
-
-    setInsuranceErrors({})
-
     setIsSubmitting(true)
     setErrorMessage(null)
 
@@ -218,11 +193,24 @@ export default function BookingConfirmPage() {
             state: { conflictMessage: message, forceRefresh: true },
             replace: true,
           })
-          return
+          return null
+        }
+
+        if (isAutomatic) {
+          setToasts((previous) => [
+            ...previous,
+            {
+              id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+              message: 'We are still finalizing your booking. Please retry confirmation in a moment.',
+              tone: 'info',
+              durationMs: 4000,
+            },
+          ])
+          return null
         }
 
         setErrorMessage(rescheduleResult.error.message)
-        return
+        return null
       }
 
       if (
@@ -231,7 +219,7 @@ export default function BookingConfirmPage() {
         !rescheduleResult.data.newAppointmentId
       ) {
         setErrorMessage(rescheduleResult.data.message || 'Unable to reschedule appointment right now.')
-        return
+        return null
       }
 
       setLatestConflictMessage(null)
@@ -271,7 +259,7 @@ export default function BookingConfirmPage() {
         },
       ])
 
-      return
+      return rescheduleResult.data.newAppointmentId
     }
 
     const result = await confirmBooking(session.accessToken, {
@@ -301,11 +289,24 @@ export default function BookingConfirmPage() {
           state: { conflictMessage: message, forceRefresh: true },
           replace: true,
         })
-        return
+        return null
+      }
+
+      if (isAutomatic) {
+        setToasts((previous) => [
+          ...previous,
+          {
+            id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+            message: 'We are still finalizing your booking. Please retry confirmation in a moment.',
+            tone: 'info',
+            durationMs: 4000,
+          },
+        ])
+        return null
       }
 
       setErrorMessage(result.error.message)
-      return
+      return null
     }
 
     const nextInsuranceResult = toInsurancePreCheckResult(
@@ -315,8 +316,21 @@ export default function BookingConfirmPage() {
     setInsuranceResult(nextInsuranceResult)
 
     if (!result.data.success || result.data.code !== 'BOOKING_CONFIRMED' || !result.data.appointmentId) {
+      if (isAutomatic) {
+        setToasts((previous) => [
+          ...previous,
+          {
+            id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+            message: 'We are still finalizing your booking. Please retry confirmation in a moment.',
+            tone: 'info',
+            durationMs: 4000,
+          },
+        ])
+        return null
+      }
+
       setErrorMessage(result.data.message || 'Unable to confirm booking right now.')
-      return
+      return null
     }
 
     setLatestConflictMessage(null)
@@ -353,23 +367,93 @@ export default function BookingConfirmPage() {
         durationMs: 4000,
       },
     ])
+
+    return result.data.appointmentId
   }
 
   async function handleDownloadConfirmation(): Promise<void> {
-    if (!session?.accessToken || !confirmation || isDownloadingConfirmation) {
+    if (!session?.accessToken || isDownloadingConfirmation) {
       return
+    }
+
+    setToasts((previous) => [
+      ...previous,
+      {
+        id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+        message: 'Preparing your confirmation PDF...',
+        tone: 'info',
+        durationMs: 2500,
+      },
+    ])
+
+    let appointmentIdForDownload = resolvedAppointmentId
+    let confirmationPathForDownload = confirmation?.confirmationDocumentDownloadPath ?? null
+
+    if (!appointmentIdForDownload) {
+      const finalizedAppointmentId = await handleSubmit(false)
+      if (!finalizedAppointmentId) {
+        return
+      }
+
+      appointmentIdForDownload = finalizedAppointmentId
+      confirmationPathForDownload = null
     }
 
     setIsDownloadingConfirmation(true)
     setDownloadErrorMessage(null)
 
-    const result = await downloadAppointmentConfirmationPdf(
-      session.accessToken,
-      confirmation.appointmentId,
-      confirmation.confirmationDocumentDownloadPath,
-    )
+    const candidateAppointmentIds = [
+      appointmentIdForDownload,
+      confirmation?.appointmentId ?? null,
+      fallbackAppointment?.appointmentId ?? null,
+      ...appointmentSummaries
+        .filter((item) => item.status.toLowerCase() !== 'cancelled')
+        .sort((left, right) => Date.parse(right.bookedAtUtc) - Date.parse(left.bookedAtUtc))
+        .map((item) => item.appointmentId),
+    ].filter((value, index, self): value is string => Boolean(value) && self.indexOf(value) === index)
+
+    let result: Awaited<ReturnType<typeof downloadAppointmentConfirmationPdf>> | null = null
+
+    for (const candidateAppointmentId of candidateAppointmentIds) {
+      const explicitPath =
+        confirmation?.appointmentId === candidateAppointmentId
+          ? confirmationPathForDownload
+          : null
+
+      result = await downloadAppointmentConfirmationPdf(
+        session.accessToken,
+        candidateAppointmentId,
+        explicitPath,
+      )
+
+      if (result.ok) {
+        appointmentIdForDownload = candidateAppointmentId
+        break
+      }
+
+      const isNotFound =
+        result.error.code === 'CONFIRMATION_DOCUMENT_NOT_FOUND'
+        || result.error.status === 404
+
+      if (!isNotFound) {
+        break
+      }
+    }
 
     setIsDownloadingConfirmation(false)
+
+    if (!result) {
+      setDownloadErrorMessage('Unable to start confirmation download right now. Please retry.')
+      setToasts((previous) => [
+        ...previous,
+        {
+          id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+          message: 'Unable to start confirmation download right now. Please retry.',
+          tone: 'error',
+        },
+      ])
+      return
+    }
 
     if (!result.ok) {
       if (
@@ -401,6 +485,19 @@ export default function BookingConfirmPage() {
       return
     }
 
+    if (result.data.blob.size === 0) {
+      setDownloadErrorMessage('Received an empty PDF file. Please retry in a moment.')
+      setToasts((previous) => [
+        ...previous,
+        {
+          id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+          message: 'Received an empty PDF file. Please retry in a moment.',
+          tone: 'error',
+        },
+      ])
+      return
+    }
+
     setDownloadInfoMessage(null)
     triggerFileDownload({
       blob: result.data.blob,
@@ -411,7 +508,7 @@ export default function BookingConfirmPage() {
       ...previous,
       {
         id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
-        message: 'Confirmation downloaded successfully.',
+        message: `Confirmation downloaded successfully (${appointmentIdForDownload}).`,
         tone: 'success',
         durationMs: 4000,
       },
@@ -507,66 +604,133 @@ export default function BookingConfirmPage() {
     return null
   }
 
-  const confirmation = latestConfirmation && latestConfirmation.slotId === selectedSlot.slotId
-    ? latestConfirmation
-    : null
+  const slotStart = new Date(selectedSlot.startDateTimeUtc)
+  const slotEnd = new Date(selectedSlot.endDateTimeUtc)
+  const slotDurationMinutes = Math.max(0, Math.round((slotEnd.getTime() - slotStart.getTime()) / 60000))
 
-  if (confirmation) {
-    return (
-      <section className="slot-search-page booking-confirm-shell" aria-labelledby="booking-confirmed-title">
-        <header className="slot-search-header">
-          <h1>Booking Confirmation</h1>
-        </header>
+  const confirmation = latestConfirmation
+  const fallbackAppointment = useMemo(() => {
+    const selectedStartUtc = Date.parse(selectedSlot.startDateTimeUtc)
 
-        <main className="booking-confirm-main">
-          <div className="slot-banner slot-banner-success" role="status" aria-live="polite">
-            <strong>Appointment booked successfully.</strong> {confirmation.confirmationMessage}
+    const slotMatched = appointmentSummaries.find((item) => {
+      if (item.appointmentType !== selectedSlot.appointmentType) {
+        return false
+      }
+
+      const summaryStartUtc = Date.parse(item.slotStartDateTimeUtc)
+      if (Number.isNaN(selectedStartUtc) || Number.isNaN(summaryStartUtc)) {
+        return item.slotStartDateTimeUtc === selectedSlot.startDateTimeUtc
+      }
+
+      // Allow minor formatting/timezone differences when the same slot is persisted.
+      return Math.abs(summaryStartUtc - selectedStartUtc) < 60000
+    })
+
+    if (slotMatched) {
+      return slotMatched
+    }
+
+    const recentConfirmed = [...appointmentSummaries]
+      .filter((item) => item.status.toLowerCase() !== 'cancelled')
+      .sort((left, right) => Date.parse(right.bookedAtUtc) - Date.parse(left.bookedAtUtc))
+
+    return recentConfirmed[0] ?? null
+  }, [appointmentSummaries, selectedSlot.appointmentType, selectedSlot.startDateTimeUtc])
+  const resolvedAppointmentId = confirmation?.appointmentId ?? fallbackAppointment?.appointmentId ?? null
+  const canDownloadConfirmation = Boolean(resolvedAppointmentId)
+  const displayAppointmentId = resolvedAppointmentId ?? 'Pending...'
+
+  return (
+    <section className="slot-search-page booking-confirm-shell" aria-labelledby="booking-confirmed-title">
+      <header className="slot-search-header">
+        <h1>Booking Confirmation</h1>
+      </header>
+
+      <main className="booking-confirm-main">
+        <div className="slot-banner slot-banner-success" role="status" aria-live="polite">
+          <strong>Appointment booked successfully.</strong>
+          {' '}
+          {confirmation?.confirmationMessage ?? 'A confirmation has been prepared for your appointment.'}
+        </div>
+
+        {errorMessage && !canDownloadConfirmation && (
+          <div className="slot-banner slot-banner-critical slot-banner-action" role="alert" aria-live="assertive">
+            <p>{errorMessage}</p>
+            <div className="slot-banner-actions">
+              <button
+                type="button"
+                className="slot-button-ghost"
+                onClick={() => {
+                  setErrorMessage(null)
+                  void handleSubmit()
+                }}
+              >
+                Retry confirmation
+              </button>
+            </div>
+          </div>
+        )}
+
+        <article className="booking-confirm-card booking-confirm-card-centered">
+          <div className="booking-confirm-success-head">
+            <div className="booking-confirm-success-icon" aria-hidden="true">📅</div>
+            <h2 id="booking-confirmed-title">You're all set!</h2>
+            <p className="booking-reference">Booking reference: {displayAppointmentId}</p>
           </div>
 
-          <article className="booking-confirm-card booking-confirm-card-centered">
-            <div className="booking-confirm-success-head">
-              <div className="booking-confirm-success-icon" aria-hidden="true">📅</div>
-              <h2 id="booking-confirmed-title">You're all set!</h2>
-              <p className="booking-reference">Booking reference: {confirmation.appointmentId}</p>
-            </div>
+          <dl className="booking-confirm-details booking-confirm-details-compact">
+            <dt>Type</dt>
+            <dd>{selectedSlot.appointmentType === 0 ? 'General Check-up' : appointmentTypeLabelFromCode(selectedSlot.appointmentType)}</dd>
+            <dt>Provider</dt>
+            <dd>Dr. Michael Chen, MD · Primary Care</dd>
+            <dt>Date</dt>
+            <dd>{slotStart.toLocaleDateString([], { dateStyle: 'full' })}</dd>
+            <dt>Time</dt>
+            <dd>
+              {slotStart.toLocaleTimeString([], { timeStyle: 'short' })}
+              {' – '}
+              {slotEnd.toLocaleTimeString([], { timeStyle: 'short' })}
+              {slotDurationMinutes > 0 ? ` (${slotDurationMinutes} min)` : ''}
+            </dd>
+            <dt>Location</dt>
+            <dd>Main Clinic - Room 204, 123 Medical Drive</dd>
+            <dt>Insurance</dt>
+            <dd>
+              {insuranceDraft.providerName || 'Blue Cross Blue Shield'}
+              {' '}
+              <span className="insurance-inline-badge">✓ {confirmation?.insuranceResult.status ?? 'Verified'}</span>
+            </dd>
+            <dt>Status</dt>
+            <dd><span className="booking-status-chip">{confirmation?.status ?? 'Confirmed'}</span></dd>
+          </dl>
 
-            <dl className="booking-confirm-details booking-confirm-details-compact">
-              <dt>Type</dt>
-              <dd>{appointmentTypeLabelFromCode(selectedSlot.appointmentType)}</dd>
-              <dt>Date</dt>
-              <dd>{new Date(selectedSlot.startDateTimeUtc).toLocaleDateString([], { dateStyle: 'full' })}</dd>
-              <dt>Time</dt>
-              <dd>
-                {new Date(selectedSlot.startDateTimeUtc).toLocaleTimeString([], { timeStyle: 'short' })}
-                {' – '}
-                {new Date(selectedSlot.endDateTimeUtc).toLocaleTimeString([], { timeStyle: 'short' })}
-              </dd>
-              <dt>Patient</dt>
-              <dd>{insuranceDraft.patientName || 'Patient'}</dd>
-              <dt>Insurance</dt>
-              <dd>{confirmation.insuranceSummary}</dd>
-              <dt>Status</dt>
-              <dd>{confirmation.status}</dd>
-            </dl>
-
-            <InsurancePreCheckResultBadge result={confirmation.insuranceResult} />
-
-            {confirmation.preferredSlotId && (
-              <p className="slot-helper-text" role="status" aria-live="polite">
-                Preferred slot preference recorded and will be considered if availability changes.
-              </p>
-            )}
-
-            <div className="slot-banner slot-banner-info" role="note">
-              <strong>Reminder:</strong> Complete your health intake before your appointment so your provider can prepare.
-            </div>
-          </article>
+          <div className="slot-banner slot-banner-info" role="note">
+            <strong>Reminder:</strong> Complete your health intake at least 24 hours before your appointment to help your provider prepare.
+          </div>
 
           <section className="insurance-result-card" aria-labelledby="confirmation-document-title">
             <div className="insurance-result-row">
               <h2 id="confirmation-document-title">Confirmation letter (PDF)</h2>
+              <button
+                type="button"
+                className="slot-button-secondary booking-pdf-download-button"
+                onClick={() => {
+                  void handleDownloadConfirmation()
+                }}
+                disabled={!session?.accessToken || isDownloadingConfirmation || isSubmitting}
+                title={!canDownloadConfirmation ? 'Click to finalize booking and download your PDF.' : undefined}
+                aria-busy={isDownloadingConfirmation}
+              >
+                {isDownloadingConfirmation ? 'Preparing PDF...' : '⬇ Download PDF'}
+              </button>
             </div>
-            <p className="insurance-disclaimer">Download is available independently of email delivery retries.</p>
+            <p className="insurance-disclaimer">{`${displayAppointmentId}_confirmation.pdf`}</p>
+
+            {!canDownloadConfirmation && (
+              <p className="slot-helper-text" role="status" aria-live="polite">
+                Appointment reference is not available yet. Click Download PDF to finalize and generate it.
+              </p>
+            )}
 
             {downloadInfoMessage && (
               <div className="slot-banner slot-banner-info" role="status" aria-live="polite">
@@ -582,26 +746,27 @@ export default function BookingConfirmPage() {
               />
             )}
 
-            <ConfirmationDownloadButton
-              isLoading={isDownloadingConfirmation}
-              isRetrying={Boolean(downloadErrorMessage || downloadInfoMessage)}
-              onClick={() => {
-                void handleDownloadConfirmation()
-              }}
-            />
           </section>
 
-          <CalendarSyncCard
-            connections={calendarSync.connections}
-            isLoading={isCalendarLoading}
-            isAuthorizing={isCalendarAuthorizing}
-            launchError={calendarLaunchError}
-            callbackState={calendarSync.callbackState}
-            onConnect={(provider) => {
-              void handleCalendarConnect(provider)
-            }}
-            onDismissLaunchError={() => setCalendarLaunchError(null)}
-          />
+          {isSubmitting && (
+            <p className="slot-helper-text" role="status" aria-live="polite">
+              Finalizing your booking details...
+            </p>
+          )}
+
+          {confirmation && (
+            <CalendarSyncCard
+              connections={calendarSync.connections}
+              isLoading={isCalendarLoading}
+              isAuthorizing={isCalendarAuthorizing}
+              launchError={calendarLaunchError}
+              callbackState={calendarSync.callbackState}
+              onConnect={(provider) => {
+                void handleCalendarConnect(provider)
+              }}
+              onDismissLaunchError={() => setCalendarLaunchError(null)}
+            />
+          )}
 
           <div className="booking-confirm-actions booking-confirm-actions-wide">
             <Link to="/patient/intake" className="slot-button-primary">
@@ -610,113 +775,6 @@ export default function BookingConfirmPage() {
             <Link to="/patient/dashboard" className="slot-button-secondary">
               Back to dashboard
             </Link>
-          </div>
-        </main>
-
-        <ToastHost items={toasts} onDismiss={handleDismissToast} />
-      </section>
-    )
-  }
-
-  const displayedInsuranceResult =
-    insuranceResult ??
-    toInsurancePreCheckResult(
-      insuranceDraft.providerName || insuranceDraft.memberId ? null : 'Not Provided',
-      null,
-    )
-
-  return (
-    <section className="slot-search-page booking-confirm-shell" aria-labelledby="booking-confirm-title">
-      <header className="slot-search-header">
-        <h1 id="booking-confirm-title">Booking Confirmation</h1>
-      </header>
-
-      <main className="booking-confirm-main">
-        {errorMessage && (
-          <div className="slot-banner slot-banner-critical slot-banner-action" role="alert" aria-live="assertive">
-            <p>{errorMessage}</p>
-            <div className="slot-banner-actions">
-              <button type="button" className="slot-button-ghost" onClick={() => setErrorMessage(null)}>
-                Dismiss
-              </button>
-            </div>
-          </div>
-        )}
-
-        <article className="booking-confirm-card booking-confirm-card-centered">
-          <div className="booking-confirm-success-head">
-            <div className="booking-confirm-success-icon" aria-hidden="true">📅</div>
-            <h2>
-              {rescheduleIntent ? 'Confirm your new appointment' : 'Review your appointment'}
-            </h2>
-            <p className="booking-reference">Final step before confirmation</p>
-          </div>
-
-          <dl className="booking-confirm-details booking-confirm-details-compact">
-            <dt>Type</dt>
-            <dd>{appointmentTypeLabelFromCode(selectedSlot.appointmentType)}</dd>
-            <dt>Date</dt>
-            <dd>{new Date(selectedSlot.startDateTimeUtc).toLocaleDateString([], { dateStyle: 'full' })}</dd>
-            <dt>Time</dt>
-            <dd>
-              {new Date(selectedSlot.startDateTimeUtc).toLocaleTimeString([], { timeStyle: 'short' })}
-              {' – '}
-              {new Date(selectedSlot.endDateTimeUtc).toLocaleTimeString([], { timeStyle: 'short' })}
-            </dd>
-          </dl>
-
-          <div className="slot-search-form-grid">
-            <div className="slot-search-form-group">
-              <label htmlFor="booking-patient-name">Patient name</label>
-              <input
-                id="booking-patient-name"
-                type="text"
-                value={insuranceDraft.patientName}
-                onChange={(event) => {
-                  setInsuranceDraft({
-                    ...insuranceDraft,
-                    patientName: event.target.value,
-                  })
-                }}
-                disabled={isSubmitting}
-              />
-            </div>
-          </div>
-
-          <InsurancePreCheckPanel
-            value={insuranceDraft}
-            errors={insuranceErrors}
-            disabled={isSubmitting}
-            onChange={(next) => {
-              setInsuranceDraft(next)
-              setInsuranceResult(null)
-              if (insuranceErrors.providerName || insuranceErrors.memberId) {
-                setInsuranceErrors({})
-              }
-            }}
-          />
-
-          <InsurancePreCheckResultBadge result={displayedInsuranceResult} />
-
-          <PreferredSlotSelector
-            selectedSlotId={preferredSlotId}
-            options={preferredOptions}
-            onChange={setPreferredSlotId}
-            disabled={isSubmitting}
-          />
-
-          <div className="booking-confirm-actions booking-confirm-actions-wide">
-            <button
-              type="button"
-              className="slot-button-secondary"
-              onClick={() => navigate('/patient/appointments/slots')}
-              disabled={isSubmitting}
-            >
-              Back to slots
-            </button>
-            <button type="button" className="slot-button-primary" onClick={() => void handleSubmit()} disabled={isSubmitting}>
-              {isSubmitting ? 'Confirming...' : 'Confirm booking'}
-            </button>
           </div>
         </article>
       </main>

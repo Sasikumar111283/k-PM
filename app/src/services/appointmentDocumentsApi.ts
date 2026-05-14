@@ -2,6 +2,7 @@ import type {
   AppointmentConfirmationPdfDownloadResult,
   AppointmentDocumentsApiError,
 } from '../types/appointmentDocuments'
+import { notifyUnauthorized } from './httpClient'
 
 interface ErrorPayload {
   code?: string
@@ -75,6 +76,10 @@ export async function downloadAppointmentConfirmationPdf(
     })
 
     if (!response.ok) {
+      if (response.status === 401) {
+        notifyUnauthorized()
+      }
+
       const payload = await readJsonBody<ErrorPayload>(response)
       return {
         ok: false,

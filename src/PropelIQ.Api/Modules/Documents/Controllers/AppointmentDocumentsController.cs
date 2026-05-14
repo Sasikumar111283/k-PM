@@ -34,7 +34,7 @@ public sealed class AppointmentDocumentsController : ControllerBase
             return Unauthorized();
         }
 
-        var document = await _appointmentPdfService.GetForPatientAsync(
+        var document = await _appointmentPdfService.GetOrGenerateForPatientAsync(
             appointmentId,
             patientId,
             cancellationToken);
