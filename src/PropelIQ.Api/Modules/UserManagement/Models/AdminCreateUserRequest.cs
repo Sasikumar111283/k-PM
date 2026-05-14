@@ -20,4 +20,12 @@ public sealed record AdminCreateUserRequest
     [Required(ErrorMessage = "Role is required.")]
     [RegularExpression("^(Patient|Staff)$", ErrorMessage = "Role must be either Patient or Staff.")]
     public string Role { get; init; } = string.Empty;
+
+    /// <summary>
+    /// Optional initial password. When provided the user can sign in immediately
+    /// without waiting for an invitation email. Minimum 8 characters.
+    /// </summary>
+    [MinLength(8, ErrorMessage = "Password must be at least 8 characters.")]
+    [MaxLength(128, ErrorMessage = "Password must not exceed 128 characters.")]
+    public string? Password { get; init; }
 }

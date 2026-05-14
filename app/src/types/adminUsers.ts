@@ -14,6 +14,7 @@ export interface AdminCreateUserRequest {
   firstName: string
   lastName: string
   role: AdminCreateUserRole
+  password?: string
 }
 
 export interface AdminUpdateUserRoleRequest {

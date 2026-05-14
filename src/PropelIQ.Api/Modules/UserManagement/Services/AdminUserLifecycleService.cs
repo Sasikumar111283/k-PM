@@ -103,7 +103,7 @@ public sealed class AdminUserLifecycleService : IAdminUserLifecycleService
 
         var email = request.Email.Trim().ToLowerInvariant();
         var existing = await _userManager.FindByEmailAsync(email);
-        if (existing is not null)
+        if (existing is not null && existing.IsActive)
         {
             return new AdminCreateUserResult(
                 AdminLifecycleStatus.Conflict,
@@ -111,6 +111,11 @@ public sealed class AdminUserLifecycleService : IAdminUserLifecycleService
                 "An account with this email already exists.",
                 null,
                 false);
+        }
+
+        if (existing is not null && !existing.IsActive)
+        {
+            return await ReactivateDeactivatedUserAsync(existing, request, actorUserId, actorRole, sourceIp, cancellationToken);
         }
 
         var newUser = new AppUser
@@ -125,7 +130,9 @@ public sealed class AdminUserLifecycleService : IAdminUserLifecycleService
             CreatedAt = DateTime.UtcNow,
         };
 
-        var temporaryPassword = GenerateTemporaryPassword();
+        var temporaryPassword = string.IsNullOrWhiteSpace(request.Password)
+            ? GenerateTemporaryPassword()
+            : request.Password;
         var createResult = await _userManager.CreateAsync(newUser, temporaryPassword);
         if (!createResult.Succeeded)
         {
@@ -329,6 +336,95 @@ public sealed class AdminUserLifecycleService : IAdminUserLifecycleService
             .ToList();
     }
 
+    private async Task<AdminCreateUserResult> ReactivateDeactivatedUserAsync(
+        AppUser user,
+        AdminCreateUserRequest request,
+        string actorUserId,
+        string actorRole,
+        string? sourceIp,
+        CancellationToken cancellationToken)
+    {
+        user.FirstName = request.FirstName.Trim();
+        user.LastName = request.LastName.Trim();
+        user.IsActive = true;
+        user.EmailConfirmed = false;
+
+        var normalizedRole = NormalizeRole(request.Role.Trim());
+        user.Role = ParseRole(normalizedRole);
+
+        var currentRoles = await _userManager.GetRolesAsync(user);
+        var rolesToRemove = currentRoles.Where(r => KnownRoles.Contains(r, StringComparer.OrdinalIgnoreCase)).ToArray();
+        if (rolesToRemove.Length > 0)
+        {
+            var removeRoleResult = await _userManager.RemoveFromRolesAsync(user, rolesToRemove);
+            if (!removeRoleResult.Succeeded)
+            {
+                _logger.LogWarning(
+                    "Role removal failed during reactivation for user {UserId}. Errors: {Errors}",
+                    user.Id,
+                    string.Join("; ", removeRoleResult.Errors.Select(e => e.Description)));
+            }
+        }
+
+        var addRoleResult = await _userManager.AddToRoleAsync(user, normalizedRole);
+        if (!addRoleResult.Succeeded)
+        {
+            _logger.LogWarning(
+                "Role assignment failed during reactivation for user {UserId}. Errors: {Errors}",
+                user.Id,
+                string.Join("; ", addRoleResult.Errors.Select(e => e.Description)));
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.Password))
+        {
+            await _userManager.RemovePasswordAsync(user);
+            await _userManager.AddPasswordAsync(user, request.Password);
+        }
+        else
+        {
+            var tempPassword = GenerateTemporaryPassword();
+            await _userManager.RemovePasswordAsync(user);
+            await _userManager.AddPasswordAsync(user, tempPassword);
+        }
+
+        var updateResult = await _userManager.UpdateAsync(user);
+        if (!updateResult.Succeeded)
+        {
+            _logger.LogWarning(
+                "Reactivation update failed for user {UserId}. Errors: {Errors}",
+                user.Id,
+                string.Join("; ", updateResult.Errors.Select(e => e.Description)));
+
+            return new AdminCreateUserResult(
+                AdminLifecycleStatus.Error,
+                "REACTIVATION_FAILED",
+                "Unable to reactivate user account.",
+                null,
+                false);
+        }
+
+        var invitationDispatched = await TrySendInvitationAsync(user, cancellationToken);
+
+        await WriteAuditSafeAsync(
+            actorUserId,
+            actorRole,
+            AuditAction.Update,
+            "AppUser",
+            user.Id,
+            sourceIp,
+            $"USER_REACTIVATED;ROLE={normalizedRole};INVITATION_DISPATCHED={invitationDispatched}",
+            cancellationToken);
+
+        return new AdminCreateUserResult(
+            AdminLifecycleStatus.Success,
+            "USER_REACTIVATED",
+            invitationDispatched
+                ? "User account reactivated and invitation dispatched."
+                : "User account reactivated but invitation dispatch failed.",
+            user.Id,
+            invitationDispatched);
+    }
+
     private async Task<bool> TrySendInvitationAsync(AppUser user, CancellationToken cancellationToken)
     {
         try
@@ -339,11 +435,17 @@ public sealed class AdminUserLifecycleService : IAdminUserLifecycleService
             var verificationLink = $"{baseUrl}/verify-email?userId={Uri.EscapeDataString(user.Id)}&token={encodedToken}";
 
             var htmlBody = $"""
-                <html><body>
+                <html><body style="font-family:Arial,sans-serif;color:#1a1a1a;">
                 <p>Hello {System.Net.WebUtility.HtmlEncode(user.FirstName)},</p>
                 <p>Your PropelIQ account has been created by an administrator.</p>
                 <p>Please verify your email to activate sign-in access:</p>
-                <p><a href=\"{System.Net.WebUtility.HtmlEncode(verificationLink)}\">Verify account</a></p>
+                <p style="text-align:center;margin:24px 0;">
+                  <a href="{System.Net.WebUtility.HtmlEncode(verificationLink)}"
+                     style="display:inline-block;padding:12px 28px;background-color:#0F5BE8;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:600;font-size:15px;">
+                    Verify account
+                  </a>
+                </p>
+                <p style="font-size:12px;color:#6b7280;">If the button above does not work, copy and paste this link into your browser:<br/>{System.Net.WebUtility.HtmlEncode(verificationLink)}</p>
                 </body></html>
                 """;
 

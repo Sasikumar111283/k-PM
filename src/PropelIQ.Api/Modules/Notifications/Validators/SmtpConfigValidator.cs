@@ -15,6 +15,17 @@ public static class SmtpConfigValidator
         "Notifications:Smtp:FromAddress"
     ];
 
+    // Values that indicate unconfigured placeholders — treated as missing.
+    private static readonly string[] PlaceholderPatterns =
+    [
+        "PLACEHOLDER",
+        "placeholder",
+        "your-",
+        "YOUR_",
+        "changeme",
+        "CHANGEME",
+    ];
+
     public static bool Validate(IConfiguration config, ILogger logger)
     {
         var missing = RequiredKeys
@@ -26,6 +37,23 @@ public static class SmtpConfigValidator
             logger.LogError(
                 "SMTP configuration is incomplete. Missing keys: {Keys}. Email dispatch is disabled.",
                 string.Join(", ", missing));
+            return false;
+        }
+
+        var placeholders = RequiredKeys
+            .Where(key =>
+            {
+                var value = config[key]!;
+                return PlaceholderPatterns.Any(p => value.Contains(p, StringComparison.OrdinalIgnoreCase));
+            })
+            .ToList();
+
+        if (placeholders.Count > 0)
+        {
+            logger.LogWarning(
+                "SMTP configuration contains placeholder values in: {Keys}. " +
+                "Set real credentials in appsettings.Development.json. Email dispatch is disabled.",
+                string.Join(", ", placeholders));
             return false;
         }
 
