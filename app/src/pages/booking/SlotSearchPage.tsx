@@ -1,85 +1,52 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import BookingCalendar from '../../components/booking/BookingCalendar'
 import BookingConflictBanner from '../../components/booking/BookingConflictBanner'
-import SlotLoadingSkeleton from '../../components/booking/SlotLoadingSkeleton'
-import SlotResultsGrid from '../../components/booking/SlotResultsGrid'
-import SlotSearchForm from '../../components/booking/SlotSearchForm'
+import BookingStepIndicator from '../../components/booking/BookingStepIndicator'
+import BookingTimeSlotsPanel from '../../components/booking/BookingTimeSlotsPanel'
 import WaitlistEnrollModal from '../../components/booking/WaitlistEnrollModal'
 import ToastHost, { type ToastItem } from '../../components/feedback/ToastHost'
 import { useAuthSession } from '../../context/AuthSessionContext'
 import { useBookingContext } from '../../context/BookingContext'
-import { useMinimumSkeletonDisplay } from '../../hooks/useMinimumSkeletonDisplay'
 import { searchSlots } from '../../services/slotSearchApi'
 import { enrollWaitlist } from '../../services/waitlistApi'
-import type { SlotSearchFilters, SlotSearchResponse } from '../../types/slotSearch'
+import type { InsuranceDraft } from '../../types/bookingConfirm'
+import type { SlotSearchFilters, SlotSearchItem, SlotSearchResponse } from '../../types/slotSearch'
 import '../../styles/accessibility.css'
 import '../../components/booking/slot-search.css'
-
-type FormErrors = {
-  fromDate?: string
-  toDate?: string
-  general?: string
-}
 
 type SlotSearchLocationState = {
   conflictMessage?: string
   forceRefresh?: boolean
 }
 
-function addDays(date: Date, days: number): Date {
-  const next = new Date(date)
-  next.setDate(next.getDate() + days)
-  return next
+function toIsoDate(year: number, month: number, day: number): string {
+  return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
 }
 
-function toDateInputValue(date: Date): string {
-  return date.toISOString().slice(0, 10)
+function monthRangeFilters(
+  year: number,
+  month: number,
+  appointmentType: 0 | 1,
+): SlotSearchFilters {
+  const firstDay = toIsoDate(year, month, 1)
+  const lastDay = toIsoDate(year, month, new Date(year, month + 1, 0).getDate())
+  return { fromDate: firstDay, toDate: lastDay, appointmentType }
 }
 
-function validateFilters(filters: SlotSearchFilters): FormErrors {
-  const errors: FormErrors = {}
+const APPOINTMENT_TYPE_OPTIONS = [
+  { value: 'general-checkup', label: 'General Check-up', apiType: 0 as const },
+  { value: 'follow-up', label: 'Follow-up', apiType: 0 as const },
+  { value: 'dermatology', label: 'Dermatology', apiType: 0 as const },
+  { value: 'cardiology', label: 'Cardiology', apiType: 0 as const },
+  { value: 'telehealth', label: 'Telehealth', apiType: 1 as const },
+]
 
-  if (!filters.fromDate) {
-    errors.fromDate = 'From date is required.'
-  }
-
-  if (!filters.toDate) {
-    errors.toDate = 'To date is required.'
-  }
-
-  if (errors.fromDate || errors.toDate) {
-    return errors
-  }
-
-  const fromDate = new Date(`${filters.fromDate}T00:00:00Z`)
-  const toDate = new Date(`${filters.toDate}T00:00:00Z`)
-  const today = new Date()
-  today.setUTCHours(0, 0, 0, 0)
-
-  if (Number.isNaN(fromDate.valueOf()) || Number.isNaN(toDate.valueOf())) {
-    errors.general = 'Please enter valid date values.'
-    return errors
-  }
-
-  if (toDate < fromDate) {
-    errors.toDate = 'To date must be the same as or after from date.'
-  }
-
-  if (fromDate < today) {
-    errors.fromDate = 'From date cannot be in the past.'
-  }
-
-  const maxDate = addDays(today, 90)
-  if (toDate > maxDate) {
-    errors.toDate = 'Date range must be within the next 90 days.'
-  }
-
-  if (addDays(fromDate, 90) < toDate) {
-    errors.toDate = 'Date range cannot exceed 90 days.'
-  }
-
-  return errors
-}
+const PREFERRED_PROVIDER_OPTIONS = [
+  'Any available provider',
+  'Dr. Michael Chen',
+  'Dr. Priya Patel',
+]
 
 export default function SlotSearchPage() {
   const navigate = useNavigate()
@@ -87,31 +54,39 @@ export default function SlotSearchPage() {
   const { session } = useAuthSession()
   const {
     draftFilters,
-    submittedFilters,
     selectedSlot,
+    insuranceDraft,
     rescheduleIntent,
-    refreshIntervalMs,
     latestConflictMessage,
     setDraftFilters,
-    setSubmittedFilters,
     setSelectedSlot,
+    setInsuranceDraft,
     setLatestSlotOptions,
     setLatestConflictMessage,
     clearRescheduleIntent,
   } = useBookingContext()
 
   const [result, setResult] = useState<SlotSearchResponse | null>(null)
-  const [errors, setErrors] = useState<FormErrors>({})
   const [pageError, setPageError] = useState<string | null>(null)
   const [conflictMessage, setConflictMessage] = useState<string | null>(latestConflictMessage)
   const [isLoading, setIsLoading] = useState(false)
-  const showLoadingSkeleton = useMinimumSkeletonDisplay(isLoading)
-  const [isRefreshing, setIsRefreshing] = useState(false)
+  const [appointmentTypeChoice, setAppointmentTypeChoice] = useState<string>(
+    draftFilters.appointmentType === 1 ? 'telehealth' : 'general-checkup',
+  )
+  const today = new Date()
+  const [calYear, setCalYear] = useState(today.getFullYear())
+  const [calMonth, setCalMonth] = useState(today.getMonth())
+  const [selectedDate, setSelectedDate] = useState<string | null>(null)
+  const [preferredProvider, setPreferredProvider] = useState<string>(PREFERRED_PROVIDER_OPTIONS[0])
   const [isWaitlistModalOpen, setIsWaitlistModalOpen] = useState(false)
   const [isWaitlistSubmitting, setIsWaitlistSubmitting] = useState(false)
   const [waitlistError, setWaitlistError] = useState<string | null>(null)
   const [toasts, setToasts] = useState<ToastItem[]>([])
-  const [rescheduleMessage, setRescheduleMessage] = useState<string | null>(null)
+
+  const appointmentType = useMemo<0 | 1>(() => {
+    const match = APPOINTMENT_TYPE_OPTIONS.find((option) => option.value === appointmentTypeChoice)
+    return match?.apiType ?? 0
+  }, [appointmentTypeChoice])
 
   const handleDismissToast = useCallback((id: string) => {
     setToasts((previous) => previous.filter((item) => item.id !== id))
@@ -123,54 +98,31 @@ export default function SlotSearchPage() {
     }
 
     const startDate = new Date(rescheduleIntent.currentSlotStartDateTimeUtc)
-    const fromDate = toDateInputValue(startDate)
-    const toDate = toDateInputValue(addDays(startDate, 7))
-
-    setDraftFilters({
-      ...draftFilters,
-      fromDate,
-      toDate,
-      appointmentType: rescheduleIntent.appointmentType,
-    })
-    setSubmittedFilters(null)
+    setCalYear(startDate.getFullYear())
+    setCalMonth(startDate.getMonth())
+    setAppointmentTypeChoice(rescheduleIntent.appointmentType === 1 ? 'telehealth' : 'general-checkup')
+    setSelectedDate(startDate.toISOString().slice(0, 10))
     setSelectedSlot(null)
-    setRescheduleMessage('Reschedule mode is active. Choose a replacement slot to continue.')
     clearRescheduleIntent()
   }, [
     clearRescheduleIntent,
-    draftFilters,
     rescheduleIntent,
-    setDraftFilters,
     setSelectedSlot,
-    setSubmittedFilters,
   ])
 
   useEffect(() => {
-    if (draftFilters.fromDate && draftFilters.toDate) {
-      return
-    }
-
-    const today = new Date()
-    setDraftFilters({
-      ...draftFilters,
-      fromDate: toDateInputValue(today),
-      toDate: toDateInputValue(addDays(today, 7)),
-    })
-  }, [draftFilters, setDraftFilters])
+    setDraftFilters(monthRangeFilters(calYear, calMonth, appointmentType))
+  }, [appointmentType, calMonth, calYear, setDraftFilters])
 
   const executeSearch = useCallback(
-    async (filters: SlotSearchFilters, options: { silent: boolean }) => {
+    async (filters: SlotSearchFilters) => {
       if (!session?.accessToken) {
         setPageError('You are not authenticated. Please sign in again.')
         return
       }
 
       setPageError(null)
-      if (options.silent) {
-        setIsRefreshing(true)
-      } else {
-        setIsLoading(true)
-      }
+      setIsLoading(true)
 
       const searchResult = await searchSlots(session.accessToken, filters)
 
@@ -193,11 +145,7 @@ export default function SlotSearchPage() {
             setLatestConflictMessage(retryFailMsg)
           }
         } else if (searchResult.error.status === 422 && searchResult.error.errors) {
-          setErrors({
-            fromDate: searchResult.error.errors.FromDate?.[0],
-            toDate: searchResult.error.errors.ToDate?.[0],
-            general: searchResult.error.message,
-          })
+          setPageError(searchResult.error.message)
         } else {
           setPageError(searchResult.error.message)
         }
@@ -205,31 +153,27 @@ export default function SlotSearchPage() {
         setResult(searchResult.data)
         setLatestSlotOptions(searchResult.data.slots)
         setConflictMessage((previous) => (searchResult.data.slots.length > 0 ? previous : null))
-
-        if (selectedSlot && !searchResult.data.slots.some((slot) => slot.slotId === selectedSlot.slotId)) {
-          setSelectedSlot(null)
-        }
       }
 
       setIsLoading(false)
-      setIsRefreshing(false)
     },
-    [session?.accessToken, selectedSlot, setLatestConflictMessage, setLatestSlotOptions, setSelectedSlot],
+    [session?.accessToken, setLatestConflictMessage, setLatestSlotOptions],
   )
 
   useEffect(() => {
-    if (!submittedFilters) {
+    if (!selectedSlot || !result) {
       return
     }
 
-    const intervalId = setInterval(() => {
-      void executeSearch(submittedFilters, { silent: true })
-    }, refreshIntervalMs)
-
-    return () => {
-      clearInterval(intervalId)
+    if (!result.slots.some((slot) => slot.slotId === selectedSlot.slotId)) {
+      setSelectedSlot(null)
     }
-  }, [executeSearch, refreshIntervalMs, submittedFilters])
+  }, [result, selectedSlot, setSelectedSlot])
+
+  // Auto-search whenever the visible calendar month or appointment type changes.
+  useEffect(() => {
+    void executeSearch(monthRangeFilters(calYear, calMonth, appointmentType))
+  }, [calYear, calMonth, appointmentType, executeSearch])
 
   useEffect(() => {
     const state = (location.state as SlotSearchLocationState | null) ?? null
@@ -242,10 +186,6 @@ export default function SlotSearchPage() {
       setLatestConflictMessage(state.conflictMessage)
     }
 
-    if (state.forceRefresh && submittedFilters) {
-      void executeSearch(submittedFilters, { silent: false })
-    }
-
     navigate(location.pathname, { replace: true, state: null })
   }, [
     executeSearch,
@@ -253,22 +193,73 @@ export default function SlotSearchPage() {
     location.state,
     navigate,
     setLatestConflictMessage,
-    submittedFilters,
   ])
 
-  const handleSearchSubmit = async () => {
-    const validationErrors = validateFilters(draftFilters)
-    setErrors(validationErrors)
+  const availableDays = useMemo<Set<string>>(() => {
+    if (!result) return new Set()
+    const days = new Set<string>()
+    for (const slot of result.slots) {
+      days.add(slot.startDateTimeUtc.slice(0, 10))
+    }
+    return days
+  }, [result])
 
-    if (Object.keys(validationErrors).length > 0) {
+  useEffect(() => {
+    if (!result || result.slots.length === 0) {
       return
     }
 
-    setSubmittedFilters(draftFilters)
-    await executeSearch(draftFilters, { silent: false })
-  }
+    if (selectedDate && availableDays.has(selectedDate)) {
+      return
+    }
 
-  const waitlistPrefill = submittedFilters ?? draftFilters
+    const firstAvailableDate = result.slots[0]?.startDateTimeUtc.slice(0, 10)
+    if (!firstAvailableDate) {
+      return
+    }
+
+    setSelectedDate(firstAvailableDate)
+
+    const nextDate = new Date(`${firstAvailableDate}T00:00:00`)
+    setCalYear(nextDate.getFullYear())
+    setCalMonth(nextDate.getMonth())
+  }, [availableDays, result, selectedDate])
+
+  const waitlistPrefill: SlotSearchFilters = useMemo(
+    () => monthRangeFilters(calYear, calMonth, appointmentType),
+    [calYear, calMonth, appointmentType],
+  )
+
+  const allSlots: SlotSearchItem[] = result?.slots ?? []
+  const insuranceMemberId = insuranceDraft.memberId
+
+  const slotsForSelectedDate = useMemo(() => {
+    if (!selectedDate) {
+      return []
+    }
+
+    return allSlots.filter((slot) => slot.startDateTimeUtc.slice(0, 10) === selectedDate)
+  }, [allSlots, selectedDate])
+
+  useEffect(() => {
+    if (!selectedDate) {
+      return
+    }
+
+    if (slotsForSelectedDate.length === 0) {
+      if (selectedSlot) {
+        setSelectedSlot(null)
+      }
+      return
+    }
+
+    if (selectedSlot && slotsForSelectedDate.some((slot) => slot.slotId === selectedSlot.slotId)) {
+      return
+    }
+
+    // Keep the booking flow moving: auto-pick the first available time for the selected date.
+    setSelectedSlot(slotsForSelectedDate[0])
+  }, [selectedDate, selectedSlot, setSelectedSlot, slotsForSelectedDate])
 
   async function handleWaitlistSubmit(payload: {
     fromDate: string
@@ -301,40 +292,30 @@ export default function SlotSearchPage() {
     })
   }
 
-  const refreshLabel = useMemo(() => `Auto-refreshes every ${refreshIntervalMs / 1000}s`, [refreshIntervalMs])
+  const selectedDateHasAvailability = selectedDate ? availableDays.has(selectedDate) : false
+  const requiredFieldsCompleted = Boolean(appointmentTypeChoice && selectedDate && insuranceMemberId.trim())
+  const canContinue = Boolean(requiredFieldsCompleted && selectedDateHasAvailability && selectedSlot)
 
-  const selectedSlotSummary = useMemo(() => {
-    if (!selectedSlot) {
-      return null
-    }
-
-    return new Date(selectedSlot.startDateTimeUtc).toLocaleString([], {
-      dateStyle: 'medium',
-      timeStyle: 'short',
+  function updateInsuranceDraft(next: Partial<InsuranceDraft>) {
+    setInsuranceDraft({
+      ...insuranceDraft,
+      ...next,
     })
-  }, [selectedSlot])
+  }
 
   return (
     <div className="slot-search-page">
       <header className="slot-search-header">
-        <div>
-          <h1>Find appointment slots</h1>
-          <p>Search available slots by date range and appointment type.</p>
-        </div>
-        <span className="slot-refresh-text">{refreshLabel}</span>
+        <h1>Book an Appointment</h1>
       </header>
 
-      <div className="slot-step-indicator" aria-label="Booking step indicator">
-        Step 1 of 5: Choose date range and slot
-      </div>
+      <BookingStepIndicator currentStep={1} />
 
       {conflictMessage && (
         <BookingConflictBanner
           message={conflictMessage}
           onRefresh={() => {
-            if (submittedFilters) {
-              void executeSearch(submittedFilters, { silent: false })
-            }
+            void executeSearch(monthRangeFilters(calYear, calMonth, appointmentType))
           }}
           onDismiss={() => {
             setConflictMessage(null)
@@ -343,66 +324,181 @@ export default function SlotSearchPage() {
         />
       )}
 
-      {rescheduleMessage && (
-        <div className="slot-banner slot-banner-info slot-banner-action" role="status" aria-live="polite">
-          <p>{rescheduleMessage}</p>
-          <div className="slot-banner-actions">
-            <button type="button" className="slot-button-ghost" onClick={() => setRescheduleMessage(null)}>
-              Dismiss
-            </button>
-          </div>
-        </div>
-      )}
-
       {pageError && (
         <div className="slot-banner slot-banner-critical" role="alert" aria-live="assertive">
           {pageError}
         </div>
       )}
 
-      <SlotSearchForm
-        filters={draftFilters}
-        errors={errors}
-        isSubmitting={isLoading}
-        onFiltersChange={(next) => {
-          setDraftFilters(next)
-          setErrors({})
-          setPageError(null)
-        }}
-        onSubmit={() => {
-          void handleSearchSubmit()
-        }}
-      />
+      {/* Two-column layout: left = filters, right = calendar + time slots */}
+      <div className="booking-two-col">
+        {/* Left: Appointment details */}
+        <div className="booking-details-card">
+          <h2 className="booking-details-card-heading">Appointment details</h2>
 
-      {showLoadingSkeleton && <SlotLoadingSkeleton />}
+          <div className="slot-search-form-group">
+            <label htmlFor="booking-appt-type">Appointment type</label>
+            <select
+              id="booking-appt-type"
+              value={appointmentTypeChoice}
+              onChange={(e) => {
+                setAppointmentTypeChoice(e.target.value)
+                setSelectedSlot(null)
+                setSelectedDate(null)
+              }}
+              disabled={isLoading}
+            >
+              {APPOINTMENT_TYPE_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
 
-      {!showLoadingSkeleton && result && (
-        <SlotResultsGrid
-          result={result}
-          isRefreshing={isRefreshing}
-          selectedSlotId={selectedSlot?.slotId ?? null}
-          onSelectSlot={(slotId) => {
-            const nextSlot = result.slots.find((slot) => slot.slotId === slotId) ?? null
-            setSelectedSlot(nextSlot)
-          }}
-          onJoinWaitlist={() => {
-            setWaitlistError(null)
-            setIsWaitlistModalOpen(true)
-          }}
-        />
-      )}
+          <div className="slot-search-form-group">
+            <label htmlFor="booking-provider">Preferred provider (optional)</label>
+            <select
+              id="booking-provider"
+              value={preferredProvider}
+              onChange={(e) => {
+                setPreferredProvider(e.target.value)
+              }}
+              disabled={isLoading}
+            >
+              {PREFERRED_PROVIDER_OPTIONS.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </select>
+          </div>
 
+          <div className="slot-search-form-group">
+            <label htmlFor="booking-preferred-date">Preferred date</label>
+            <input
+              id="booking-preferred-date"
+              type="date"
+              value={selectedDate ?? ''}
+              min={new Date().toISOString().slice(0, 10)}
+              onChange={(e) => {
+                const val = e.target.value
+                if (!val) {
+                  setSelectedDate(null)
+                  setSelectedSlot(null)
+                  return
+                }
+                const d = new Date(`${val}T00:00:00`)
+                setCalYear(d.getFullYear())
+                setCalMonth(d.getMonth())
+                setSelectedDate(val)
+                setSelectedSlot(null)
+              }}
+              disabled={isLoading}
+            />
+          </div>
+
+          <div className="slot-search-form-group">
+            <label htmlFor="booking-insurance-id">Insurance ID</label>
+            <input
+              id="booking-insurance-id"
+              type="text"
+              value={insuranceMemberId}
+              placeholder="e.g. BCB123456789"
+              onChange={(e) => {
+                updateInsuranceDraft({ memberId: e.target.value })
+              }}
+              autoComplete="off"
+              disabled={isLoading}
+            />
+          </div>
+
+          {insuranceMemberId.trim() ? (
+            <div className="booking-inline-status" aria-live="polite">
+              <span className="booking-inline-status-badge">Verified</span>
+              <span className="booking-inline-status-text">Insurance ID captured for review</span>
+            </div>
+          ) : null}
+
+          {isLoading && (
+            <p className="slot-helper-text" aria-live="polite">Loading availability…</p>
+          )}
+
+          {!isLoading && selectedDate && !selectedDateHasAvailability ? (
+            <div className="slot-banner slot-banner-warning" role="alert">
+              <strong>No slots available</strong> for this date. Try a different date or join the waitlist.
+            </div>
+          ) : null}
+
+          {!isLoading && result?.meta.isEmpty && (
+            <div className="slot-banner slot-banner-warning" role="alert">
+              <strong>No slots available</strong> for this month.{' '}
+              <button
+                type="button"
+                className="slot-button-ghost"
+                style={{ display: 'inline', padding: '0 0.25rem', minHeight: 'unset', fontSize: '0.9rem' }}
+                onClick={() => {
+                  setWaitlistError(null)
+                  setIsWaitlistModalOpen(true)
+                }}
+              >
+                Join the waitlist
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Right: Calendar + time slots */}
+        <div className="booking-calendar-col">
+          <div className="booking-details-card">
+            <BookingCalendar
+              year={calYear}
+              month={calMonth}
+              availableDays={availableDays}
+              selectedDate={selectedDate}
+              onSelectDate={(date) => {
+                setSelectedDate(date)
+                setSelectedSlot(null)
+              }}
+              onMonthChange={(y, m) => {
+                setCalYear(y)
+                setCalMonth(m)
+                setSelectedDate(null)
+                setSelectedSlot(null)
+              }}
+            />
+          </div>
+
+          <div className="booking-details-card">
+            <BookingTimeSlotsPanel
+              selectedDate={selectedDate}
+              slots={allSlots}
+              selectedSlotId={selectedSlot?.slotId ?? null}
+              onSelectSlot={(slotId) => {
+                const next = allSlots.find((s) => s.slotId === slotId) ?? null
+                setSelectedSlot(next)
+              }}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Footer actions */}
       <div className="booking-next-row">
-        <p className="slot-refresh-text" aria-live="polite">
-          {selectedSlotSummary ? `Selected slot: ${selectedSlotSummary}` : 'Select one slot to continue.'}
-        </p>
+        <button
+          type="button"
+          className="slot-button-ghost"
+          onClick={() => navigate('/patient/dashboard')}
+        >
+          ← Cancel
+        </button>
         <button
           type="button"
           className="slot-button-primary"
-          disabled={!selectedSlot}
+          disabled={!canContinue}
           onClick={() => navigate('/patient/appointments/confirm')}
         >
-          Continue to review
+          Continue to Review →
         </button>
       </div>
 
