@@ -22,6 +22,13 @@
   gap: 1rem;
 }
 
+.ai-intake-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
 .ai-intake-header-info h1 {
   margin: 0;
   font-size: 1.125rem;
@@ -67,6 +74,36 @@
 .intake-mode-btn:not(.active):hover {
   background: var(--color-neutral-150);
   color: var(--color-neutral-700);
+}
+
+.intake-mode-btn:disabled {
+  opacity: 1;
+}
+
+.ai-intake-role-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0.375rem 0.75rem;
+  border-radius: 9999px;
+  background: var(--color-neutral-100);
+  color: var(--color-neutral-700);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.ai-intake-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  background: var(--color-brand-primary);
+  color: var(--color-neutral-white);
+  font-size: 0.8125rem;
+  font-weight: 700;
 }
 
 /* â”€â”€ Chat container â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
@@ -117,6 +154,22 @@
   border-radius: 12px 12px 12px 2px;
   color: var(--color-neutral-900);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.chat-bubble.ai p,
+.chat-bubble.ai ul {
+  margin: 0;
+}
+
+.chat-bubble.ai ul {
+  margin-top: 0.75rem;
+  padding: 0.875rem 1rem 0.875rem 1.5rem;
+  border-radius: 10px;
+  background: var(--color-semantic-info-bg);
+}
+
+.chat-bubble.ai li + li {
+  margin-top: 0.375rem;
 }
 
 .chat-bubble.patient {
@@ -492,6 +545,29 @@
   cursor: not-allowed;
 }
 
+.intake-entry-link-primary,
+.intake-entry-link-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.625rem 1.25rem;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.intake-entry-link-primary {
+  color: var(--color-neutral-white);
+}
+
+.intake-entry-link-secondary {
+  border: 1px solid var(--color-neutral-300);
+  background: var(--color-neutral-white);
+  color: var(--color-neutral-700);
+}
+
 .ai-intake-submit-error {
   font-size: 0.875rem;
   color: var(--color-semantic-critical);
@@ -596,6 +672,10 @@
     padding: 0.625rem 1rem;
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .ai-intake-header-actions {
+    justify-content: space-between;
   }
 
   .intake-mode-toggle {

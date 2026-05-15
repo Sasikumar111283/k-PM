@@ -26,6 +26,7 @@ import WaitlistStatusPage from '../pages/booking/WaitlistStatusPage'
 import ProfilePage from '../pages/profile/ProfilePage'
 import AiConversationalIntakePage from '../pages/intake/AiConversationalIntakePage'
 import ManualIntakePage from '../pages/intake/ManualIntakePage'
+import PatientIntakeEntryPage from '../pages/intake/PatientIntakeEntryPage'
 import DocumentUploadPage from '../pages/documents/DocumentUploadPage'
 import ErrorBanner from '../components/common/ErrorBanner'
 import type { UserRole } from '../types/authSession'
@@ -201,7 +202,7 @@ export default function AppRouter() {
         element={
           <RequireAuth>
             <RequireRole role="Patient">
-              <Navigate to="/patient/appointments" replace />
+              <PatientIntakeEntryPage />
             </RequireRole>
           </RequireAuth>
         }

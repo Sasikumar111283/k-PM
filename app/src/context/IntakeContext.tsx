@@ -97,19 +97,25 @@ const emptyManualDraft: ManualIntakeFormData = {
 
 export function IntakeProvider({
   appointmentId,
+  initialMessages,
   children,
 }: {
   appointmentId: string
+  initialMessages?: string[]
   children: ReactNode
 }) {
+  const seededMessages = initialMessages?.length
+    ? initialMessages.map((message) => makeAiMessage(message))
+    : [
+        makeAiMessage(
+          "👋 Hi! I'm your health intake assistant. I'll help you prepare for your upcoming appointment. " +
+            'Please describe your main reason for this visit and any symptoms you have been experiencing.',
+        ),
+      ]
+
   const [phase, setPhase] = useState<IntakePhase>('chat')
   const [intakeMode, setIntakeModeState] = useState<IntakeMode>('ai')
-  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
-    makeAiMessage(
-      "👋 Hi! I'm your health intake assistant. I'll help you prepare for your upcoming appointment. " +
-        'Please describe your main reason for this visit and any symptoms you have been experiencing.',
-    ),
-  ])
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>(seededMessages)
   const [session, setSessionState] = useState<ConversationalIntakeSession | null>(null)
   const [manualDraft, setManualDraftState] = useState<ManualIntakeFormData>(emptyManualDraft)
   const [extractionStatus, setExtractionStatus] = useState<AiExtractionStatus | null>(null)

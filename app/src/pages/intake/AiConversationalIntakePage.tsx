@@ -1,73 +1,87 @@
-﻿import { useCallback, useEffect, useRef, useState } from 'react'
+﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import AiChatThread from '../../components/intake/AiChatThread'
-import ConfirmedItemCard from '../../components/intake/ConfirmedItemCard'
 import ManualSwitchBanner from '../../components/intake/ManualSwitchBanner'
 import { IntakeProvider, useIntakeContext } from '../../context/IntakeContext'
 import { useAuthSession } from '../../context/AuthSessionContext'
+import { useBookingContext } from '../../context/BookingContext'
 import {
-  applyIntakeDecisions,
   extractConversation,
   submitIntake,
   switchIntakeToManual,
 } from '../../services/conversationalIntakeApi'
 import { getManualIntakeAvailability } from '../../services/manualIntakeApi'
 import { useSystemHealth } from '../../state/systemHealthStore'
-import type { ConfirmedIntakeItem, IntakeItemCategory } from '../../types/conversationalIntake'
+import type { ConversationalIntakeSession } from '../../types/conversationalIntake'
 import '../../styles/accessibility.css'
 import '../../components/intake/ai-intake.css'
 
-// â”€â”€ Confirmation section â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function formatAppointmentMetadata(value: string | undefined, fallbackLabel: string): string {
+  if (!value) {
+    return fallbackLabel
+  }
 
-function CategorySection({
-  label,
-  items,
-  category,
-}: {
-  label: string
-  items: ConfirmedIntakeItem[]
-  category: IntakeItemCategory
-}) {
-  const { updateItemDecision } = useIntakeContext()
+  return new Date(value).toLocaleDateString([], {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  })
+}
 
-  if (items.length === 0) return null
+function formatPatientDisplayName(firstName?: string, lastName?: string): string {
+  const fullName = [firstName, lastName].filter(Boolean).join(' ').trim()
+  return fullName || 'Patient'
+}
 
-  return (
-    <div className="ai-confirmation-category">
-      <div className="ai-confirmation-category-label">{label}</div>
-      <div role="list">
-        {items.map((item) => (
-          <ConfirmedItemCard
-            key={item.itemKey}
-            item={item}
-            category={category}
-            onDecision={updateItemDecision}
-          />
-        ))}
-      </div>
-    </div>
-  )
+function formatPatientInitials(firstName?: string, lastName?: string): string {
+  const initials = `${firstName?.[0] ?? ''}${lastName?.[0] ?? ''}`.trim()
+  return initials || 'PT'
+}
+
+function buildInitialMessages(patientName: string, appointmentLabel: string, appointmentDateLabel: string): string[] {
+  return [
+    `👋 Hi ${patientName}! I'm your health intake assistant. I'll help you prepare for your ${appointmentLabel} on ${appointmentDateLabel}.`,
+    'What is your primary reason for this visit today?',
+  ]
+}
+
+function buildExtractionSummaryMessage(session: ConversationalIntakeSession): string {
+  const extractedItems = [
+    session.symptoms[0]?.originalValue ? `Chief complaint: ${session.symptoms[0].originalValue}` : null,
+    session.history[0]?.originalValue ? `Medical history: ${session.history[0].originalValue}` : null,
+    session.medications[0]?.originalValue ? `Medication: ${session.medications[0].originalValue}` : null,
+    session.allergies[0]?.originalValue ? `Allergy: ${session.allergies[0].originalValue}` : null,
+  ].filter((item): item is string => Boolean(item))
+
+  const summaryItems = extractedItems.length > 0
+    ? extractedItems
+    : ['Health details captured from the conversation and ready for review.']
+
+  return [
+    `<p>Got it. Here's what I've captured so far:</p>`,
+    '<p><strong>Extracted clinical data:</strong></p>',
+    `<ul>${summaryItems.map((item) => `<li>${item}</li>`).join('')}</ul>`,
+    '<p>Are you currently taking any medications or supplements?</p>',
+  ].join('')
 }
 
 // â”€â”€ Inner page (requires IntakeContext) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 function AiConversationalIntakeInner() {
   const navigate = useNavigate()
-  const { session: authSession } = useAuthSession()
+  const { session: authSession, profileSnapshot } = useAuthSession()
+  const { appointmentSummaries } = useBookingContext()
   const { showAiUnavailableBanner } = useSystemHealth()
   const {
     phase,
     chatMessages,
     session,
-    showManualCta,
-    extractionStatus,
     isSubmitting,
     submitError,
     appointmentId,
     addPatientMessage,
     beginExtraction,
     setExtractionResult,
-    setSession,
     beginSubmit,
     setSubmitSuccess,
     setSubmitError,
@@ -80,6 +94,17 @@ function AiConversationalIntakeInner() {
   const [patientMessages, setPatientMessages] = useState<string[]>([])
   const isTyping = phase === 'extracting'
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const appointmentSummary = useMemo(
+    () => appointmentSummaries.find((item) => item.appointmentId === appointmentId) ?? null,
+    [appointmentId, appointmentSummaries],
+  )
+  const appointmentLabel = appointmentSummary?.appointmentTypeLabel ?? 'General Check-up'
+  const appointmentDateLabel = formatAppointmentMetadata(
+    appointmentSummary?.slotStartDateTimeUtc,
+    'Jan 22, 2026',
+  )
+  const patientName = formatPatientDisplayName(profileSnapshot?.firstName, profileSnapshot?.lastName)
+  const patientInitials = formatPatientInitials(profileSnapshot?.firstName, profileSnapshot?.lastName)
 
   // Auto-resize textarea on input
   useEffect(() => {
@@ -89,13 +114,52 @@ function AiConversationalIntakeInner() {
     el.style.height = `${Math.min(el.scrollHeight, 120)}px`
   }, [inputText])
 
-  const handleSend = useCallback(() => {
+  const handleSend = useCallback(async () => {
     const text = inputText.trim()
     if (!text) return
+
+    const nextPatientMessages = [...patientMessages, text]
+
     addPatientMessage(text)
-    setPatientMessages((prev) => [...prev, text])
+    setPatientMessages(nextPatientMessages)
     setInputText('')
-  }, [inputText, addPatientMessage])
+
+    if (!authSession?.accessToken || !appointmentId) {
+      return
+    }
+
+    beginExtraction()
+
+    const result = await extractConversation(authSession.accessToken, appointmentId, {
+      patientMessages: nextPatientMessages,
+      conversationId: `conv-${appointmentId}`,
+    })
+
+    if (!result.ok) {
+      setExtractionResult('ai_unavailable', result.error.message, null, true)
+      return
+    }
+
+    const nextMessage =
+      result.data.status === 'ok' && result.data.session
+        ? buildExtractionSummaryMessage(result.data.session)
+        : result.data.message
+
+    setExtractionResult(
+      result.data.status,
+      nextMessage,
+      result.data.session,
+      result.data.showManualFormCta,
+    )
+  }, [
+    inputText,
+    patientMessages,
+    addPatientMessage,
+    authSession?.accessToken,
+    appointmentId,
+    beginExtraction,
+    setExtractionResult,
+  ])
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -107,64 +171,8 @@ function AiConversationalIntakeInner() {
     [handleSend],
   )
 
-  const handleExtract = useCallback(async () => {
-    if (!authSession?.accessToken || !appointmentId || patientMessages.length === 0) return
-
-    beginExtraction()
-
-    const result = await extractConversation(authSession.accessToken, appointmentId, {
-      patientMessages,
-      conversationId: `conv-${appointmentId}`,
-    })
-
-    if (!result.ok) {
-      setExtractionResult('ai_unavailable', result.error.message, null, true)
-      return
-    }
-
-    setExtractionResult(
-      result.data.status,
-      result.data.message,
-      result.data.session,
-      result.data.showManualFormCta,
-    )
-  }, [
-    authSession?.accessToken,
-    appointmentId,
-    patientMessages,
-    beginExtraction,
-    setExtractionResult,
-  ])
-
-  const handleApplyDecisions = useCallback(async () => {
-    if (!authSession?.accessToken || !appointmentId || !session) return
-
-    const allItems = [
-      ...session.symptoms.map((i) => ({ ...i, category: 'symptoms' as IntakeItemCategory })),
-      ...session.medications.map((i) => ({ ...i, category: 'medications' as IntakeItemCategory })),
-      ...session.allergies.map((i) => ({ ...i, category: 'allergies' as IntakeItemCategory })),
-      ...session.history.map((i) => ({ ...i, category: 'history' as IntakeItemCategory })),
-    ]
-
-    const result = await applyIntakeDecisions(authSession.accessToken, appointmentId, {
-      decisions: allItems.map((item) => ({
-        itemKey: item.itemKey,
-        category: item.category,
-        isAccepted: item.isAccepted,
-        correctedValue: item.correctedValue,
-      })),
-    })
-
-    if (result.ok) {
-      setSession(result.data)
-    }
-  }, [authSession?.accessToken, appointmentId, session, setSession])
-
   const handleSubmit = useCallback(async () => {
     if (!authSession?.accessToken || !appointmentId) return
-
-    // Sync decisions to backend first, then submit
-    await handleApplyDecisions()
 
     beginSubmit()
 
@@ -179,7 +187,6 @@ function AiConversationalIntakeInner() {
   }, [
     authSession?.accessToken,
     appointmentId,
-    handleApplyDecisions,
     beginSubmit,
     setSubmitSuccess,
     setSubmitError,
@@ -235,9 +242,6 @@ function AiConversationalIntakeInner() {
     }
   }, [authSession?.accessToken, appointmentId, navigate, setIntakeMode])
 
-  const hasPatientMessages = patientMessages.length > 0
-  const canExtract = hasPatientMessages && phase === 'chat'
-
   const acceptedCount = session
     ? [...session.symptoms, ...session.medications, ...session.allergies, ...session.history].filter(
         (i) => i.isAccepted,
@@ -278,13 +282,10 @@ function AiConversationalIntakeInner() {
       <header className="ai-intake-header">
         <div className="ai-intake-header-info">
           <h1>Health Intake</h1>
-          <p>AI Conversational Mode â€” SCR-008</p>
+          <p>{`${appointmentLabel} · ${appointmentDateLabel}`}</p>
         </div>
-        <div
-          role="group"
-          aria-label="Intake method"
-          className="intake-mode-toggle"
-        >
+        <div className="ai-intake-header-actions">
+          <div role="group" aria-label="Intake method" className="intake-mode-toggle">
           <button
             type="button"
             className="intake-mode-btn active"
@@ -298,20 +299,13 @@ function AiConversationalIntakeInner() {
             aria-pressed={false}
             onClick={handleSwitchToManual}
           >
-            ðŸ“ Manual Form
+            Manual Form
           </button>
+          </div>
+          <span className="ai-intake-role-badge">Patient</span>
+          <div className="ai-intake-avatar" aria-hidden={true}>{patientInitials}</div>
         </div>
       </header>
-
-      {/* â”€â”€â”€ Persistent manual switch banner (UXR-102) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-      {phase !== 'submitted' && phase !== 'fallback' && (
-        <ManualSwitchBanner
-          appointmentId={appointmentId ?? ''}
-          onSwitch={handleSwitchToManual}
-          isLoading={isSwitchingManual}
-          variant="persistent"
-        />
-      )}
 
       {/* â”€â”€â”€ Fallback banner (AC-5, UXR-603) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       {phase === 'fallback' && (
@@ -327,24 +321,8 @@ function AiConversationalIntakeInner() {
       <div className="ai-chat-container">
         <AiChatThread messages={chatMessages} isTyping={isTyping} />
 
-        {/* â”€â”€â”€ Confirmation cards (shown alongside chat after extraction) â”€â”€â”€â”€â”€â”€ */}
-        {phase === 'confirming' && session && (
-          <section
-            className="ai-confirmation-section"
-            aria-label="Confirm extracted health information"
-          >
-            <h2>
-              Review AI suggestions ({acceptedCount}/{totalItems} confirmed)
-            </h2>
-            <CategorySection label="Symptoms" items={session.symptoms} category="symptoms" />
-            <CategorySection label="Medications" items={session.medications} category="medications" />
-            <CategorySection label="Allergies" items={session.allergies} category="allergies" />
-            <CategorySection label="Medical History" items={session.history} category="history" />
-          </section>
-        )}
-
         {/* â”€â”€â”€ Chat input bar (hidden after extraction) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-        {(phase === 'chat' || phase === 'fallback') && (
+        {phase !== 'submitted' && phase !== 'fallback' && (
           <div className="ai-chat-input-bar">
             <label htmlFor="ai-chat-input" className="sr-only">
               Type your response
@@ -365,37 +343,20 @@ function AiConversationalIntakeInner() {
             <button
               type="button"
               className="ai-chat-send-btn"
-              onClick={handleSend}
-              disabled={!inputText.trim() || phase === 'fallback'}
+              onClick={() => {
+                void handleSend()
+              }}
+              disabled={!inputText.trim() || phase === 'extracting'}
               aria-label="Send message"
             >
-              âž¤
-            </button>
-          </div>
-        )}
-
-        {/* â”€â”€â”€ Extract CTA â€” appears once patient has sent messages (AC-6) â”€â”€â”€ */}
-        {canExtract && (
-          <div className="ai-extract-cta-bar">
-            <p>
-              {patientMessages.length} message{patientMessages.length !== 1 ? 's' : ''} entered.
-              Ready to extract your health information?
-            </p>
-            <button
-              type="button"
-              className="ai-extract-btn"
-              onClick={handleExtract}
-              disabled={phase === 'extracting'}
-              aria-busy={phase === 'extracting'}
-            >
-              {phase === 'extracting' ? 'Analyzingâ€¦' : 'ðŸ¤– Get AI Suggestions'}
+              ➤
             </button>
           </div>
         )}
       </div>
 
       {/* â”€â”€â”€ Footer submit bar (AC-4) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-      {phase === 'confirming' && (
+      {phase !== 'submitted' && (
         <footer className="ai-intake-footer">
           {submitError && (
             <p className="ai-intake-submit-error" role="alert">
@@ -411,7 +372,9 @@ function AiConversationalIntakeInner() {
             <button
               type="button"
               className="ai-intake-submit-btn"
-              onClick={handleSubmit}
+              onClick={() => {
+                void handleSubmit()
+              }}
               disabled={isSubmitting || acceptedCount === 0}
               aria-busy={isSubmitting}
             >
@@ -434,6 +397,23 @@ function AiConversationalIntakeInner() {
  */
 export default function AiConversationalIntakePage() {
   const { appointmentId } = useParams<{ appointmentId: string }>()
+  const { appointmentSummaries } = useBookingContext()
+  const { profileSnapshot } = useAuthSession()
+
+  const appointmentSummary = useMemo(
+    () => appointmentSummaries.find((item) => item.appointmentId === appointmentId) ?? null,
+    [appointmentId, appointmentSummaries],
+  )
+  const appointmentLabel = appointmentSummary?.appointmentTypeLabel ?? 'General Check-up'
+  const appointmentDateLabel = formatAppointmentMetadata(
+    appointmentSummary?.slotStartDateTimeUtc,
+    'January 22nd',
+  )
+  const patientName = formatPatientDisplayName(profileSnapshot?.firstName, profileSnapshot?.lastName)
+  const initialMessages = useMemo(
+    () => buildInitialMessages(patientName, appointmentLabel, appointmentDateLabel),
+    [appointmentDateLabel, appointmentLabel, patientName],
+  )
 
   if (!appointmentId) {
     return (
@@ -444,7 +424,7 @@ export default function AiConversationalIntakePage() {
   }
 
   return (
-    <IntakeProvider appointmentId={appointmentId}>
+    <IntakeProvider appointmentId={appointmentId} initialMessages={initialMessages}>
       <AiConversationalIntakeInner />
     </IntakeProvider>
   )
