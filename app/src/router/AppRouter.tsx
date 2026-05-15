@@ -197,6 +197,16 @@ export default function AppRouter() {
         }
       />
       <Route
+        path="/patient/intake"
+        element={
+          <RequireAuth>
+            <RequireRole role="Patient">
+              <Navigate to="/patient/appointments" replace />
+            </RequireRole>
+          </RequireAuth>
+        }
+      />
+      <Route
         path="/patient/appointments/slots"
         element={
           <RequireAuth>
