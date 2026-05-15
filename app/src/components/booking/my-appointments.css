@@ -51,9 +51,112 @@
 }
 
 .my-appointments-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: 0.9rem;
+}
+
+.appt-card {
+  border: 1px solid var(--color-neutral-300);
+  border-radius: 0.9rem;
+  background: var(--color-neutral-white);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  padding: 1rem;
+  display: flex;
+  gap: 1rem;
+}
+
+.appt-date-block {
+  min-width: 72px;
+  border-radius: 0.75rem;
+  background: var(--color-brand-primary-light);
+  color: var(--color-brand-primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem 0.45rem;
+}
+
+.appt-date-day {
+  font-size: 1.5rem;
+  line-height: 1;
+  font-weight: 700;
+}
+
+.appt-date-month {
+  margin-top: 0.25rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.appt-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.appt-type {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-neutral-900);
+}
+
+.appt-meta {
+  margin: 0;
+  color: var(--color-neutral-700);
+  font-size: 0.92rem;
+  word-break: break-word;
+}
+
+.appt-meta .mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+}
+
+.appt-meta-info {
+  color: var(--color-semantic-info);
+}
+
+.appt-actions {
+  display: flex;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 0.15rem;
+}
+
+.badge {
+  border-radius: 999px;
+  padding: 0.2rem 0.62rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.badge-status-confirmed {
+  background: var(--color-semantic-success-bg);
+  color: var(--color-success-700);
+}
+
+.badge-status-cancelled {
+  background: var(--color-semantic-critical-bg);
+  color: var(--color-critical-800);
+}
+
+.badge-status-arrived {
+  background: var(--color-warning-bg-soft);
+  color: var(--color-warning-text);
+}
+
+.badge-upgraded {
+  background: var(--color-semantic-info-bg);
+  color: var(--color-semantic-info);
+}
+
+.appt-cancel {
+  color: var(--color-semantic-critical);
 }
 
 .my-appointments-card {
@@ -185,8 +288,14 @@
     align-items: flex-start;
   }
 
-  .my-appointments-list {
-    grid-template-columns: 1fr;
+  .appt-card {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .appt-date-block {
+    min-width: 64px;
+    max-width: 84px;
   }
 }
 

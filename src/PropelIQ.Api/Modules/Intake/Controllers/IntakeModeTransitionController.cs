@@ -128,24 +128,7 @@ public sealed class IntakeModeTransitionController : ControllerBase
 
     private string? GetPatientId()
     {
-        var handler = new JwtSecurityTokenHandler();
-        var token = HttpContext.Request.Headers["Authorization"]
-            .ToString()
-            .Replace("Bearer ", "");
-
-        if (string.IsNullOrWhiteSpace(token))
-        {
-            return null;
-        }
-
-        try
-        {
-            var jwtToken = handler.ReadJwtToken(token);
-            return jwtToken.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
-        }
-        catch
-        {
-            return null;
-        }
+        return User.FindFirstValue(JwtRegisteredClaimNames.Sub)
+            ?? User.FindFirstValue(ClaimTypes.NameIdentifier);
     }
 }

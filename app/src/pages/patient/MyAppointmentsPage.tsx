@@ -46,6 +46,34 @@ function formatSlotDate(value: string): string {
   })
 }
 
+function formatDay(value: string): string {
+  return new Date(value).toLocaleDateString([], {
+    day: '2-digit',
+  })
+}
+
+function formatMonth(value: string): string {
+  return new Date(value).toLocaleDateString([], {
+    month: 'short',
+  })
+}
+
+function formatTime(value: string): string {
+  return new Date(value).toLocaleTimeString([], {
+    timeStyle: 'short',
+  })
+}
+
+function buildAppointmentMeta(appointment: PatientAppointmentItem): string {
+  const timeLabel = formatTime(appointment.slotStartDateTimeUtc)
+
+  if (appointment.appointmentType === 1) {
+    return `${timeLabel} · Dr. Priya Patel · Dermatology · Telehealth`
+  }
+
+  return `${timeLabel} · Dr. Michael Chen · Primary Care · In-person`
+}
+
 const SWAP_TOAST_STATE_KEY = 'propeliq.notifications.swap.toast-state.v1'
 
 function readSwapToastState(): Set<string> {
@@ -378,58 +406,78 @@ export default function MyAppointmentsPage() {
               appointment.slotStartDateTimeUtc === swapNotification?.newSlotStartDateTimeUtc
 
             return (
-              <article key={appointment.appointmentId} className="my-appointments-card" role="listitem">
-                <div className="my-appointments-card-header">
-                  <h2>{appointment.appointmentTypeLabel}</h2>
-                  <div className="my-appointments-status-group">
-                    {wasUpgraded && <span className="my-appointments-upgrade-badge">Upgraded</span>}
-                    <span className={`my-appointments-status my-appointments-status-${status.toLowerCase()}`}>
-                      {status}
-                    </span>
-                  </div>
+              <article key={appointment.appointmentId} className="appt-card" role="listitem">
+                <div
+                  className="appt-date-block"
+                  aria-label={new Date(appointment.slotStartDateTimeUtc).toLocaleDateString([], {
+                    month: 'long',
+                    day: 'numeric',
+                  })}
+                >
+                  <div className="appt-date-day">{formatDay(appointment.slotStartDateTimeUtc)}</div>
+                  <div className="appt-date-month">{formatMonth(appointment.slotStartDateTimeUtc)}</div>
                 </div>
 
-                <p className="my-appointments-time">{formatSlotDate(appointment.slotStartDateTimeUtc)}</p>
-                <p className="my-appointments-meta">Reference: {appointment.appointmentId}</p>
-                {swapNotification && (
-                  <p className="my-appointments-swap-detail" role="status" aria-live="polite">
-                    Upgraded from{' '}
-                    {swapNotification.previousSlotStartDateTimeUtc
-                      ? formatSlotDate(swapNotification.previousSlotStartDateTimeUtc)
-                      : 'a previous slot'}
-                    .
-                    {swapNotification.originalSlotReleased ? ' Original slot released.' : ''}
-                  </p>
-                )}
+                <div className="appt-body">
+                  <div className="appt-type">{appointment.appointmentTypeLabel}</div>
+                  <div className="appt-meta">{buildAppointmentMeta(appointment)}</div>
+                  <div className="appt-meta">
+                    Ref:
+                    {' '}
+                    <span className="mono">{appointment.appointmentId}</span>
+                  </div>
 
-                <div className="my-appointments-actions">
-                  <button
-                    type="button"
-                    className="slot-button-secondary"
-                    onClick={() => void handleReschedule(appointment)}
-                    disabled={isCancelled || isReschedulingId === appointment.appointmentId}
-                  >
-                    {isReschedulingId === appointment.appointmentId ? 'Preparing...' : 'Reschedule'}
-                  </button>
-                  <button
-                    type="button"
-                    className="slot-button-ghost my-appointments-cancel"
-                    onClick={() => setPendingCancellation(appointment)}
-                    disabled={isCancelled || isArrived}
-                  >
-                    Cancel
-                  </button>
-                  {swapNotification?.readAtUtc === null && (
+                  {swapNotification && (
+                    <p className="appt-meta appt-meta-info" role="status" aria-live="polite">
+                      Upgraded from{' '}
+                      {swapNotification.previousSlotStartDateTimeUtc
+                        ? formatSlotDate(swapNotification.previousSlotStartDateTimeUtc)
+                        : 'a previous slot'}
+                      .
+                      {swapNotification.originalSlotReleased ? ' Original slot released.' : ''}
+                    </p>
+                  )}
+
+                  <div className="appt-actions">
+                    {wasUpgraded && <span className="badge badge-upgraded">Upgraded</span>}
+                    <span className={`badge badge-status-${status.toLowerCase()}`}>{status}</span>
+
+                    {!isCancelled && !isArrived && (
+                      <Link to={`/patient/intake/${appointment.appointmentId}`} className="appt-intake slot-button-primary">
+                        Complete Intake
+                      </Link>
+                    )}
+
                     <button
                       type="button"
-                      className="slot-button-ghost"
-                      onClick={() => {
-                        markSwapAsRead(swapNotification.notificationId)
-                      }}
+                      className="slot-button-secondary"
+                      onClick={() => void handleReschedule(appointment)}
+                      disabled={isCancelled || isReschedulingId === appointment.appointmentId}
                     >
-                      Mark update as read
+                      {isReschedulingId === appointment.appointmentId ? 'Preparing...' : 'Reschedule'}
                     </button>
-                  )}
+
+                    <button
+                      type="button"
+                      className="slot-button-ghost appt-cancel"
+                      onClick={() => setPendingCancellation(appointment)}
+                      disabled={isCancelled || isArrived}
+                    >
+                      Cancel
+                    </button>
+
+                    {swapNotification?.readAtUtc === null && (
+                      <button
+                        type="button"
+                        className="slot-button-ghost"
+                        onClick={() => {
+                          markSwapAsRead(swapNotification.notificationId)
+                        }}
+                      >
+                        Mark update as read
+                      </button>
+                    )}
+                  </div>
                 </div>
               </article>
             )

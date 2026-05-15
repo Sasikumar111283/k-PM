@@ -4,6 +4,7 @@ import ManualIntakeForm from '../../components/intake/ManualIntakeForm'
 import ManualSwitchBanner from '../../components/intake/ManualSwitchBanner'
 import { IntakeProvider, useIntakeContext } from '../../context/IntakeContext'
 import { useAuthSession } from '../../context/AuthSessionContext'
+import { useBookingContext } from '../../context/BookingContext'
 import {
   getManualIntakeAvailability,
   loadManualIntake,
@@ -17,6 +18,23 @@ import {
 } from '../../types/manualIntake'
 import '../../styles/accessibility.css'
 import '../../components/intake/manual-intake.css'
+
+function formatAppointmentMetadata(value: string | undefined, fallbackLabel: string): string {
+  if (!value) {
+    return fallbackLabel
+  }
+
+  return new Date(value).toLocaleDateString([], {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  })
+}
+
+function formatPatientInitials(firstName?: string, lastName?: string): string {
+  const initials = `${firstName?.[0] ?? ''}${lastName?.[0] ?? ''}`.trim()
+  return initials || 'PT'
+}
 
 function toFieldName(field: string): keyof ManualIntakeFormData | null {
   const normalized = field.toLowerCase()
@@ -41,7 +59,8 @@ function mapFieldErrors(errors: ManualIntakeValidationError[]): Record<string, s
 
 function ManualIntakeInner() {
   const navigate = useNavigate()
-  const { session: authSession } = useAuthSession()
+  const { session: authSession, profileSnapshot } = useAuthSession()
+  const { appointmentSummaries } = useBookingContext()
   const {
     manualDraft,
     setManualDraft,
@@ -60,7 +79,6 @@ function ManualIntakeInner() {
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
   const [fallbackMessage, setFallbackMessage] = useState<string | null>(null)
   const [isEditMode, setIsEditMode] = useState(false)
-  const [editIntakeId, setEditIntakeId] = useState<string | null>(null)
   const [showSuccessToast, setShowSuccessToast] = useState(false)
 
   const hasToken = Boolean(authSession?.accessToken)
@@ -71,6 +89,17 @@ function ManualIntakeInner() {
       ? 'Edit your previously submitted intake details. Required fields are marked with *.'
       : 'Complete your health intake details. Required fields are marked with *.'
   }, [isEditMode])
+
+  const appointmentSummary = useMemo(
+    () => appointmentSummaries.find((item) => item.appointmentId === appointmentId) ?? null,
+    [appointmentId, appointmentSummaries],
+  )
+  const appointmentLabel = appointmentSummary?.appointmentTypeLabel ?? 'General Check-up'
+  const appointmentDateLabel = formatAppointmentMetadata(
+    appointmentSummary?.slotStartDateTimeUtc,
+    'Jan 22, 2026',
+  )
+  const patientInitials = formatPatientInitials(profileSnapshot?.firstName, profileSnapshot?.lastName)
 
   useEffect(() => {
     if (!hasToken || !validAppointmentId || !appointmentId || !authSession?.accessToken) {
@@ -119,7 +148,6 @@ function ManualIntakeInner() {
         setFormData(loadedDraft)
         setManualDraft(loadedDraft)
         setIsEditMode(false)
-        setEditIntakeId(null)
 
         const shouldForceManual =
           payload.availability.activeMode === 'manual' || !payload.availability.isAiAvailable
@@ -147,7 +175,6 @@ function ManualIntakeInner() {
       setFormData(loadedDraft)
       setManualDraft(loadedDraft)
       setIsEditMode(true)
-      setEditIntakeId(editLoadData.intakeId ?? null)
       setIntakeMode('manual')
 
       setIsLoading(false)
@@ -254,6 +281,7 @@ function ManualIntakeInner() {
 
   const handleSwitchToAi = useCallback(async () => {
     if (!appointmentId || !authSession?.accessToken) {
+      navigate('/patient/intake', { state: { forceAi: true } })
       return
     }
 
@@ -265,11 +293,20 @@ function ManualIntakeInner() {
           : 'AI assistant is currently unavailable. Continue with manual intake.',
       )
       setIntakeMode('manual')
+      navigate(`/patient/intake/${appointmentId}`, {
+        state: {
+          forceAi: true,
+          availabilityWarning:
+            availability.ok
+              ? availability.data.message ?? 'AI assistant may be limited right now.'
+              : 'Could not verify AI availability right now.',
+        },
+      })
       return
     }
 
     setIntakeMode('ai')
-    navigate(`/patient/intake/${appointmentId}`)
+    navigate(`/patient/intake/${appointmentId}`, { state: { forceAi: true } })
   }, [appointmentId, authSession?.accessToken, navigate, setIntakeMode])
 
   if (!appointmentId) {
@@ -287,39 +324,42 @@ function ManualIntakeInner() {
   return (
     <div className="manual-intake-page">
       <header className="manual-intake-header">
-        <div>
+        <div className="manual-intake-header-info">
           <h1>Health Intake</h1>
-          <p>Manual Form (SCR-009)</p>
+          <p>{`${appointmentLabel} · ${appointmentDateLabel}`}</p>
         </div>
-        <div role="group" aria-label="Intake method" className="intake-mode-toggle">
-          <button
-            type="button"
-            className="intake-mode-btn"
-            aria-pressed={false}
-            onClick={handleSwitchToAi}
-          >
-            AI Chat
-          </button>
-          <button type="button" className="intake-mode-btn active" aria-pressed={true}>
-            Manual Form
-          </button>
+        <div className="manual-intake-header-actions">
+          <div role="group" aria-label="Intake method" className="intake-mode-toggle">
+            <button
+              type="button"
+              className="intake-mode-btn"
+              aria-pressed={false}
+              onClick={handleSwitchToAi}
+            >
+              AI Chat
+            </button>
+            <button type="button" className="intake-mode-btn active" aria-pressed={true}>
+              Manual Form
+            </button>
+          </div>
+          <span className="manual-intake-role-badge">Patient</span>
+          <div className="manual-intake-avatar" aria-hidden={true}>{patientInitials}</div>
         </div>
       </header>
 
       <div className="manual-intake-content">
-        <ManualSwitchBanner
-          appointmentId={appointmentId}
-          onSwitch={handleSwitchToAi}
-          variant={fallbackMessage ? 'auto-activated' : 'persistent'}
-          message={
-            fallbackMessage ??
-            'You can switch to AI Chat at any time. Your manual entries remain intact until you switch.'
-          }
-          ctaLabel="Switch to AI Chat"
-        />
+        {fallbackMessage && (
+          <ManualSwitchBanner
+            appointmentId={appointmentId}
+            onSwitch={handleSwitchToAi}
+            variant="auto-activated"
+            message={fallbackMessage}
+            ctaLabel="Switch to AI Chat"
+          />
+        )}
 
         <h2>Health Intake Form</h2>
-        <p>{titleSubtext}</p>
+        <p>{`${appointmentLabel} on ${appointmentDateLabel}. ${titleSubtext}`}</p>
 
         {isLoading ? <div className="manual-intake-alert">Loading your intake details...</div> : null}
         {loadError ? (

@@ -1,0 +1,72 @@
+- generic [ref=e311]:
+  - navigation "Primary navigation" [ref=e312]:
+    - generic [ref=e313]: PatientAccess
+    - generic [ref=e314]: Patient
+    - list [ref=e315]:
+      - listitem [ref=e316]:
+        - link "Patient Dashboard" [ref=e317] [cursor=pointer]:
+          - /url: /patient/dashboard
+          - generic [ref=e318]: Patient Dashboard
+      - listitem [ref=e319]:
+        - link "Book Appointment" [ref=e320] [cursor=pointer]:
+          - /url: /patient/appointments/slots
+          - generic [ref=e321]: Book Appointment
+      - listitem [ref=e322]:
+        - link "My Appointments" [ref=e323] [cursor=pointer]:
+          - /url: /patient/appointments
+          - generic [ref=e324]: My Appointments
+      - listitem [ref=e325]:
+        - link "Health Intake" [ref=e326] [cursor=pointer]:
+          - /url: /patient/intake
+          - generic [ref=e327]: Health Intake
+      - listitem [ref=e328]:
+        - link "Documents" [ref=e329] [cursor=pointer]:
+          - /url: /documents/upload
+          - generic [ref=e330]: Documents
+      - listitem [ref=e331]:
+        - link "My Profile" [ref=e332] [cursor=pointer]:
+          - /url: /patient/profile
+          - generic [ref=e333]: My Profile
+    - button "Sign out" [ref=e335] [cursor=pointer]
+  - generic [ref=e336]:
+    - status [ref=e337]:
+      - paragraph [ref=e338]:
+        - strong [ref=e339]: AI features temporarily unavailable.
+        - text: Manual intake, booking, and queue workflows remain available.
+      - paragraph [ref=e340]: AI sidecar unavailable
+    - generic [ref=e360]:
+      - banner [ref=e361]:
+        - generic [ref=e362]:
+          - heading "Health Intake" [level=1] [ref=e363]
+          - paragraph [ref=e364]: General Check-up · Jan 22, 2026
+        - generic [ref=e365]:
+          - group "Intake method" [ref=e366]:
+            - button "AI Chat" [pressed] [ref=e367] [cursor=pointer]
+            - button "Manual Form" [ref=e368] [cursor=pointer]
+          - generic [ref=e369]: Patient
+          - generic [ref=e370]: PT
+      - status [ref=e371]:
+        - generic [ref=e372]:
+          - strong [ref=e373]: AI availability warning
+          - paragraph [ref=e374]: Could not verify AI availability right now. Continuing in AI Chat mode.
+      - generic [ref=e375]:
+        - log "Intake conversation" [ref=e376]:
+          - generic "AI message" [ref=e378]:
+            - generic [ref=e379]: 👋 Hi Patient! I'm your health intake assistant. I'll help you prepare for your General Check-up on January 22nd.
+            - generic [ref=e380]:
+              - generic [ref=e381]: 🤖 AI Assisted
+              - text: · 04:01 PM
+          - generic "AI message" [ref=e383]:
+            - generic [ref=e384]: What is your primary reason for this visit today?
+            - generic [ref=e385]:
+              - generic [ref=e386]: 🤖 AI Assisted
+              - text: · 04:01 PM
+        - generic [ref=e387]:
+          - generic [ref=e388]: Type your response
+          - textbox "Type your response" [ref=e389]:
+            - /placeholder: Type your responseâ€¦ (Enter to send)
+          - button "Send message" [disabled] [ref=e390]: ➤
+      - contentinfo [ref=e391]:
+        - generic [ref=e392]:
+          - generic [ref=e393]: Accept at least one item to submit
+          - button "Save intake & return to appointments" [disabled] [ref=e394]

@@ -1,0 +1,61 @@
+- generic [ref=e421]:
+  - navigation "Primary navigation" [ref=e422]:
+    - generic [ref=e423]: PatientAccess
+    - generic [ref=e424]: Patient
+    - list [ref=e425]:
+      - listitem [ref=e426]:
+        - link "Patient Dashboard" [ref=e427] [cursor=pointer]:
+          - /url: /patient/dashboard
+          - generic [ref=e428]: Patient Dashboard
+      - listitem [ref=e429]:
+        - link "Book Appointment" [ref=e430] [cursor=pointer]:
+          - /url: /patient/appointments/slots
+          - generic [ref=e431]: Book Appointment
+      - listitem [ref=e432]:
+        - link "My Appointments" [ref=e433] [cursor=pointer]:
+          - /url: /patient/appointments
+          - generic [ref=e434]: My Appointments
+      - listitem [ref=e435]:
+        - link "Health Intake" [ref=e436] [cursor=pointer]:
+          - /url: /patient/intake
+          - generic [ref=e437]: Health Intake
+      - listitem [ref=e438]:
+        - link "Documents" [ref=e439] [cursor=pointer]:
+          - /url: /documents/upload
+          - generic [ref=e440]: Documents
+      - listitem [ref=e441]:
+        - link "My Profile" [ref=e442] [cursor=pointer]:
+          - /url: /patient/profile
+          - generic [ref=e443]: My Profile
+    - button "Sign out" [ref=e445] [cursor=pointer]
+  - generic [ref=e446]:
+    - status [ref=e447]:
+      - paragraph [ref=e448]:
+        - strong [ref=e449]: AI features temporarily unavailable.
+        - text: Manual intake, booking, and queue workflows remain available.
+      - paragraph [ref=e450]: AI sidecar unavailable
+    - region "Patient Dashboard" [ref=e451]:
+      - generic [ref=e452]:
+        - generic [ref=e453]:
+          - heading "Patient Dashboard" [level=1] [ref=e454]
+          - paragraph [ref=e455]: Track appointments and swap updates in real time.
+        - status [ref=e456]: Last checked May 15, 2026, 4:06 PM
+      - status [ref=e457]:
+        - paragraph [ref=e458]:
+          - text: You have unsaved changes from a previous session.
+          - link "Resume task" [ref=e459] [cursor=pointer]:
+            - /url: /patient/intake/2c61c120-c8af-4dea-9980-9ffb59215bf5
+        - button "Dismiss" [ref=e460] [cursor=pointer]
+      - status [ref=e461]: Unable to load swap notifications right now.
+      - status [ref=e462]:
+        - heading "No upcoming appointments" [level=2] [ref=e463]
+        - paragraph [ref=e464]: Book a visit now and we will notify you if a preferred slot becomes available.
+      - generic [ref=e465]:
+        - link "Find appointment slots" [ref=e466] [cursor=pointer]:
+          - /url: /patient/appointments/slots
+        - link "Manage my appointments" [ref=e467] [cursor=pointer]:
+          - /url: /patient/appointments
+        - link "Upload clinical documents" [ref=e468] [cursor=pointer]:
+          - /url: /documents/upload
+        - link "View waitlist status" [ref=e469] [cursor=pointer]:
+          - /url: /patient/waitlist

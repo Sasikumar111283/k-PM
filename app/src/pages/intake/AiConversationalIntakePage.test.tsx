@@ -122,4 +122,50 @@ describe('AiConversationalIntakePage', () => {
     expect(text).toContain('What is your primary reason for this visit today?')
     expect(text).toContain('Save intake & return to appointments')
   })
+
+  it('keeps user on AI chat route when forceAi is set even if AI is degraded', () => {
+    useAuthSessionMock.mockReturnValue({
+      session: null,
+      profileSnapshot: {
+        email: 'patient@propeliq.dev',
+        firstName: 'Sarah',
+        lastName: 'Johnson',
+      },
+    })
+
+    useBookingContextMock.mockReturnValue({
+      appointmentSummaries: [
+        buildAppointment({
+          appointmentId: 'appointment-1',
+          appointmentTypeLabel: 'General Check-up',
+          slotStartDateTimeUtc: '2026-01-22T09:00:00.000Z',
+        }),
+      ],
+    })
+
+    useSystemHealthMock.mockReturnValue({
+      showAiUnavailableBanner: true,
+    })
+
+    const text = renderAndReadText(
+      <MemoryRouter
+        initialEntries={[
+          {
+            pathname: '/patient/intake/appointment-1',
+            state: { forceAi: true },
+          },
+        ]}
+        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+      >
+        <Routes>
+          <Route path="/patient/intake/:appointmentId" element={<AiConversationalIntakePage />} />
+          <Route path="/patient/intake/:appointmentId/manual" element={<div>Manual Route Sentinel</div>} />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+    expect(text).toContain('AI availability warning')
+    expect(text).not.toContain('Manual Route Sentinel')
+    expect(text).toContain('Health Intake')
+  })
 })

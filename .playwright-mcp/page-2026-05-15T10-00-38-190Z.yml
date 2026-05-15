@@ -1,0 +1,56 @@
+- generic [ref=e4]:
+  - navigation "Primary navigation" [ref=e5]:
+    - generic [ref=e6]: PatientAccess
+    - generic [ref=e7]: Patient
+    - list [ref=e8]:
+      - listitem [ref=e9]:
+        - link "Patient Dashboard" [ref=e10] [cursor=pointer]:
+          - /url: /patient/dashboard
+          - generic [ref=e11]: Patient Dashboard
+      - listitem [ref=e12]:
+        - link "Book Appointment" [ref=e13] [cursor=pointer]:
+          - /url: /patient/appointments/slots
+          - generic [ref=e14]: Book Appointment
+      - listitem [ref=e15]:
+        - link "My Appointments" [ref=e16] [cursor=pointer]:
+          - /url: /patient/appointments
+          - generic [ref=e17]: My Appointments
+      - listitem [ref=e18]:
+        - link "Health Intake" [ref=e19] [cursor=pointer]:
+          - /url: /patient/intake
+          - generic [ref=e20]: Health Intake
+      - listitem [ref=e21]:
+        - link "Documents" [ref=e22] [cursor=pointer]:
+          - /url: /documents/upload
+          - generic [ref=e23]: Documents
+      - listitem [ref=e24]:
+        - link "My Profile" [ref=e25] [cursor=pointer]:
+          - /url: /patient/profile
+          - generic [ref=e26]: My Profile
+    - button "Sign out" [ref=e28] [cursor=pointer]
+  - region "Patient Dashboard" [ref=e30]:
+    - generic [ref=e31]:
+      - generic [ref=e32]:
+        - heading "Patient Dashboard" [level=1] [ref=e33]
+        - paragraph [ref=e34]: Track appointments and swap updates in real time.
+      - status [ref=e35]: Realtime updates start automatically.
+    - status [ref=e36]:
+      - paragraph [ref=e37]:
+        - text: You have unsaved changes from a previous session.
+        - link "Resume task" [ref=e38] [cursor=pointer]:
+          - /url: /patient/appointments/slots
+      - button "Dismiss" [ref=e39] [cursor=pointer]
+    - status "Loading content" [ref=e40]:
+      - text: Loading content
+      - generic [ref=e41]:
+        - article [ref=e42]
+        - article [ref=e46]
+    - generic [ref=e50]:
+      - link "Find appointment slots" [ref=e51] [cursor=pointer]:
+        - /url: /patient/appointments/slots
+      - link "Manage my appointments" [ref=e52] [cursor=pointer]:
+        - /url: /patient/appointments
+      - link "Upload clinical documents" [ref=e53] [cursor=pointer]:
+        - /url: /documents/upload
+      - link "View waitlist status" [ref=e54] [cursor=pointer]:
+        - /url: /patient/waitlist

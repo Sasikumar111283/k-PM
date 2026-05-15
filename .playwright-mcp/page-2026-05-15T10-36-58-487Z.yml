@@ -1,0 +1,31 @@
+- generic [ref=e3]:
+  - banner [ref=e501]:
+    - generic [ref=e502]: PatientAccess
+  - main [ref=e503]:
+    - generic "Sign in" [ref=e504]:
+      - heading "Sign in" [level=1] [ref=e505]
+      - paragraph [ref=e506]: Use your registered credentials to access your portal.
+      - status [ref=e507]:
+        - generic [ref=e508]: ℹ️
+        - paragraph [ref=e509]: Session expired. Please sign in again.
+      - generic [ref=e510]:
+        - generic [ref=e511]:
+          - generic [ref=e512]: Email address
+          - textbox "Email address" [ref=e513]: admin@propeliq.dev
+        - generic [ref=e514]:
+          - generic [ref=e515]: Password
+          - generic [ref=e516]:
+            - textbox "Password" [ref=e517]: Admin@12345!
+            - button "Show password" [ref=e518] [cursor=pointer]: Show
+        - generic [ref=e519]:
+          - generic [ref=e520]:
+            - checkbox "Remember me" [ref=e521]
+            - text: Remember me
+          - link "Forgot password?" [disabled] [ref=e522]:
+            - /url: "#"
+        - button "Sign in" [ref=e523] [cursor=pointer]
+      - separator [ref=e524]
+      - paragraph [ref=e525]:
+        - text: Don't have an account?
+        - link "Create one" [ref=e526] [cursor=pointer]:
+          - /url: /register

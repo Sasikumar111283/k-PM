@@ -1,5 +1,5 @@
 ﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import AiChatThread from '../../components/intake/AiChatThread'
 import ManualSwitchBanner from '../../components/intake/ManualSwitchBanner'
 import { IntakeProvider, useIntakeContext } from '../../context/IntakeContext'
@@ -38,6 +38,14 @@ function formatPatientInitials(firstName?: string, lastName?: string): string {
   return initials || 'PT'
 }
 
+function createConversationId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return `conv-${crypto.randomUUID()}`
+  }
+
+  return `conv-${Date.now()}-${Math.random().toString(16).slice(2, 10)}`
+}
+
 function buildInitialMessages(patientName: string, appointmentLabel: string, appointmentDateLabel: string): string[] {
   return [
     `👋 Hi ${patientName}! I'm your health intake assistant. I'll help you prepare for your ${appointmentLabel} on ${appointmentDateLabel}.`,
@@ -68,6 +76,7 @@ function buildExtractionSummaryMessage(session: ConversationalIntakeSession): st
 // â”€â”€ Inner page (requires IntakeContext) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 function AiConversationalIntakeInner() {
+  const location = useLocation()
   const navigate = useNavigate()
   const { session: authSession, profileSnapshot } = useAuthSession()
   const { appointmentSummaries } = useBookingContext()
@@ -85,13 +94,16 @@ function AiConversationalIntakeInner() {
     beginSubmit,
     setSubmitSuccess,
     setSubmitError,
-    setManualFallback,
     setIntakeMode,
   } = useIntakeContext()
 
   const [inputText, setInputText] = useState('')
   const [isSwitchingManual, setIsSwitchingManual] = useState(false)
   const [patientMessages, setPatientMessages] = useState<string[]>([])
+  const conversationIdRef = useRef<string>(createConversationId())
+  const [availabilityWarning, setAvailabilityWarning] = useState<string | null>(
+    (location.state as { availabilityWarning?: string } | null)?.availabilityWarning ?? null,
+  )
   const isTyping = phase === 'extracting'
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const appointmentSummary = useMemo(
@@ -107,6 +119,16 @@ function AiConversationalIntakeInner() {
   const patientInitials = formatPatientInitials(profileSnapshot?.firstName, profileSnapshot?.lastName)
 
   // Auto-resize textarea on input
+  useEffect(() => {
+    if (!appointmentId) {
+      return
+    }
+
+    // Keep a stable conversation correlation id per appointment during this page session.
+    conversationIdRef.current = createConversationId()
+    setPatientMessages([])
+  }, [appointmentId])
+
   useEffect(() => {
     const el = textareaRef.current
     if (!el) return
@@ -132,7 +154,7 @@ function AiConversationalIntakeInner() {
 
     const result = await extractConversation(authSession.accessToken, appointmentId, {
       patientMessages: nextPatientMessages,
-      conversationId: `conv-${appointmentId}`,
+      conversationId: conversationIdRef.current,
     })
 
     if (!result.ok) {
@@ -193,7 +215,12 @@ function AiConversationalIntakeInner() {
   ])
 
   const handleSwitchToManual = useCallback(async () => {
-    if (!authSession?.accessToken || !appointmentId) {
+    if (!appointmentId) {
+      navigate('/patient/intake')
+      return
+    }
+
+    if (!authSession?.accessToken) {
       navigate(`/patient/intake/${appointmentId}/manual`)
       return
     }
@@ -208,13 +235,18 @@ function AiConversationalIntakeInner() {
 
   useEffect(() => {
     if (!appointmentId || !showAiUnavailableBanner || phase === 'submitted') {
+      if (!showAiUnavailableBanner) {
+        setAvailabilityWarning(null)
+      }
       return
     }
 
-    setManualFallback('AI features temporarily unavailable. Redirecting to manual intake.')
-    setIntakeMode('manual')
-    navigate(`/patient/intake/${appointmentId}/manual`, { replace: true })
-  }, [appointmentId, navigate, phase, setIntakeMode, setManualFallback, showAiUnavailableBanner])
+    setAvailabilityWarning('AI features are currently degraded. You can continue in AI Chat and switch to manual anytime.')
+  }, [
+    appointmentId,
+    phase,
+    showAiUnavailableBanner,
+  ])
 
   useEffect(() => {
     if (!authSession?.accessToken || !appointmentId) {
@@ -225,14 +257,24 @@ function AiConversationalIntakeInner() {
 
     async function checkAvailability() {
       const result = await getManualIntakeAvailability(authSession.accessToken, appointmentId)
-      if (!isMounted || !result.ok) {
+      if (!isMounted) {
+        return
+      }
+
+      if (!result.ok) {
+        setAvailabilityWarning('Could not verify AI availability right now. Continuing in AI Chat mode.')
         return
       }
 
       if (!result.data.isAiAvailable || result.data.activeMode === 'manual') {
-        setIntakeMode('manual')
-        navigate(`/patient/intake/${appointmentId}/manual`, { replace: true })
+        setAvailabilityWarning(
+          result.data.message ??
+            'AI assistant may be limited right now. You can continue in AI Chat or switch to manual form.',
+        )
+        return
       }
+
+      setAvailabilityWarning(null)
     }
 
     void checkAvailability()
@@ -240,7 +282,7 @@ function AiConversationalIntakeInner() {
     return () => {
       isMounted = false
     }
-  }, [authSession?.accessToken, appointmentId, navigate, setIntakeMode])
+  }, [authSession?.accessToken, appointmentId])
 
   const acceptedCount = session
     ? [...session.symptoms, ...session.medications, ...session.allergies, ...session.history].filter(
@@ -291,7 +333,7 @@ function AiConversationalIntakeInner() {
             className="intake-mode-btn active"
             aria-pressed={true}
           >
-            ðŸ¤– AI Chat
+            AI Chat
           </button>
           <button
             type="button"
@@ -308,6 +350,15 @@ function AiConversationalIntakeInner() {
       </header>
 
       {/* â”€â”€â”€ Fallback banner (AC-5, UXR-603) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {availabilityWarning && phase !== 'fallback' && (
+        <div className="manual-switch-banner auto-activated" role="status" aria-live="polite">
+          <div className="manual-switch-banner-copy">
+            <strong>AI availability warning</strong>
+            <p>{availabilityWarning}</p>
+          </div>
+        </div>
+      )}
+
       {phase === 'fallback' && (
         <ManualSwitchBanner
           appointmentId={appointmentId ?? ''}
