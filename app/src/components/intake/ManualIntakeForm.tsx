@@ -156,7 +156,7 @@ export default function ManualIntakeForm({
             aria-describedby={fieldErrors.medications ? 'manual-medications-error' : undefined}
             required
           />
-          <p className="manual-field-helper">Include dosage and frequency if known.</p>
+          <p className="manual-field-helper">Required, at least 5 characters. Include dosage and frequency if known.</p>
           {fieldErrors.medications ? (
             <InlineFieldError id="manual-medications-error" message={fieldErrors.medications} />
           ) : null}

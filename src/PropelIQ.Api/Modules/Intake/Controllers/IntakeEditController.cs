@@ -1,6 +1,6 @@
-using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text.Json;
+using System.IdentityModel.Tokens.Jwt;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PropelIQ.Api.Modules.Audit.Models;
@@ -160,22 +160,13 @@ public sealed class IntakeEditController : ControllerBase
     /// </summary>
     private string? GetPatientId()
     {
-        var handler = new JwtSecurityTokenHandler();
-        var token = HttpContext.Request.Headers["Authorization"]
-            .ToString()
-            .Replace("Bearer ", "");
-
-        if (string.IsNullOrEmpty(token))
-            return null;
-
-        try
-        {
-            var jwtToken = handler.ReadJwtToken(token);
-            return jwtToken.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
-        }
-        catch
-        {
-            return null;
-        }
+        return User.FindFirstValue(JwtRegisteredClaimNames.Sub)
+            ?? User.FindFirstValue("sub")
+            ?? User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? User.Claims.FirstOrDefault(
+                claim => string.Equals(
+                    claim.Type,
+                    "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier",
+                    StringComparison.OrdinalIgnoreCase))?.Value;
     }
 }

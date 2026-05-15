@@ -6,3 +6,4 @@
 - Local .NET 8 is installed under `C:\Users\SadasivamRaj\.dotnet`; use that `dotnet.exe` explicitly or set `DOTNET_ROOT`, because the machine-wide `dotnet` resolves to .NET 10 only.
 - Backend startup currently fails after host initialization if `src/PropelIQ.Api/appsettings.Development.json` still contains placeholder Upstash Redis credentials.
 - Booking confirm 500s on /api/v1/bookings/confirm can come from partial Appointments schema drift even when EF migration history is current; startup guard SQL should ensure ArrivedAt, LateArrivalNote, NoShowRiskLevel, NoShowRiskScore, and IsNewPatient exist before serving traffic.
+- Intake-edit debugging: if logs still show removed markers (for example legacy claim-dump logs) after code edits, the process on :5194 is a stale build; restart the source-run API process before trusting runtime verification.

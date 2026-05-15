@@ -86,7 +86,19 @@ public sealed class ManualIntakeController : ControllerBase
     {
         if (!ModelState.IsValid)
         {
-            var errors = ModelState.Values
+            var errors = ModelState
+                .Where(entry => entry.Value is not null && entry.Value.Errors.Count > 0)
+                .SelectMany(entry => entry.Value!.Errors.Select(error => new ManualIntakeValidationError
+                {
+                    Code = "VALIDATION_ERROR",
+                    Message = error.ErrorMessage,
+                    Field = string.IsNullOrWhiteSpace(entry.Key) ? "general" : entry.Key
+                }))
+                .ToList();
+
+            if (errors.Count == 0)
+            {
+                errors = ModelState.Values
                 .SelectMany(v => v.Errors)
                 .Select(e => new ManualIntakeValidationError
                 {
@@ -95,6 +107,7 @@ public sealed class ManualIntakeController : ControllerBase
                     Field = "general"
                 })
                 .ToList();
+            }
 
             return UnprocessableEntity(new { errors = errors });
         }

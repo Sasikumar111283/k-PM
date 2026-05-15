@@ -1,0 +1,129 @@
+- generic [ref=e4]:
+  - navigation "Primary navigation" [ref=e5]:
+    - generic [ref=e6]: PatientAccess
+    - generic [ref=e7]: Patient
+    - list [ref=e8]:
+      - listitem [ref=e9]:
+        - link "Patient Dashboard" [ref=e10] [cursor=pointer]:
+          - /url: /patient/dashboard
+          - generic [ref=e11]: Patient Dashboard
+      - listitem [ref=e12]:
+        - link "Book Appointment" [ref=e13] [cursor=pointer]:
+          - /url: /patient/appointments/slots
+          - generic [ref=e14]: Book Appointment
+      - listitem [ref=e15]:
+        - link "My Appointments" [ref=e16] [cursor=pointer]:
+          - /url: /patient/appointments
+          - generic [ref=e17]: My Appointments
+      - listitem [ref=e18]:
+        - link "Health Intake" [ref=e19] [cursor=pointer]:
+          - /url: /patient/intake
+          - generic [ref=e20]: Health Intake
+      - listitem [ref=e21]:
+        - link "Documents" [ref=e22] [cursor=pointer]:
+          - /url: /documents/upload
+          - generic [ref=e23]: Documents
+      - listitem [ref=e24]:
+        - link "My Profile" [ref=e25] [cursor=pointer]:
+          - /url: /patient/profile
+          - generic [ref=e26]: My Profile
+    - button "Sign out" [ref=e28] [cursor=pointer]
+  - generic [ref=e29]:
+    - status [ref=e116]:
+      - paragraph [ref=e117]:
+        - strong [ref=e118]: AI features temporarily unavailable.
+        - text: Manual intake, booking, and queue workflows remain available.
+      - paragraph [ref=e119]: AI sidecar unavailable
+    - generic [ref=e30]:
+      - banner [ref=e31]:
+        - generic [ref=e32]:
+          - heading "Health Intake" [level=1] [ref=e33]
+          - paragraph [ref=e34]: General Check-up · Jan 22, 2026
+        - generic [ref=e35]:
+          - group "Intake method" [ref=e36]:
+            - button "AI Chat" [ref=e37] [cursor=pointer]
+            - button "Manual Form" [pressed] [ref=e38] [cursor=pointer]
+          - generic [ref=e39]: Patient
+          - generic [ref=e40]: PT
+      - generic [ref=e41]:
+        - heading "Health Intake Form" [level=2] [ref=e42]
+        - paragraph [ref=e43]: General Check-up on Jan 22, 2026. Complete your health intake details. Required fields are marked with *.
+        - alert [ref=e45]: Failed to load intake for edit. Please check your connection and try again.
+        - generic [ref=e46]:
+          - region "Chief complaint" [ref=e47]:
+            - heading "Chief complaint" [level=2] [ref=e48]
+            - generic [ref=e49]:
+              - generic [ref=e50]: Primary reason for visit *
+              - textbox "Primary reason for visit *" [ref=e51]:
+                - /placeholder: Describe your main symptoms or concern...
+            - generic [ref=e52]:
+              - generic [ref=e53]: Duration
+              - combobox "Duration" [ref=e54]:
+                - option "Less than 1 week"
+                - option "1-2 weeks" [selected]
+                - option "2-4 weeks"
+                - option "More than 1 month"
+                - option "Chronic / ongoing"
+            - generic [ref=e55]:
+              - generic [ref=e56]: Severity (1 = mild, 10 = severe)
+              - slider "Severity (1 = mild, 10 = severe)" [ref=e57]: "6"
+              - generic [ref=e58]:
+                - generic [ref=e59]: 1 (Mild)
+                - generic [ref=e60]: "Current: 6"
+                - generic [ref=e61]: 10 (Severe)
+          - region "Current medications" [ref=e62]:
+            - heading "Current medications" [level=2] [ref=e63]
+            - generic [ref=e64]:
+              - generic [ref=e65]: List any medications, vitamins, or supplements *
+              - textbox "List any medications, vitamins, or supplements *" [ref=e66]:
+                - /placeholder: e.g. Lisinopril 10mg daily, Vitamin D 1000 IU
+              - paragraph [ref=e67]: Required, at least 5 characters. Include dosage and frequency if known.
+          - region "Allergies" [ref=e68]:
+            - heading "Allergies" [level=2] [ref=e69]
+            - generic [ref=e70]:
+              - generic [ref=e71]: Do you have any known allergies? *
+              - group "Allergy selection" [ref=e72]:
+                - generic [ref=e73] [cursor=pointer]:
+                  - checkbox "Penicillin" [ref=e74]
+                  - generic [ref=e75]: Penicillin
+                - generic [ref=e76] [cursor=pointer]:
+                  - checkbox "Sulfa drugs" [ref=e77]
+                  - generic [ref=e78]: Sulfa drugs
+                - generic [ref=e79] [cursor=pointer]:
+                  - checkbox "NSAIDs (e.g. ibuprofen)" [ref=e80]
+                  - generic [ref=e81]: NSAIDs (e.g. ibuprofen)
+                - generic [ref=e82] [cursor=pointer]:
+                  - checkbox "No known allergies" [ref=e83]
+                  - generic [ref=e84]: No known allergies
+            - generic [ref=e85]:
+              - generic [ref=e86]: Other allergies (describe reaction)
+              - textbox "Other allergies (describe reaction)" [ref=e87]:
+                - /placeholder: e.g. Latex - hives and swelling
+          - region "Medical history" [ref=e88]:
+            - heading "Medical history" [level=2] [ref=e89]
+            - generic [ref=e90]:
+              - generic [ref=e91]: Check any conditions that apply *
+              - group "Medical history selection" [ref=e92]:
+                - generic [ref=e93] [cursor=pointer]:
+                  - checkbox "Hypertension" [ref=e94]
+                  - generic [ref=e95]: Hypertension
+                - generic [ref=e96] [cursor=pointer]:
+                  - checkbox "Diabetes" [ref=e97]
+                  - generic [ref=e98]: Diabetes
+                - generic [ref=e99] [cursor=pointer]:
+                  - checkbox "Heart disease" [ref=e100]
+                  - generic [ref=e101]: Heart disease
+                - generic [ref=e102] [cursor=pointer]:
+                  - checkbox "Asthma" [ref=e103]
+                  - generic [ref=e104]: Asthma
+                - generic [ref=e105] [cursor=pointer]:
+                  - checkbox "Depression / Anxiety" [ref=e106]
+                  - generic [ref=e107]: Depression / Anxiety
+                - generic [ref=e108] [cursor=pointer]:
+                  - checkbox "None of the above" [ref=e109]
+                  - generic [ref=e110]: None of the above
+          - generic [ref=e111]:
+            - button "Cancel" [ref=e112] [cursor=pointer]
+            - generic [ref=e113]:
+              - button "Save draft" [ref=e114] [cursor=pointer]
+              - button "Submit Intake" [ref=e115] [cursor=pointer]

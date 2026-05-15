@@ -25,7 +25,7 @@ export async function loadIntakeForEdit(
   appointmentId: string,
 ): Promise<{ ok: true; data: IntakeEditLoadResponse } | { ok: false; error: IntakeEditErrorResponse }> {
   try {
-    const response = await fetch(getApiUrl(`/v1/intake-edit/${appointmentId}`), {
+    const response = await fetch(getApiUrl(`/api/v1/intake-edit/${appointmentId}`), {
       method: 'GET',
       headers: {
         Authorization: `Bearer ${accessToken}`,
@@ -63,7 +63,7 @@ export async function saveIntakeEdit(
   request: IntakeEditRequest,
 ): Promise<{ ok: true; data: IntakeEditResponse } | { ok: false; error: IntakeEditErrorResponse }> {
   try {
-    const response = await fetch(getApiUrl(`/v1/intake-edit/${appointmentId}`), {
+    const response = await fetch(getApiUrl(`/api/v1/intake-edit/${appointmentId}`), {
       method: 'PUT',
       headers: {
         Authorization: `Bearer ${accessToken}`,
