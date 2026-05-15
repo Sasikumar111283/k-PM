@@ -88,10 +88,10 @@ public sealed class IntakeEditService : IIntakeEditService
         {
             IntakeId = existingRecord.IntakeId,
             HasExistingRecord = true,
-            Vitals = existingRecord.Vitals,
-            MedicalHistory = existingRecord.MedicalHistory,
-            Medications = existingRecord.Medications,
-            Allergies = existingRecord.Allergies,
+            Vitals = DeserializeField(existingRecord.Vitals),
+            MedicalHistory = DeserializeField(existingRecord.MedicalHistory),
+            Medications = DeserializeField(existingRecord.Medications),
+            Allergies = DeserializeField(existingRecord.Allergies),
             SubmittedAt = existingRecord.SubmittedAt,
             LastEditedAt = existingRecord.LastEditedAt,
             Source = existingRecord.Source.ToString(),
@@ -138,23 +138,28 @@ public sealed class IntakeEditService : IIntakeEditService
         // Track changed fields for audit context
         var changedFields = new Dictionary<string, object>();
 
-        if (existing.Vitals != request.Vitals)
-            changedFields["vitals"] = new { old = existing.Vitals, @new = request.Vitals };
+        var existingVitals = DeserializeField(existing.Vitals);
+        var existingMedicalHistory = DeserializeField(existing.MedicalHistory);
+        var existingMedications = DeserializeField(existing.Medications);
+        var existingAllergies = DeserializeField(existing.Allergies);
 
-        if (existing.MedicalHistory != request.MedicalHistory)
-            changedFields["medicalHistory"] = new { old = existing.MedicalHistory, @new = request.MedicalHistory };
+        if (existingVitals != request.Vitals)
+            changedFields["vitals"] = new { old = existingVitals, @new = request.Vitals };
 
-        if (existing.Medications != request.Medications)
-            changedFields["medications"] = new { old = existing.Medications, @new = request.Medications };
+        if (existingMedicalHistory != request.MedicalHistory)
+            changedFields["medicalHistory"] = new { old = existingMedicalHistory, @new = request.MedicalHistory };
 
-        if (existing.Allergies != request.Allergies)
-            changedFields["allergies"] = new { old = existing.Allergies, @new = request.Allergies };
+        if (existingMedications != request.Medications)
+            changedFields["medications"] = new { old = existingMedications, @new = request.Medications };
+
+        if (existingAllergies != request.Allergies)
+            changedFields["allergies"] = new { old = existingAllergies, @new = request.Allergies };
 
         // Apply updates to mutable fields
-        existing.Vitals = request.Vitals;
-        existing.MedicalHistory = request.MedicalHistory;
-        existing.Medications = request.Medications;
-        existing.Allergies = request.Allergies;
+        existing.Vitals = SerializeField(request.Vitals);
+        existing.MedicalHistory = SerializeField(request.MedicalHistory);
+        existing.Medications = SerializeField(request.Medications);
+        existing.Allergies = SerializeField(request.Allergies);
 
         // AC-2: Update LastEditedAt but preserve Source and IsConfirmedByPatient
         var editedAt = DateTime.UtcNow;
@@ -187,5 +192,32 @@ public sealed class IntakeEditService : IIntakeEditService
         };
 
         return (response, auditContext);
+    }
+
+    private static string? SerializeField(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return null;
+        }
+
+        return JsonSerializer.Serialize(value, JsonOptions);
+    }
+
+    private static string? DeserializeField(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return null;
+        }
+
+        try
+        {
+            return JsonSerializer.Deserialize<string>(json, JsonOptions);
+        }
+        catch
+        {
+            return json;
+        }
     }
 }

@@ -57,6 +57,51 @@ function mapFieldErrors(errors: ManualIntakeValidationError[]): Record<string, s
   }, {})
 }
 
+function buildClientValidationErrors(
+  formData: ManualIntakeFormData,
+): ManualIntakeValidationError[] {
+  const requiredFields: Array<{
+    field: keyof ManualIntakeFormData
+    emptyMessage: string
+    minLengthMessage: string
+  }> = [
+    {
+      field: 'medicalHistory',
+      emptyMessage: 'Medical history is required.',
+      minLengthMessage: 'Medical history must be at least 5 characters.',
+    },
+    {
+      field: 'medications',
+      emptyMessage: 'Current medications are required.',
+      minLengthMessage: 'Medications must be at least 5 characters.',
+    },
+    {
+      field: 'allergies',
+      emptyMessage: 'Allergies are required.',
+      minLengthMessage: 'Allergies must be at least 5 characters.',
+    },
+    {
+      field: 'symptoms',
+      emptyMessage: 'Current symptoms are required.',
+      minLengthMessage: 'Symptoms must be at least 5 characters.',
+    },
+  ]
+
+  return requiredFields.flatMap(({ field, emptyMessage, minLengthMessage }) => {
+    const value = formData[field].trim()
+
+    if (value.length === 0) {
+      return [{ code: 'VALIDATION_ERROR', field, message: emptyMessage }]
+    }
+
+    if (value.length < 5) {
+      return [{ code: 'VALIDATION_ERROR', field, message: minLengthMessage }]
+    }
+
+    return []
+  })
+}
+
 function ManualIntakeInner() {
   const navigate = useNavigate()
   const { session: authSession, profileSnapshot } = useAuthSession()
@@ -206,6 +251,14 @@ function ManualIntakeInner() {
   const handleSubmit = useCallback(async () => {
     if (!authSession?.accessToken || !appointmentId) {
       setLoadError('Authentication is required to submit intake.')
+      return
+    }
+
+    const clientValidationErrors = buildClientValidationErrors(formData)
+    if (clientValidationErrors.length > 0) {
+      setFieldErrors(mapFieldErrors(clientValidationErrors))
+      setSummaryErrors(clientValidationErrors)
+      setSuccessMessage(null)
       return
     }
 

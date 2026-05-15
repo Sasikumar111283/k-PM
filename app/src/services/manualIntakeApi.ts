@@ -11,7 +11,8 @@ interface ErrorPayload {
   code?: string
   message?: string
   error?: string
-  errors?: ManualIntakeValidationError[]
+  errors?: ManualIntakeValidationError[] | Record<string, string[]>
+  title?: string
 }
 
 const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '')
@@ -27,15 +28,53 @@ function manualIntakeUrl(appointmentId: string, path = ''): string {
 async function readJsonBody<T>(response: Response): Promise<T | null> {
   const text = await response.text()
   if (!text) return null
-  return JSON.parse(text) as T
+
+  try {
+    return JSON.parse(text) as T
+  } catch {
+    return null
+  }
+}
+
+function normalizeFieldName(field: string): string {
+  if (!field) {
+    return 'general'
+  }
+
+  return field[0].toLowerCase() + field.slice(1)
+}
+
+function normalizeValidationErrors(
+  errors: ErrorPayload['errors'],
+): ManualIntakeValidationError[] | undefined {
+  if (!errors) {
+    return undefined
+  }
+
+  if (Array.isArray(errors)) {
+    return errors
+  }
+
+  const normalized = Object.entries(errors).flatMap(([field, messages]) => {
+    return messages.map((message) => ({
+      code: 'VALIDATION_ERROR',
+      field: normalizeFieldName(field),
+      message,
+    }))
+  })
+
+  return normalized.length > 0 ? normalized : undefined
 }
 
 function toApiError(status: number, payload: ErrorPayload | null, fallback: string) {
+  const validationErrors = normalizeValidationErrors(payload?.errors)
+  const message = payload?.message ?? payload?.error ?? payload?.title ?? fallback
+
   return {
     status,
     code: payload?.code ?? null,
-    message: payload?.message ?? payload?.error ?? fallback,
-    validationErrors: payload?.errors,
+    message,
+    validationErrors,
   }
 }
 
