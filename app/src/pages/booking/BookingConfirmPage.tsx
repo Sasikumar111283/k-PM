@@ -150,6 +150,22 @@ export default function BookingConfirmPage() {
     })
   }, [insuranceDraft, profileSnapshot, setInsuranceDraft])
 
+  // Auto-submit the booking once per slot on mount to persist the confirmation
+  // and populate appointmentSummaries for My Appointments.
+  useEffect(() => {
+    if (!selectedSlot || latestConfirmation?.slotId === selectedSlot.slotId) {
+      return
+    }
+
+    if (autoSubmittedSlotIdRef.current === selectedSlot.slotId) {
+      return
+    }
+
+    autoSubmittedSlotIdRef.current = selectedSlot.slotId
+    void handleSubmit(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedSlot?.slotId])
+
   async function handleSubmit(isAutomatic = false): Promise<string | null> {
     if (!session?.accessToken || !selectedSlot || isSubmitting) {
       return null
@@ -771,6 +787,9 @@ export default function BookingConfirmPage() {
           <div className="booking-confirm-actions booking-confirm-actions-wide">
             <Link to="/patient/intake" className="slot-button-primary">
               Complete health intake
+            </Link>
+            <Link to="/patient/appointments" className="slot-button-secondary">
+              View My Appointments
             </Link>
             <Link to="/patient/dashboard" className="slot-button-secondary">
               Back to dashboard

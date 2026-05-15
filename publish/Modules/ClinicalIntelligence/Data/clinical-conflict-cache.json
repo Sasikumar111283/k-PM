@@ -1,0 +1,30 @@
+{
+  "medicationInteractions": [
+    {
+      "firstMedication": "warfarin",
+      "secondMedication": "ibuprofen",
+      "severity": "Critical",
+      "summary": "Concurrent use can increase bleeding risk."
+    },
+    {
+      "firstMedication": "lisinopril",
+      "secondMedication": "potassium chloride",
+      "severity": "High",
+      "summary": "Concurrent use can elevate potassium levels."
+    }
+  ],
+  "diagnosisContradictions": [
+    {
+      "firstDiagnosis": "hypertension",
+      "secondDiagnosis": "hypotension",
+      "severity": "High",
+      "summary": "Opposing blood pressure diagnoses require review."
+    },
+    {
+      "firstDiagnosis": "diabetes mellitus",
+      "secondDiagnosis": "no diabetes",
+      "severity": "High",
+      "summary": "Conflicting diabetes status requires review."
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+- generic [ref=e4]:
+  - navigation "Primary navigation" [ref=e5]:
+    - generic [ref=e6]: PatientAccess
+    - generic [ref=e7]: Patient
+    - list [ref=e8]:
+      - listitem [ref=e9]:
+        - link "Patient Dashboard" [ref=e10] [cursor=pointer]:
+          - /url: /patient/dashboard
+          - generic [ref=e11]: Patient Dashboard
+      - listitem [ref=e12]:
+        - link "Book Appointment" [ref=e13] [cursor=pointer]:
+          - /url: /patient/appointments/slots
+          - generic [ref=e14]: Book Appointment
+      - listitem [ref=e15]:
+        - link "My Appointments" [ref=e16] [cursor=pointer]:
+          - /url: /patient/appointments
+          - generic [ref=e17]: My Appointments
+      - listitem [ref=e18]:
+        - link "Health Intake" [ref=e19] [cursor=pointer]:
+          - /url: /patient/intake
+          - generic [ref=e20]: Health Intake
+      - listitem [ref=e21]:
+        - link "Documents" [ref=e22] [cursor=pointer]:
+          - /url: /documents/upload
+          - generic [ref=e23]: Documents
+      - listitem [ref=e24]:
+        - link "My Profile" [ref=e25] [cursor=pointer]:
+          - /url: /patient/profile
+          - generic [ref=e26]: My Profile
+    - button "Sign out" [ref=e28] [cursor=pointer]
+  - generic [ref=e30]:
+    - banner [ref=e31]:
+      - generic [ref=e32]:
+        - heading "Health Intake" [level=1] [ref=e33]
+        - paragraph [ref=e34]: General Check-up · Jan 22, 2026
+      - generic [ref=e35]:
+        - group "Intake method" [ref=e36]:
+          - button "AI Chat" [pressed] [ref=e37] [cursor=pointer]
+          - button "Manual Form" [ref=e38] [cursor=pointer]
+        - generic [ref=e39]: Patient
+        - generic [ref=e40]: SJ
+    - status [ref=e61]:
+      - generic [ref=e62]:
+        - strong [ref=e63]: AI availability warning
+        - paragraph [ref=e64]: Could not verify AI availability right now. Continuing in AI Chat mode.
+    - generic [ref=e41]:
+      - log "Intake conversation" [ref=e42]:
+        - generic "AI message" [ref=e44]:
+          - generic [ref=e45]: 👋 Hi Sarah Johnson! I'm your health intake assistant. I'll help you prepare for your General Check-up on January 22nd.
+          - generic [ref=e46]:
+            - generic [ref=e47]: 🤖 AI Assisted
+            - text: · 03:32 PM
+        - generic "AI message" [ref=e49]:
+          - generic [ref=e50]: What is your primary reason for this visit today?
+          - generic [ref=e51]:
+            - generic [ref=e52]: 🤖 AI Assisted
+            - text: · 03:32 PM
+      - generic [ref=e53]:
+        - generic [ref=e54]: Type your response
+        - textbox "Type your response" [ref=e55]:
+          - /placeholder: Type your responseâ€¦ (Enter to send)
+        - button "Send message" [disabled] [ref=e56]: ➤
+    - contentinfo [ref=e57]:
+      - generic [ref=e58]:
+        - generic [ref=e59]: Accept at least one item to submit
+        - button "Save intake & return to appointments" [disabled] [ref=e60]

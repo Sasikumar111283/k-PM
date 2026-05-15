@@ -1,0 +1,87 @@
+- generic [ref=e27]:
+  - navigation "Primary navigation" [ref=e28]:
+    - generic [ref=e29]: PatientAccess
+    - generic [ref=e30]: Admin
+    - list [ref=e31]:
+      - listitem [ref=e32]:
+        - link "User Management" [ref=e33] [cursor=pointer]:
+          - /url: /admin/dashboard
+          - generic [ref=e34]: User Management
+      - listitem [ref=e35]:
+        - link "Reminder Configuration" [ref=e36] [cursor=pointer]:
+          - /url: /admin/reminder-configurations
+          - generic [ref=e37]: Reminder Configuration
+      - listitem [ref=e38]:
+        - link "Audit Log" [ref=e39] [cursor=pointer]:
+          - /url: /admin/audit-log
+          - generic [ref=e40]: Audit Log
+      - listitem [ref=e41]:
+        - link "AI Report" [ref=e42] [cursor=pointer]:
+          - /url: /admin/ai-report
+          - generic [ref=e43]: AI Report
+    - button "Sign out" [ref=e45] [cursor=pointer]
+  - generic [ref=e46]:
+    - status [ref=e47]:
+      - paragraph [ref=e48]:
+        - strong [ref=e49]: AI features temporarily unavailable.
+        - text: Manual intake, booking, and queue workflows remain available.
+      - paragraph [ref=e50]: AI sidecar unavailable
+    - region "User Accounts" [ref=e51]:
+      - generic [ref=e53]:
+        - heading "User Accounts" [level=1] [ref=e54]
+        - paragraph [ref=e55]: Search, create, update roles, and deactivate accounts.
+      - status [ref=e56]:
+        - paragraph [ref=e57]:
+          - text: You have unsaved changes from a previous session.
+          - link "Resume task" [ref=e58] [cursor=pointer]:
+            - /url: /patient/intake/appointment-1
+        - button "Dismiss" [ref=e59] [cursor=pointer]
+      - generic [ref=e60]:
+        - search [ref=e61]:
+          - generic [ref=e62]: Search users
+          - generic [ref=e63]:
+            - generic [ref=e64]: 🔍
+            - searchbox "Search users" [ref=e65]
+          - button "Search" [ref=e66] [cursor=pointer]
+        - button "+ Add User" [ref=e67] [cursor=pointer]
+      - table "User accounts" [ref=e69]:
+        - rowgroup [ref=e70]:
+          - row "Name Email Role Active status Actions" [ref=e71]:
+            - columnheader "Name" [ref=e72]
+            - columnheader "Email" [ref=e73]
+            - columnheader "Role" [ref=e74]
+            - columnheader "Active status" [ref=e75]
+            - columnheader "Actions" [ref=e76]
+        - rowgroup [ref=e77]:
+          - row "Sarah Miller sarah.miller@staff.com Staff Active Edit" [ref=e78]:
+            - cell "Sarah Miller" [ref=e79]
+            - cell "sarah.miller@staff.com" [ref=e80]
+            - cell "Staff" [ref=e81]
+            - cell "Active" [ref=e82]:
+              - generic [ref=e83]: Active
+            - cell "Edit" [ref=e84]:
+              - button "Edit" [ref=e85] [cursor=pointer]
+          - row "Dev Patient patient@propeliq.dev Patient Active Edit" [ref=e86]:
+            - cell "Dev Patient" [ref=e87]
+            - cell "patient@propeliq.dev" [ref=e88]
+            - cell "Patient" [ref=e89]
+            - cell "Active" [ref=e90]:
+              - generic [ref=e91]: Active
+            - cell "Edit" [ref=e92]:
+              - button "Edit" [ref=e93] [cursor=pointer]
+          - row "Dev Admin admin@propeliq.dev Admin Active Edit" [ref=e94]:
+            - cell "Dev Admin" [ref=e95]
+            - cell "admin@propeliq.dev" [ref=e96]
+            - cell "Admin" [ref=e97]
+            - cell "Active" [ref=e98]:
+              - generic [ref=e99]: Active
+            - cell "Edit" [ref=e100]:
+              - button "Edit" [ref=e101] [cursor=pointer]
+          - row "John Smith john.smith@example.com Patient Active Edit" [ref=e102]:
+            - cell "John Smith" [ref=e103]
+            - cell "john.smith@example.com" [ref=e104]
+            - cell "Patient" [ref=e105]
+            - cell "Active" [ref=e106]:
+              - generic [ref=e107]: Active
+            - cell "Edit" [ref=e108]:
+              - button "Edit" [ref=e109] [cursor=pointer]

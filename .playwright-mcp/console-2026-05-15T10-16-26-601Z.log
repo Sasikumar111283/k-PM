@@ -1,0 +1,18 @@
+[    1051ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/chunk-TYILIMWK.js?v=bc730ef7:21550
+[    1098ms] [WARNING] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition. @ http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=bc730ef7:4435
+[    1099ms] [WARNING] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath. @ http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=bc730ef7:4435
+[    1153ms] [ERROR] Failed to load resource: the server responded with a status of 401 (Unauthorized) @ http://localhost:5173/api/v1/manual-intake/2c61c120-c8af-4dea-9980-9ffb59215bf5/availability:0
+[    1153ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:5173/api/v1/patient/notifications/swap-upgrades:0
+[    1154ms] [ERROR] Failed to load resource: the server responded with a status of 401 (Unauthorized) @ http://localhost:5173/api/v1/manual-intake/2c61c120-c8af-4dea-9980-9ffb59215bf5/availability:0
+[    8847ms] [ERROR] Failed to load resource: the server responded with a status of 401 (Unauthorized) @ http://localhost:5173/api/v1/intake/2c61c120-c8af-4dea-9980-9ffb59215bf5/extract:0
+[    8859ms] [ERROR] Failed to load resource: the server responded with a status of 401 (Unauthorized) @ http://localhost:5173/api/v1/auth/session/sign-out:0
+[  779518ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:5173/api/v1/patient/notifications/swap-upgrades:0
+[  794042ms] [ERROR] Failed to load resource: the server responded with a status of 401 (Unauthorized) @ http://localhost:5173/api/v1/manual-intake/2c61c120-c8af-4dea-9980-9ffb59215bf5/availability:0
+[  794042ms] [ERROR] Failed to load resource: the server responded with a status of 401 (Unauthorized) @ http://localhost:5173/api/v1/manual-intake/2c61c120-c8af-4dea-9980-9ffb59215bf5/availability:0
+[  838642ms] [ERROR] Failed to load resource: the server responded with a status of 401 (Unauthorized) @ http://localhost:5173/api/v1/intake/2c61c120-c8af-4dea-9980-9ffb59215bf5/extract:0
+[  868069ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:5173/api/v1/patient/notifications/swap-upgrades:0
+[  878888ms] [ERROR] Failed to load resource: the server responded with a status of 401 (Unauthorized) @ http://localhost:5173/api/v1/manual-intake/2c61c120-c8af-4dea-9980-9ffb59215bf5/availability:0
+[  878916ms] [ERROR] Failed to load resource: the server responded with a status of 401 (Unauthorized) @ http://localhost:5173/api/v1/manual-intake/2c61c120-c8af-4dea-9980-9ffb59215bf5/availability:0
+[  887632ms] [ERROR] Failed to load resource: the server responded with a status of 401 (Unauthorized) @ http://localhost:5173/api/v1/intake/2c61c120-c8af-4dea-9980-9ffb59215bf5/extract:0
+[ 1206189ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:5173/api/v1/patient/notifications/swap-upgrades:0
+[ 1229867ms] [ERROR] Failed to load resource: the server responded with a status of 401 (Unauthorized) @ http://localhost:5173/api/v1/intake/2c61c120-c8af-4dea-9980-9ffb59215bf5/extract:0

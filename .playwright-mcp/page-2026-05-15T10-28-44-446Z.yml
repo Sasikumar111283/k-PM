@@ -1,0 +1,87 @@
+- generic [ref=e95]:
+  - navigation "Primary navigation" [ref=e96]:
+    - generic [ref=e97]: PatientAccess
+    - generic [ref=e98]: Admin
+    - list [ref=e99]:
+      - listitem [ref=e100]:
+        - link "User Management" [ref=e101] [cursor=pointer]:
+          - /url: /admin/dashboard
+          - generic [ref=e102]: User Management
+      - listitem [ref=e103]:
+        - link "Reminder Configuration" [ref=e104] [cursor=pointer]:
+          - /url: /admin/reminder-configurations
+          - generic [ref=e105]: Reminder Configuration
+      - listitem [ref=e106]:
+        - link "Audit Log" [ref=e107] [cursor=pointer]:
+          - /url: /admin/audit-log
+          - generic [ref=e108]: Audit Log
+      - listitem [ref=e109]:
+        - link "AI Report" [ref=e110] [cursor=pointer]:
+          - /url: /admin/ai-report
+          - generic [ref=e111]: AI Report
+    - button "Sign out" [ref=e113] [cursor=pointer]
+  - generic [ref=e114]:
+    - status [ref=e115]:
+      - paragraph [ref=e116]:
+        - strong [ref=e117]: AI features temporarily unavailable.
+        - text: Manual intake, booking, and queue workflows remain available.
+      - paragraph [ref=e118]: AI sidecar unavailable
+    - region "User Accounts" [ref=e119]:
+      - generic [ref=e121]:
+        - heading "User Accounts" [level=1] [ref=e122]
+        - paragraph [ref=e123]: Search, create, update roles, and deactivate accounts.
+      - status [ref=e124]:
+        - paragraph [ref=e125]:
+          - text: You have unsaved changes from a previous session.
+          - link "Resume task" [ref=e126] [cursor=pointer]:
+            - /url: /patient/intake/2c61c120-c8af-4dea-9980-9ffb59215bf5
+        - button "Dismiss" [ref=e127] [cursor=pointer]
+      - generic [ref=e128]:
+        - search [ref=e129]:
+          - generic [ref=e130]: Search users
+          - generic [ref=e131]:
+            - generic [ref=e132]: 🔍
+            - searchbox "Search users" [ref=e133]
+          - button "Search" [ref=e134] [cursor=pointer]
+        - button "+ Add User" [ref=e135] [cursor=pointer]
+      - table "User accounts" [ref=e137]:
+        - rowgroup [ref=e138]:
+          - row "Name Email Role Active status Actions" [ref=e139]:
+            - columnheader "Name" [ref=e140]
+            - columnheader "Email" [ref=e141]
+            - columnheader "Role" [ref=e142]
+            - columnheader "Active status" [ref=e143]
+            - columnheader "Actions" [ref=e144]
+        - rowgroup [ref=e145]:
+          - row "Dev Admin admin@propeliq.dev Admin Active Edit" [ref=e146]:
+            - cell "Dev Admin" [ref=e147]
+            - cell "admin@propeliq.dev" [ref=e148]
+            - cell "Admin" [ref=e149]
+            - cell "Active" [ref=e150]:
+              - generic [ref=e151]: Active
+            - cell "Edit" [ref=e152]:
+              - button "Edit" [ref=e153] [cursor=pointer]
+          - row "Sarah Miller sarah.miller@staff.com Staff Active Edit" [ref=e154]:
+            - cell "Sarah Miller" [ref=e155]
+            - cell "sarah.miller@staff.com" [ref=e156]
+            - cell "Staff" [ref=e157]
+            - cell "Active" [ref=e158]:
+              - generic [ref=e159]: Active
+            - cell "Edit" [ref=e160]:
+              - button "Edit" [ref=e161] [cursor=pointer]
+          - row "Dev Patient patient@propeliq.dev Patient Active Edit" [ref=e162]:
+            - cell "Dev Patient" [ref=e163]
+            - cell "patient@propeliq.dev" [ref=e164]
+            - cell "Patient" [ref=e165]
+            - cell "Active" [ref=e166]:
+              - generic [ref=e167]: Active
+            - cell "Edit" [ref=e168]:
+              - button "Edit" [ref=e169] [cursor=pointer]
+          - row "John Smith john.smith@example.com Patient Active Edit" [ref=e170]:
+            - cell "John Smith" [ref=e171]
+            - cell "john.smith@example.com" [ref=e172]
+            - cell "Patient" [ref=e173]
+            - cell "Active" [ref=e174]:
+              - generic [ref=e175]: Active
+            - cell "Edit" [ref=e176]:
+              - button "Edit" [ref=e177] [cursor=pointer]

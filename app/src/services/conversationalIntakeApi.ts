@@ -6,6 +6,7 @@ import type {
   IntakeApiResult,
   IntakeSubmitResult,
 } from '../types/conversationalIntake'
+import { notifyUnauthorized } from './httpClient'
 
 interface ErrorPayload {
   code?: string
@@ -22,7 +23,12 @@ function getApiUrl(path: string): string {
 async function readJsonBody<T>(response: Response): Promise<T | null> {
   const text = await response.text()
   if (!text) return null
-  return JSON.parse(text) as T
+
+  try {
+    return JSON.parse(text) as T
+  } catch {
+    return null
+  }
 }
 
 function toApiError(status: number, payload: ErrorPayload | null, fallback: string) {
@@ -52,6 +58,10 @@ export async function extractConversation(
     })
     const payload = await readJsonBody<ExtractConversationResponse & ErrorPayload>(response)
     if (!response.ok) {
+      if (response.status === 401) {
+        notifyUnauthorized()
+      }
+
       return { ok: false, error: toApiError(response.status, payload, 'AI extraction failed.') }
     }
     return { ok: true, data: payload as ExtractConversationResponse }
@@ -72,6 +82,10 @@ export async function getIntakeSession(
     })
     const payload = await readJsonBody<ConversationalIntakeSession & ErrorPayload>(response)
     if (!response.ok) {
+      if (response.status === 401) {
+        notifyUnauthorized()
+      }
+
       return { ok: false, error: toApiError(response.status, payload, 'Could not load intake session.') }
     }
     return { ok: true, data: payload as ConversationalIntakeSession }
@@ -95,6 +109,10 @@ export async function applyIntakeDecisions(
     })
     const payload = await readJsonBody<ConversationalIntakeSession & ErrorPayload>(response)
     if (!response.ok) {
+      if (response.status === 401) {
+        notifyUnauthorized()
+      }
+
       return { ok: false, error: toApiError(response.status, payload, 'Could not save decisions.') }
     }
     return { ok: true, data: payload as ConversationalIntakeSession }
@@ -116,6 +134,10 @@ export async function submitIntake(
     })
     const payload = await readJsonBody<IntakeSubmitResult & ErrorPayload>(response)
     if (!response.ok) {
+      if (response.status === 401) {
+        notifyUnauthorized()
+      }
+
       return { ok: false, error: toApiError(response.status, payload, 'Intake submission failed.') }
     }
     return { ok: true, data: payload as IntakeSubmitResult }
@@ -137,6 +159,10 @@ export async function switchIntakeToManual(
     })
     const payload = await readJsonBody<ConversationalIntakeSession & ErrorPayload>(response)
     if (!response.ok) {
+      if (response.status === 401) {
+        notifyUnauthorized()
+      }
+
       return { ok: false, error: toApiError(response.status, payload, 'Could not switch to manual mode.') }
     }
     return { ok: true, data: payload as ConversationalIntakeSession }

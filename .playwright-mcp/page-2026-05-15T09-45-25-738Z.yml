@@ -1,0 +1,72 @@
+- generic [ref=e4]:
+  - navigation "Primary navigation" [ref=e5]:
+    - generic [ref=e6]: PatientAccess
+    - generic [ref=e7]: Patient
+    - list [ref=e8]:
+      - listitem [ref=e9]:
+        - link "Patient Dashboard" [ref=e10] [cursor=pointer]:
+          - /url: /patient/dashboard
+          - generic [ref=e11]: Patient Dashboard
+      - listitem [ref=e12]:
+        - link "Book Appointment" [ref=e13] [cursor=pointer]:
+          - /url: /patient/appointments/slots
+          - generic [ref=e14]: Book Appointment
+      - listitem [ref=e15]:
+        - link "My Appointments" [ref=e16] [cursor=pointer]:
+          - /url: /patient/appointments
+          - generic [ref=e17]: My Appointments
+      - listitem [ref=e18]:
+        - link "Health Intake" [ref=e19] [cursor=pointer]:
+          - /url: /patient/intake
+          - generic [ref=e20]: Health Intake
+      - listitem [ref=e21]:
+        - link "Documents" [ref=e22] [cursor=pointer]:
+          - /url: /documents/upload
+          - generic [ref=e23]: Documents
+      - listitem [ref=e24]:
+        - link "My Profile" [ref=e25] [cursor=pointer]:
+          - /url: /patient/profile
+          - generic [ref=e26]: My Profile
+    - button "Sign out" [ref=e28] [cursor=pointer]
+  - generic [ref=e29]:
+    - status [ref=e116]:
+      - paragraph [ref=e117]:
+        - strong [ref=e118]: AI features temporarily unavailable.
+        - text: Manual intake, booking, and queue workflows remain available.
+      - paragraph [ref=e119]: AI sidecar unavailable
+    - generic [ref=e120]:
+      - banner [ref=e121]:
+        - generic [ref=e122]:
+          - heading "Health Intake" [level=1] [ref=e123]
+          - paragraph [ref=e124]: General Check-up · Jan 22, 2026
+        - generic [ref=e125]:
+          - group "Intake method" [ref=e126]:
+            - button "AI Chat" [pressed] [ref=e127] [cursor=pointer]
+            - button "Manual Form" [ref=e128] [cursor=pointer]
+          - generic [ref=e129]: Patient
+          - generic [ref=e130]: SJ
+      - status [ref=e131]:
+        - generic [ref=e132]:
+          - strong [ref=e133]: AI availability warning
+          - paragraph [ref=e134]: Could not verify AI availability right now. Continuing in AI Chat mode.
+      - generic [ref=e135]:
+        - log "Intake conversation" [ref=e136]:
+          - generic "AI message" [ref=e138]:
+            - generic [ref=e139]: 👋 Hi Sarah Johnson! I'm your health intake assistant. I'll help you prepare for your General Check-up on Jan 22, 2026.
+            - generic [ref=e140]:
+              - generic [ref=e141]: 🤖 AI Assisted
+              - text: · 03:15 PM
+          - generic "AI message" [ref=e143]:
+            - generic [ref=e144]: What is your primary reason for this visit today?
+            - generic [ref=e145]:
+              - generic [ref=e146]: 🤖 AI Assisted
+              - text: · 03:15 PM
+        - generic [ref=e147]:
+          - generic [ref=e148]: Type your response
+          - textbox "Type your response" [ref=e149]:
+            - /placeholder: Type your responseâ€¦ (Enter to send)
+          - button "Send message" [disabled] [ref=e150]: ➤
+      - contentinfo [ref=e151]:
+        - generic [ref=e152]:
+          - generic [ref=e153]: Accept at least one item to submit
+          - button "Save intake & return to appointments" [disabled] [ref=e154]
