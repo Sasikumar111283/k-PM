@@ -37,6 +37,12 @@ const navItems: NavItem[] = [
     roles: ['Patient'],
   },
   {
+    id: 'patient-health-intake',
+    label: 'Health Intake',
+    path: '/patient/intake',
+    roles: ['Patient'],
+  },
+  {
     id: 'documents-upload',
     label: 'Documents',
     path: '/documents/upload',
