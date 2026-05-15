@@ -1,0 +1,127 @@
+- generic [ref=e4]:
+  - navigation "Primary navigation" [ref=e5]:
+    - generic [ref=e6]: PatientAccess
+    - generic [ref=e7]: Patient
+    - list [ref=e8]:
+      - listitem [ref=e9]:
+        - link "Patient Dashboard" [ref=e10] [cursor=pointer]:
+          - /url: /patient/dashboard
+          - generic [ref=e11]: Patient Dashboard
+      - listitem [ref=e12]:
+        - link "Book Appointment" [ref=e13] [cursor=pointer]:
+          - /url: /patient/appointments/slots
+          - generic [ref=e14]: Book Appointment
+      - listitem [ref=e15]:
+        - link "My Appointments" [ref=e16] [cursor=pointer]:
+          - /url: /patient/appointments
+          - generic [ref=e17]: My Appointments
+      - listitem [ref=e18]:
+        - link "Health Intake" [ref=e19] [cursor=pointer]:
+          - /url: /patient/intake
+          - generic [ref=e20]: Health Intake
+      - listitem [ref=e21]:
+        - link "Documents" [ref=e22] [cursor=pointer]:
+          - /url: /documents/upload
+          - generic [ref=e23]: Documents
+      - listitem [ref=e24]:
+        - link "My Profile" [ref=e25] [cursor=pointer]:
+          - /url: /patient/profile
+          - generic [ref=e26]: My Profile
+    - button "Sign out" [ref=e28] [cursor=pointer]
+  - generic [ref=e30]:
+    - banner [ref=e31]:
+      - heading "Book an Appointment" [level=1] [ref=e32]
+    - navigation "Booking progress" [ref=e33]:
+      - generic [ref=e34]:
+        - generic [ref=e35]: "1"
+        - generic [ref=e36]: Select Type
+      - generic [ref=e37]:
+        - generic [ref=e38]: "2"
+        - generic [ref=e39]: Pick Slot
+      - generic [ref=e40]:
+        - generic [ref=e41]: "3"
+        - generic [ref=e42]: Insurance
+      - generic [ref=e43]:
+        - generic [ref=e44]: "4"
+        - generic [ref=e45]: Review
+      - generic [ref=e46]:
+        - generic [ref=e47]: "5"
+        - generic [ref=e48]: Confirm
+    - generic [ref=e49]:
+      - generic [ref=e50]:
+        - heading "Appointment details" [level=2] [ref=e51]
+        - generic [ref=e52]:
+          - generic [ref=e53]: Appointment type
+          - combobox "Appointment type" [disabled] [ref=e54]:
+            - option "General Check-up" [selected]
+            - option "Follow-up"
+            - option "Dermatology"
+            - option "Cardiology"
+            - option "Telehealth"
+        - generic [ref=e55]:
+          - generic [ref=e56]: Preferred provider (optional)
+          - combobox "Preferred provider (optional)" [disabled] [ref=e57]:
+            - option "Any available provider" [selected]
+            - option "Dr. Michael Chen"
+            - option "Dr. Priya Patel"
+        - generic [ref=e58]:
+          - generic [ref=e59]: Preferred date
+          - textbox "Preferred date" [disabled] [ref=e60]
+        - generic [ref=e61]:
+          - generic [ref=e62]: Insurance ID
+          - textbox "Insurance ID" [disabled] [ref=e63]:
+            - /placeholder: e.g. BCB123456789
+        - paragraph [ref=e64]: Loading availability…
+      - generic [ref=e65]:
+        - generic [ref=e67]:
+          - generic [ref=e68]:
+            - button "Previous month" [ref=e69] [cursor=pointer]: ‹
+            - heading "May 2026" [level=2] [ref=e70]
+            - button "Next month" [ref=e71] [cursor=pointer]: ›
+          - grid "May 2026" [ref=e72]:
+            - generic [ref=e73]: Su
+            - generic [ref=e74]: Mo
+            - generic [ref=e75]: Tu
+            - generic [ref=e76]: We
+            - generic [ref=e77]: Th
+            - generic [ref=e78]: Fr
+            - generic [ref=e79]: Sa
+            - gridcell "2026-05-01, unavailable" [disabled] [ref=e85] [cursor=pointer]: "1"
+            - gridcell "2026-05-02, unavailable" [disabled] [ref=e86] [cursor=pointer]: "2"
+            - gridcell "2026-05-03, unavailable" [disabled] [ref=e87] [cursor=pointer]: "3"
+            - gridcell "2026-05-04, unavailable" [disabled] [ref=e88] [cursor=pointer]: "4"
+            - gridcell "2026-05-05, unavailable" [disabled] [ref=e89] [cursor=pointer]: "5"
+            - gridcell "2026-05-06, unavailable" [disabled] [ref=e90] [cursor=pointer]: "6"
+            - gridcell "2026-05-07, unavailable" [disabled] [ref=e91] [cursor=pointer]: "7"
+            - gridcell "2026-05-08, unavailable" [disabled] [ref=e92] [cursor=pointer]: "8"
+            - gridcell "2026-05-09, unavailable" [disabled] [ref=e93] [cursor=pointer]: "9"
+            - gridcell "2026-05-10, unavailable" [disabled] [ref=e94] [cursor=pointer]: "10"
+            - gridcell "2026-05-11, unavailable" [disabled] [ref=e95] [cursor=pointer]: "11"
+            - gridcell "2026-05-12, unavailable" [disabled] [ref=e96] [cursor=pointer]: "12"
+            - gridcell "2026-05-13, unavailable" [disabled] [ref=e97] [cursor=pointer]: "13"
+            - gridcell "2026-05-14, unavailable" [disabled] [ref=e98] [cursor=pointer]: "14"
+            - gridcell "2026-05-15, unavailable, today" [disabled] [ref=e99] [cursor=pointer]: "15"
+            - gridcell "2026-05-16, unavailable" [disabled] [ref=e100] [cursor=pointer]: "16"
+            - gridcell "2026-05-17, unavailable" [disabled] [ref=e101] [cursor=pointer]: "17"
+            - gridcell "2026-05-18, unavailable" [disabled] [ref=e102] [cursor=pointer]: "18"
+            - gridcell "2026-05-19, unavailable" [disabled] [ref=e103] [cursor=pointer]: "19"
+            - gridcell "2026-05-20, unavailable" [disabled] [ref=e104] [cursor=pointer]: "20"
+            - gridcell "2026-05-21, unavailable" [disabled] [ref=e105] [cursor=pointer]: "21"
+            - gridcell "2026-05-22, unavailable" [disabled] [ref=e106] [cursor=pointer]: "22"
+            - gridcell "2026-05-23, unavailable" [disabled] [ref=e107] [cursor=pointer]: "23"
+            - gridcell "2026-05-24, unavailable" [disabled] [ref=e108] [cursor=pointer]: "24"
+            - gridcell "2026-05-25, unavailable" [disabled] [ref=e109] [cursor=pointer]: "25"
+            - gridcell "2026-05-26, unavailable" [disabled] [ref=e110] [cursor=pointer]: "26"
+            - gridcell "2026-05-27, unavailable" [disabled] [ref=e111] [cursor=pointer]: "27"
+            - gridcell "2026-05-28, unavailable" [disabled] [ref=e112] [cursor=pointer]: "28"
+            - gridcell "2026-05-29, unavailable" [disabled] [ref=e113] [cursor=pointer]: "29"
+            - gridcell "2026-05-30, unavailable" [disabled] [ref=e114] [cursor=pointer]: "30"
+            - gridcell "2026-05-31, unavailable" [disabled] [ref=e115] [cursor=pointer]: "31"
+          - generic [ref=e116]:
+            - generic [ref=e117]: Available
+            - generic [ref=e119]: Selected
+            - generic [ref=e121]: Booked
+        - paragraph [ref=e125]: Select a date on the calendar to see available times.
+    - generic [ref=e126]:
+      - button "← Cancel" [ref=e127] [cursor=pointer]
+      - button "Continue to Review →" [disabled] [ref=e128]

@@ -19,12 +19,6 @@ const navItems: NavItem[] = [
     roles: ['Patient'],
   },
   {
-    id: 'patient-profile',
-    label: 'My Profile',
-    path: '/patient/profile',
-    roles: ['Patient'],
-  },
-  {
     id: 'patient-book-appointment',
     label: 'Book Appointment',
     path: '/patient/appointments/slots',
@@ -47,6 +41,12 @@ const navItems: NavItem[] = [
     label: 'Documents',
     path: '/documents/upload',
     roles: ['Patient', 'Staff'],
+  },
+  {
+    id: 'patient-profile',
+    label: 'My Profile',
+    path: '/patient/profile',
+    roles: ['Patient'],
   },
   {
     id: 'staff-dashboard',

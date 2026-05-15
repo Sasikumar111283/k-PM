@@ -1,0 +1,9 @@
+{
+  "url": "http://localhost:5173/patient/intake",
+  "hasHeader": true,
+  "hasManualToggle": true,
+  "hasPatientBadge": true,
+  "hasSaveAction": false,
+  "hasGreeting": false,
+  "excerpt": "PatientAccess\nPatient\nPatient Dashboard\nBook Appointment\nMy Appointments\nHealth Intake\nDocuments\nMy Profile\nSign out\nHealth Intake\n\nSelect or book an appointment to complete intake.\n\nAI Chat\nManual Form\nSchedule your next appointment to start the guided Health Intake experience.\nAI Chat preview\nOnce an upcoming visit is available, this screen will show your appointment details, the guided intake conversation, and the save action from SCR-008.\nAppointment required\nView appointments\nBook appointment"
+}

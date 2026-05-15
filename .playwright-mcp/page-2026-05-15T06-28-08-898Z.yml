@@ -1,0 +1,45 @@
+- generic [ref=e27]:
+  - navigation "Primary navigation" [ref=e28]:
+    - generic [ref=e29]: PatientAccess
+    - generic [ref=e30]: Patient
+    - list [ref=e31]:
+      - listitem [ref=e32]:
+        - link "Patient Dashboard" [ref=e33] [cursor=pointer]:
+          - /url: /patient/dashboard
+          - generic [ref=e34]: Patient Dashboard
+      - listitem [ref=e35]:
+        - link "Book Appointment" [ref=e36] [cursor=pointer]:
+          - /url: /patient/appointments/slots
+          - generic [ref=e37]: Book Appointment
+      - listitem [ref=e38]:
+        - link "My Appointments" [ref=e39] [cursor=pointer]:
+          - /url: /patient/appointments
+          - generic [ref=e40]: My Appointments
+      - listitem [ref=e41]:
+        - link "Health Intake" [active] [ref=e42] [cursor=pointer]:
+          - /url: /patient/intake
+          - generic [ref=e43]: Health Intake
+      - listitem [ref=e44]:
+        - link "Documents" [ref=e45] [cursor=pointer]:
+          - /url: /documents/upload
+          - generic [ref=e46]: Documents
+      - listitem [ref=e47]:
+        - link "My Profile" [ref=e48] [cursor=pointer]:
+          - /url: /patient/profile
+          - generic [ref=e49]: My Profile
+    - button "Sign out" [ref=e51] [cursor=pointer]
+  - generic [ref=e52]:
+    - status [ref=e53]:
+      - paragraph [ref=e54]:
+        - strong [ref=e55]: AI features temporarily unavailable.
+        - text: Manual intake, booking, and queue workflows remain available.
+      - paragraph [ref=e56]: AI sidecar unavailable
+    - region "Health Intake" [ref=e72]:
+      - generic [ref=e74]:
+        - heading "Health Intake" [level=1] [ref=e75]
+        - paragraph [ref=e76]: No upcoming appointments are available for intake right now.
+      - generic [ref=e77]:
+        - link "Book appointment" [ref=e78] [cursor=pointer]:
+          - /url: /patient/appointments/slots
+        - link "View appointments" [ref=e79] [cursor=pointer]:
+          - /url: /patient/appointments
