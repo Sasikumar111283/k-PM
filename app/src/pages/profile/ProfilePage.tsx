@@ -18,6 +18,8 @@ function mapToUpdateRequest(values: ProfileFormValues): ProfileUpdateRequest {
     lastName: values.lastName.trim(),
     dateOfBirth: values.dateOfBirth.trim() || null,
     phoneNumber: values.phoneNumber.trim() || null,
+    biologicalSex: values.biologicalSex.trim() || null,
+    address: values.address.trim() || null,
     insuranceProviderName: values.insuranceProviderName.trim() || null,
     insuranceMemberId: values.insuranceMemberId.trim() || null,
   }

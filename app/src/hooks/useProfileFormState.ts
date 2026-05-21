@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import type { ProfileFormValues, ProfileView, ProfileFieldName } from '../types/profile'
 
 const initialFormValues: ProfileFormValues = {
@@ -7,6 +7,8 @@ const initialFormValues: ProfileFormValues = {
   lastName: '',
   dateOfBirth: '',
   phoneNumber: '',
+  biologicalSex: '',
+  address: '',
   insuranceProviderName: '',
   insuranceMemberId: '',
 }
@@ -22,6 +24,8 @@ function toFormValues(profile: ProfileView | null): ProfileFormValues {
     lastName: profile.lastName,
     dateOfBirth: profile.dateOfBirth ?? '',
     phoneNumber: profile.phoneNumber ?? '',
+    biologicalSex: profile.biologicalSex ?? '',
+    address: profile.address ?? '',
     insuranceProviderName: profile.insuranceProviderName ?? '',
     insuranceMemberId: profile.insuranceMemberId ?? '',
   }
@@ -38,19 +42,19 @@ export function useProfileFormState() {
     })
   }, [baseline, values])
 
-  function setFieldValue(field: ProfileFieldName, value: string): void {
+  const setFieldValue = useCallback((field: ProfileFieldName, value: string): void => {
     setValues((previous) => ({ ...previous, [field]: value }))
-  }
+  }, [])
 
-  function replaceWithProfile(profile: ProfileView): void {
+  const replaceWithProfile = useCallback((profile: ProfileView): void => {
     const next = toFormValues(profile)
     setBaseline(next)
     setValues(next)
-  }
+  }, [])
 
-  function resetToBaseline(): void {
+  const resetToBaseline = useCallback((): void => {
     setValues(baseline)
-  }
+  }, [baseline])
 
   return {
     values,

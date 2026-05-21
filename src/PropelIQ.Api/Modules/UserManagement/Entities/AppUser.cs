@@ -9,6 +9,8 @@ public class AppUser : IdentityUser
     public string LastName { get; set; } = string.Empty;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateOnly? DateOfBirth { get; set; }
+    public string? BiologicalSex { get; set; }
+    public string? Address { get; set; }
     public UserRole Role { get; set; } = UserRole.Patient;
     public bool IsActive { get; set; } = true;
     public DateTime? LastLoginAt { get; set; }
