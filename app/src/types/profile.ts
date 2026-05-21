@@ -4,6 +4,8 @@ export interface ProfileView {
   lastName: string
   dateOfBirth: string | null
   phoneNumber: string | null
+  biologicalSex: string | null
+  address: string | null
   insuranceProviderName: string | null
   insuranceMemberId: string | null
 }
@@ -14,6 +16,8 @@ export interface ProfileUpdateRequest {
   lastName: string
   dateOfBirth: string | null
   phoneNumber: string | null
+  biologicalSex: string | null
+  address: string | null
   insuranceProviderName: string | null
   insuranceMemberId: string | null
 }
@@ -37,6 +41,8 @@ export type ProfileFieldName =
   | 'lastName'
   | 'dateOfBirth'
   | 'phoneNumber'
+  | 'biologicalSex'
+  | 'address'
   | 'insuranceProviderName'
   | 'insuranceMemberId'
 

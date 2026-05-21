@@ -72,7 +72,9 @@ public sealed class ProfileService : IProfileService
         var firstName = request.FirstName.Trim();
         var lastName = request.LastName.Trim();
         var phoneNumber = NormalizeOptional(request.PhoneNumber);
+        var biologicalSex = NormalizeOptional(request.BiologicalSex);
         var insuranceProviderName = NormalizeOptional(request.InsuranceProviderName);
+            var address = NormalizeOptional(request.Address);
         var insuranceMemberId = NormalizeOptional(request.InsuranceMemberId);
 
         var normalizedEmail = _userManager.NormalizeEmail(email);
@@ -98,6 +100,8 @@ public sealed class ProfileService : IProfileService
         user.FirstName = firstName;
         user.LastName = lastName;
         user.DateOfBirth = request.DateOfBirth;
+        user.BiologicalSex = biologicalSex;
+        user.Address = address;
         user.PhoneNumber = phoneNumber;
 
         var updateResult = await _userManager.UpdateAsync(user);
@@ -215,6 +219,8 @@ public sealed class ProfileService : IProfileService
             FirstName: user.FirstName,
             LastName: user.LastName,
             DateOfBirth: user.DateOfBirth,
+            BiologicalSex: user.BiologicalSex,
+                        Address: user.Address,
             PhoneNumber: user.PhoneNumber,
             InsuranceProviderName: DecryptOrNull(encryptedProvider),
             InsuranceMemberId: DecryptOrNull(encryptedMemberId));

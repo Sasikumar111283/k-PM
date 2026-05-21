@@ -54,6 +54,18 @@ public class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
             .HasConversion(_nullableEncryptedDateOnlyConverter)
             .IsRequired(false);
 
+        // BiologicalSex is PHI and must be encrypted (FR-004)
+        builder.Property(u => u.BiologicalSex)
+            .HasConversion(_nullablePhiEncryptedConverter)
+            .HasMaxLength(512)
+            .IsRequired(false);
+
+        // Address is PHI and must be encrypted (FR-004)
+        builder.Property(u => u.Address)
+            .HasConversion(_nullablePhiEncryptedConverter)
+            .HasMaxLength(512)
+            .IsRequired(false);
+
         builder.Property(u => u.Role)
             .HasConversion<int>()
             .HasDefaultValue(UserRole.Patient);

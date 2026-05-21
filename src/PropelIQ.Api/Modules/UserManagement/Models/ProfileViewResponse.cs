@@ -5,6 +5,8 @@ public sealed record ProfileViewResponse(
     string FirstName,
     string LastName,
     DateOnly? DateOfBirth,
+    string? BiologicalSex,
+    string? Address,
     string? PhoneNumber,
     string? InsuranceProviderName,
     string? InsuranceMemberId

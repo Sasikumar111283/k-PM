@@ -19,6 +19,12 @@ public sealed record ProfileUpdateRequest
 
     public DateOnly? DateOfBirth { get; init; }
 
+    [MaxLength(50, ErrorMessage = "Biological sex must not exceed 50 characters.")]
+    public string? BiologicalSex { get; init; }
+
+    [MaxLength(500, ErrorMessage = "Address must not exceed 500 characters.")]
+    public string? Address { get; init; }
+
     [Phone(ErrorMessage = "Phone number format is invalid.")]
     [MaxLength(30, ErrorMessage = "Phone number must not exceed 30 characters.")]
     public string? PhoneNumber { get; init; }

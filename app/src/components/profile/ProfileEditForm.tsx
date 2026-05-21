@@ -37,7 +37,9 @@ export default function ProfileEditForm({
   const firstNameError = firstError(errors.firstName)
   const lastNameError = firstError(errors.lastName)
   const dateOfBirthError = firstError(errors.dateOfBirth)
+  const biologicalSexError = firstError(errors.biologicalSex)
   const phoneNumberError = firstError(errors.phoneNumber)
+  const addressError = firstError(errors.address)
   const insuranceProviderNameError = firstError(errors.insuranceProviderName)
   const insuranceMemberIdError = firstError(errors.insuranceMemberId)
   const insuranceError = firstError(errors.insurance)
@@ -105,6 +107,27 @@ export default function ProfileEditForm({
               <InlineFieldError id="profile-dob-error" message={dateOfBirthError} />
             )}
           </div>
+
+          <div className="profile-form-group">
+            <label htmlFor="profile-biological-sex">Biological sex</label>
+            <select
+              id="profile-biological-sex"
+              value={values.biologicalSex}
+              onChange={(event) => onFieldChange('biologicalSex', event.target.value)}
+              className={biologicalSexError ? 'field-invalid' : undefined}
+              aria-invalid={Boolean(biologicalSexError)}
+              aria-describedby={biologicalSexError ? 'profile-biological-sex-error' : undefined}
+              disabled={isSubmitting}
+            >
+              <option value="">Select an option</option>
+              <option value="Female">Female</option>
+              <option value="Male">Male</option>
+              <option value="Other / Prefer not to say">Other / Prefer not to say</option>
+            </select>
+            {biologicalSexError && (
+              <InlineFieldError id="profile-biological-sex-error" message={biologicalSexError} />
+            )}
+          </div>
         </div>
       </section>
 
@@ -145,6 +168,24 @@ export default function ProfileEditForm({
           />
           {phoneNumberError && (
             <InlineFieldError id="profile-phone-error" message={phoneNumberError} />
+          )}
+        </div>
+
+        <div className="profile-form-group">
+          <label htmlFor="profile-address">Address</label>
+          <input
+            id="profile-address"
+            type="text"
+            autoComplete="street-address"
+            value={values.address}
+            onChange={(event) => onFieldChange('address', event.target.value)}
+            className={addressError ? 'field-invalid' : undefined}
+            aria-invalid={Boolean(addressError)}
+            aria-describedby={addressError ? 'profile-address-error' : undefined}
+            disabled={isSubmitting}
+          />
+          {addressError && (
+            <InlineFieldError id="profile-address-error" message={addressError} />
           )}
         </div>
       </section>
