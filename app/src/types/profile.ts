@@ -8,6 +8,8 @@ export interface ProfileView {
   address: string | null
   insuranceProviderName: string | null
   insuranceMemberId: string | null
+  emailRemindersEnabled: boolean
+  smsRemindersEnabled: boolean
 }
 
 export interface ProfileUpdateRequest {
@@ -20,6 +22,8 @@ export interface ProfileUpdateRequest {
   address: string | null
   insuranceProviderName: string | null
   insuranceMemberId: string | null
+  emailRemindersEnabled: boolean
+  smsRemindersEnabled: boolean
 }
 
 export interface ProfileUpdateResponse {
@@ -45,8 +49,22 @@ export type ProfileFieldName =
   | 'address'
   | 'insuranceProviderName'
   | 'insuranceMemberId'
+  | 'emailRemindersEnabled'
+  | 'smsRemindersEnabled'
 
-export type ProfileFormValues = Record<ProfileFieldName, string>
+export interface ProfileFormValues {
+  email: string
+  firstName: string
+  lastName: string
+  dateOfBirth: string
+  phoneNumber: string
+  biologicalSex: string
+  address: string
+  insuranceProviderName: string
+  insuranceMemberId: string
+  emailRemindersEnabled: boolean
+  smsRemindersEnabled: boolean
+}
 
 export type ProfileFieldErrors = Partial<Record<ProfileFieldName | 'general' | 'insurance', string[]>>
 

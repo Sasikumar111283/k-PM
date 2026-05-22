@@ -14,4 +14,6 @@ public class AppUser : IdentityUser
     public UserRole Role { get; set; } = UserRole.Patient;
     public bool IsActive { get; set; } = true;
     public DateTime? LastLoginAt { get; set; }
+    public bool EmailRemindersEnabled { get; set; } = true;
+    public bool SmsRemindersEnabled { get; set; } = false;
 }

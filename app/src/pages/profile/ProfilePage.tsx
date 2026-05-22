@@ -22,6 +22,8 @@ function mapToUpdateRequest(values: ProfileFormValues): ProfileUpdateRequest {
     address: values.address.trim() || null,
     insuranceProviderName: values.insuranceProviderName.trim() || null,
     insuranceMemberId: values.insuranceMemberId.trim() || null,
+    emailRemindersEnabled: values.emailRemindersEnabled,
+    smsRemindersEnabled: values.smsRemindersEnabled,
   }
 }
 
@@ -97,7 +99,7 @@ export default function ProfilePage() {
     return isSubmitting || isLoading || !hasChanges
   }, [hasChanges, isLoading, isSubmitting])
 
-  function clearFieldError(field: keyof ProfileFieldErrors): void {
+  function clearFieldError(field: keyof ProfileFieldErrors | keyof ProfileFormValues): void {
     setValidationErrors((previous) => {
       if (!previous[field]) {
         return previous
@@ -109,7 +111,7 @@ export default function ProfilePage() {
     })
   }
 
-  function handleFieldChange(field: keyof ProfileFormValues, value: string): void {
+  function handleFieldChange(field: keyof ProfileFormValues, value: string | boolean): void {
     setFieldValue(field, value)
     clearFieldError(field)
     clearFieldError('general')

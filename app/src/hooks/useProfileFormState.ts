@@ -11,6 +11,8 @@ const initialFormValues: ProfileFormValues = {
   address: '',
   insuranceProviderName: '',
   insuranceMemberId: '',
+  emailRemindersEnabled: true,
+  smsRemindersEnabled: false,
 }
 
 function toFormValues(profile: ProfileView | null): ProfileFormValues {
@@ -28,6 +30,8 @@ function toFormValues(profile: ProfileView | null): ProfileFormValues {
     address: profile.address ?? '',
     insuranceProviderName: profile.insuranceProviderName ?? '',
     insuranceMemberId: profile.insuranceMemberId ?? '',
+    emailRemindersEnabled: profile.emailRemindersEnabled,
+    smsRemindersEnabled: profile.smsRemindersEnabled,
   }
 }
 
@@ -42,7 +46,7 @@ export function useProfileFormState() {
     })
   }, [baseline, values])
 
-  const setFieldValue = useCallback((field: ProfileFieldName, value: string): void => {
+  const setFieldValue = useCallback((field: ProfileFieldName, value: string | boolean): void => {
     setValues((previous) => ({ ...previous, [field]: value }))
   }, [])
 
