@@ -176,9 +176,10 @@ function ReviewedStatus({ action }: { action: CodeSuggestionReviewActionState })
       </span>
       {action.reviewedBy && action.reviewedAt && (
         <span className={styles['reviewed-by']}>
-          by {action.reviewedBy} ·{' '}
+          {action.staffAction === 'Accepted' ? 'Accepted by ' : 'Reviewed by '}
+          {action.reviewedBy} ·{' '}
           {new Date(action.reviewedAt).toLocaleTimeString(undefined, {
-            hour: '2-digit',
+            hour: 'numeric',
             minute: '2-digit',
           })}
         </span>

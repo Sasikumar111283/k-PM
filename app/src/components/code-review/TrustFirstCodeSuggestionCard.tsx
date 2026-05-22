@@ -60,9 +60,14 @@ export default function TrustFirstCodeSuggestionCard({
         <div className={styles['code-identity']}>
           <div className={styles['code-title-row']}>
             <code className={styles['code-value']}>{card.codeValue}</code>
-            <span className={styles['code-type-badge']}>{card.codeType}</span>
             <span className={`${styles['status-badge']} ${styles[`status-${card.reviewAction.staffAction.toLowerCase()}`]}`}>
-              {card.reviewAction.isPending ? '⏳ Pending Review' : card.reviewAction.staffAction}
+              {card.reviewAction.isPending
+                ? card.isLowConfidence
+                  ? '⏳ Pending'
+                  : '⏳ Pending Review'
+                : card.reviewAction.staffAction === 'Accepted'
+                  ? '✓ Accepted'
+                  : card.reviewAction.staffAction}
             </span>
           </div>
           <p className={styles['code-description']}>{card.codeDescription}</p>
@@ -71,6 +76,9 @@ export default function TrustFirstCodeSuggestionCard({
         {/* Confidence bar + numeric % (AC-3: must appear before citation) */}
         <div className={styles['confidence-wrap']}>
           <ConfidenceBar score={card.confidenceScore} trackWidth="90px" />
+          {!card.isLowConfidence && card.reviewAction.isPending && card.confidenceScore >= 0.8 && (
+            <span className={styles['high-confidence-text']}>High confidence</span>
+          )}
           {card.isLowConfidence && (
             <span className={styles['low-confidence-warning']} role="alert">
               ⚠ Low confidence — review carefully

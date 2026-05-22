@@ -1,293 +1,154 @@
-﻿.patient360-page {
+.patient360-contract-page {
   display: flex;
   flex-direction: column;
   gap: 1rem;
 }
 
-.patient360-category-strip {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.75rem;
-}
-
-.patient360-summary-strip {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.75rem;
-}
-
-.patient360-summary-card {
-  border: 1px solid var(--color-neutral-300);
-  border-radius: 0.75rem;
-  background: var(--color-neutral-white);
-  padding: 0.85rem;
-}
-
-.patient360-summary-card h2 {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--color-neutral-700);
-}
-
-.patient360-summary-card p {
-  margin: 0.35rem 0 0;
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: var(--color-brand-primary);
-}
-
-.patient360-summary-card span {
-  display: inline-block;
-  margin-top: 0.3rem;
-  color: var(--color-neutral-700);
-  font-size: 0.78rem;
-}
-
-.patient360-mobile-warning {
-  display: none;
-  border: 1px solid var(--color-semantic-warning);
-  border-radius: 0.6rem;
-  background: var(--color-semantic-warning-bg);
-  color: var(--color-warning-text);
-  padding: 0.75rem 0.9rem;
-}
-
-.patient360-conflict-region {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding: 1rem;
-  border: 1px solid var(--color-semantic-critical);
-  border-radius: 0.9rem;
-  background: linear-gradient(180deg, var(--color-semantic-critical-bg) 0%, var(--color-neutral-white) 100%);
-}
-
-.patient360-conflict-region-header {
+.patient360-contract-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 1rem;
-}
-
-.patient360-conflict-region-kicker {
-  margin: 0;
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--color-semantic-critical);
-}
-
-.patient360-conflict-region h2 {
-  margin: 0.15rem 0 0;
-  font-size: 1.1rem;
-  color: var(--color-critical-800);
-}
-
-.patient360-conflict-region-count {
-  border-radius: 999px;
-  background: var(--color-semantic-critical-bg);
-  color: var(--color-semantic-critical);
-  border: 1px solid var(--color-critical-200);
-  padding: 0.3rem 0.6rem;
-  font-weight: 700;
-}
-
-.patient360-conflict-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.patient360-conflict-banner {
-  border-radius: 0.85rem;
-  border: 1px solid transparent;
-  padding: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
-  background: var(--color-neutral-white);
-}
-
-.patient360-conflict-banner-critical {
-  background: var(--color-semantic-critical-bg);
-  border-color: var(--color-critical-200);
-}
-
-.patient360-conflict-banner-warning {
-  background: var(--color-semantic-warning-bg);
-  border-color: var(--color-warning-500);
-}
-
-.patient360-conflict-banner.is-dismissed {
-  opacity: 0.95;
-}
-
-.patient360-conflict-header {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  align-items: flex-start;
-}
-
-.patient360-conflict-kicker {
-  margin: 0;
-  font-size: 0.74rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--color-semantic-critical);
-}
-
-.patient360-conflict-header h3 {
-  margin: 0.15rem 0 0;
-  font-size: 1.02rem;
-  color: var(--color-critical-800);
-}
-
-.patient360-conflict-summary,
-.patient360-conflict-meta,
-.patient360-conflict-point-field,
-.patient360-conflict-point-value,
-.patient360-conflict-history-header p {
-  margin: 0;
-}
-
-.patient360-conflict-summary {
-  color: var(--color-critical-800);
-}
-
-.patient360-conflict-meta {
-  color: var(--color-warning-950);
-  font-size: 0.85rem;
-}
-
-.patient360-conflict-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
   flex-wrap: wrap;
-  justify-content: flex-end;
 }
 
-.patient360-conflict-severity {
-  border-radius: 999px;
-  padding: 0.25rem 0.55rem;
-  font-weight: 700;
-  font-size: 0.75rem;
-  border: 1px solid currentColor;
-  white-space: nowrap;
-}
-
-.patient360-conflict-severity-critical {
-  color: var(--color-semantic-critical);
-  background: var(--color-semantic-critical-bg);
-}
-
-.patient360-conflict-severity-warning {
-  color: var(--color-warning-700);
-  background: var(--color-semantic-warning-bg);
-}
-
-.patient360-conflict-acknowledged-pill {
-  border-radius: 999px;
-  padding: 0.25rem 0.55rem;
-  background: var(--color-neutral-150);
-  color: var(--color-neutral-700);
-  font-weight: 700;
-  font-size: 0.75rem;
-}
-
-.patient360-conflict-points {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-}
-
-.patient360-conflict-point {
-  border: 1px solid var(--color-neutral-200);
-  border-radius: 0.7rem;
-  background: var(--color-surface-muted);
-  padding: 0.75rem;
+.patient360-contract-header-main {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
 }
 
-.patient360-conflict-point-header {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
-  align-items: center;
+.patient360-contract-back-link {
+  font-size: 0.83rem;
+  color: var(--color-neutral-700);
+  text-decoration: none;
 }
 
-.patient360-conflict-point-label {
+.patient360-contract-back-link:hover {
+  text-decoration: underline;
+}
+
+.patient360-contract-title {
   margin: 0;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--color-neutral-500);
+  font-size: 1.4rem;
+  color: var(--color-neutral-900);
 }
 
-.patient360-conflict-point-category {
+.patient360-contract-code-link {
+  text-decoration: none;
+  font-weight: 700;
+  color: var(--color-success-700);
+}
+
+.patient360-contract-provider {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-neutral-700);
+}
+
+.patient360-contract-provider-avatar {
+  width: 2rem;
+  height: 2rem;
   border-radius: 999px;
-  background: var(--color-semantic-info-bg);
-  color: var(--color-semantic-info);
-  padding: 0.2rem 0.5rem;
-  font-size: 0.72rem;
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  color: #1f3f7f;
+  background: #e7edf7;
 }
 
-.source-reference-context {
-  margin: 0 0 0.4rem;
-  color: var(--color-brand-primary-light);
+.patient360-contract-summary-card {
+  border: 1px solid #d5deec;
+  border-radius: 14px;
+  background: #fff;
+  padding: 1rem;
+}
+
+.patient360-contract-patient-row {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.patient360-contract-patient-avatar {
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: #1f3f7f;
+  background: #e7edf7;
+}
+
+.patient360-contract-patient-row h2 {
+  margin: 0;
+}
+
+.patient360-contract-patient-row p {
+  margin: 0.25rem 0 0;
+  color: var(--color-neutral-700);
+}
+
+.patient360-contract-badges {
+  margin-top: 0.8rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.patient360-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
   font-size: 0.78rem;
   font-weight: 700;
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem;
 }
 
-.patient360-conflict-history {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding: 1rem;
-  border: 1px solid var(--color-neutral-300);
-  border-radius: 0.9rem;
-  background: var(--color-neutral-white);
+.patient360-pill-risk {
+  background: #e7f8ee;
+  color: #15603b;
 }
 
-.patient360-conflict-history-header {
+.patient360-pill-ai {
+  background: #eef1f8;
+  color: #2d3f66;
+}
+
+.patient360-pill-status {
+  background: #e9eef9;
+  color: #1f3f7f;
+}
+
+.patient360-contract-alert {
+  border: 1px solid #ffe09c;
+  background: #fff8e1;
+  border-radius: 12px;
+  padding: 0.8rem;
   display: flex;
-  justify-content: space-between;
-  gap: 1rem;
   align-items: flex-start;
+  gap: 0.6rem;
 }
 
-.patient360-conflict-history-header h2 {
+.patient360-contract-alert p {
   margin: 0;
-  font-size: 1rem;
-  color: var(--color-brand-primary);
 }
 
-.patient360-conflict-history-header p {
-  color: var(--color-neutral-700);
-  font-size: 0.86rem;
-}
-
-.patient360-conflict-history-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.patient360-tabs {
+.patient360-contract-tabs {
   display: flex;
   gap: 0.4rem;
   border-bottom: 2px solid var(--color-neutral-300);
   overflow-x: auto;
 }
 
-.patient360-tab-button {
+.patient360-contract-tab-button {
   border: none;
   border-bottom: 2px solid transparent;
   margin-bottom: -2px;
@@ -299,195 +160,88 @@
   white-space: nowrap;
 }
 
-.patient360-tab-button:hover {
-  color: var(--color-brand-primary);
-}
-
-.patient360-tab-button[aria-selected='true'] {
+.patient360-contract-tab-button[aria-selected='true'] {
   color: var(--color-brand-primary);
   border-bottom-color: var(--color-brand-primary);
 }
 
-.patient360-tab-button:focus-visible {
-  outline: 2px solid var(--color-brand-primary-light);
-  outline-offset: 2px;
+.patient360-contract-panel {
+  padding-top: 0.7rem;
 }
 
-.patient360-tab-panel {
-  padding-top: 0.8rem;
-}
-
-.patient360-data-grid {
+.patient360-contract-vitals-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
 }
 
-.patient360-data-point-card {
-  border: 1px solid var(--color-neutral-300);
-  border-radius: 0.75rem;
-  background: var(--color-neutral-white);
-  padding: 0.85rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.patient360-data-point-card.is-pending {
-  border-color: var(--color-semantic-warning);
-  background: var(--color-warning-bg-subtle);
-}
-
-.patient360-data-point-card .ai-badge {
-  align-self: flex-start;
-}
-
-.patient360-card-header {
+.patient360-contract-vital-item {
+  border: 1px solid #d5deec;
+  border-radius: 12px;
+  padding: 0.8rem;
+  background: #fff;
   display: flex;
   justify-content: space-between;
-  gap: 0.75rem;
-  align-items: flex-start;
+  gap: 0.8rem;
 }
 
-.patient360-field-name {
-  margin: 0;
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: var(--color-neutral-700);
-}
-
-.patient360-field-value {
-  margin: 0;
-  color: var(--color-neutral-900);
-  font-size: 1rem;
-  font-weight: 600;
-}
-
-.patient360-field-meta {
+.patient360-contract-vital-field {
   margin: 0;
   color: var(--color-neutral-700);
-  font-size: 0.82rem;
-}
-
-.patient360-pending-note {
-  margin: 0;
-  color: var(--color-warning-text);
   font-size: 0.84rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
-.source-reference-panel {
-  border-top: 1px solid var(--color-neutral-200);
-  margin-top: 0.2rem;
-  padding-top: 0.45rem;
+.patient360-contract-vital-value {
+  margin: 0.3rem 0 0;
+  color: var(--color-neutral-900);
+  font-size: 1.2rem;
+  font-weight: 700;
 }
 
-.source-reference-toggle {
-  border: 1px solid var(--color-semantic-info);
-  background: var(--color-semantic-info-bg);
-  color: var(--color-semantic-info);
-  border-radius: 0.5rem;
-  padding: 0.35rem 0.65rem;
-  font-size: 0.82rem;
-  font-weight: 600;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
+.patient360-contract-vital-meta {
+  margin: 0.2rem 0 0;
+  color: var(--color-neutral-700);
+  font-size: 0.78rem;
 }
 
-.source-reference-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.2rem;
-  min-height: 1.2rem;
-  border-radius: 999px;
-  background: var(--color-semantic-info);
-  color: var(--color-neutral-white);
-  font-size: 0.72rem;
-}
-
-.source-reference-list {
-  margin: 0.55rem 0 0;
-  padding: 0 0 0 1rem;
-  color: var(--color-neutral-800);
-  font-size: 0.85rem;
+.patient360-contract-vital-status-wrap {
   display: flex;
   flex-direction: column;
+  align-items: flex-end;
   gap: 0.35rem;
 }
 
-.source-citation-body {
-  margin-top: 0.55rem;
-  border: 1px solid var(--color-neutral-200);
-  border-radius: 0.65rem;
-  background: var(--color-surface-muted);
-  padding: 0.75rem;
-}
-
-.source-citation-details {
-  margin: 0;
-  display: grid;
-  gap: 0.65rem;
-}
-
-.source-citation-details dt {
-  margin: 0 0 0.15rem;
-  font-size: 0.76rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: var(--color-neutral-500);
-}
-
-.source-citation-details dd {
-  margin: 0;
-  color: var(--color-neutral-900);
-  font-size: 0.88rem;
-  word-break: break-word;
-}
-
-.patient360-chain-note {
-  margin: 0;
+.patient360-contract-vital-status {
+  font-size: 0.78rem;
+  font-weight: 700;
   color: var(--color-neutral-700);
-  font-size: 0.86rem;
 }
 
-@media (max-width: 1200px) {
-  .patient360-data-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.patient360-contract-vital-source {
+  font-size: 0.75rem;
+  color: var(--color-neutral-700);
 }
 
-@media (max-width: 1023px) {
-  .patient360-mobile-warning {
-    display: block;
-  }
+.patient360-contract-placeholder {
+  border: 1px solid #d5deec;
+  border-radius: 10px;
+  padding: 0.85rem;
+  color: var(--color-neutral-700);
+  background: #fff;
+}
 
-  .patient360-category-strip,
-  .patient360-summary-strip {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.patient360-contract-legend {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--color-neutral-700);
 }
 
 @media (max-width: 767px) {
-  .patient360-category-strip,
-  .patient360-data-grid,
-  .patient360-conflict-points {
+  .patient360-contract-vitals-list {
     grid-template-columns: 1fr;
-  }
-
-  .patient360-category-strip,
-  .patient360-summary-strip {
-    grid-template-columns: 1fr;
-  }
-
-  .patient360-conflict-header,
-  .patient360-conflict-history-header,
-  .patient360-conflict-region-header {
-    flex-direction: column;
   }
 }
-

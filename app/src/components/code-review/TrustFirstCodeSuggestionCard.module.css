@@ -53,17 +53,6 @@
   color: var(--color-neutral-900);
 }
 
-.code-type-badge {
-  font-size: 0.6875rem;
-  font-weight: 700;
-  padding: 0.1rem 0.5rem;
-  border-radius: 9999px;
-  background: var(--color-semantic-info-bg);
-  color: var(--color-semantic-info);
-  border: 1px solid var(--color-info-200);
-  text-transform: uppercase;
-}
-
 .status-badge {
   font-size: 0.6875rem;
   font-weight: 600;
@@ -142,6 +131,13 @@
 .low-confidence-warning {
   font-size: 0.6875rem;
   color: var(--color-warning-800);
+  font-weight: 600;
+  text-align: right;
+}
+
+.high-confidence-text {
+  font-size: 0.6875rem;
+  color: var(--color-success-700);
   font-weight: 600;
   text-align: right;
 }
