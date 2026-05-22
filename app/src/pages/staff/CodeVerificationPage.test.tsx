@@ -82,10 +82,13 @@ describe('CodeVerificationPage Figma parity fallback', () => {
     const text = container.textContent ?? ''
 
     expect(text).toContain('Code Verification — Sarah Johnson')
+    expect(text).toContain('Provider')
+    expect(text).toContain('MC')
     expect(text).toContain('AI Code Suggestions')
     expect(text).toContain('3 of 5 reviewed')
     expect(text).toContain('Session agreement rate')
     expect(text).toContain('60%')
+    expect(text).toContain('CPT codes')
     expect(text).not.toContain('Patient context required')
 
     unmount()

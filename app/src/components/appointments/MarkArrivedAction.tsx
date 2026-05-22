@@ -11,6 +11,10 @@ interface MarkArrivedActionProps {
   currentUserRole: UserRole | null | undefined
   isSubmitting: boolean
   onSubmit: (lateArrivalNote?: string) => Promise<boolean>
+  primaryLabel?: string
+  arrivedLabel?: string
+  submittingLabel?: string
+  showHelperText?: boolean
 }
 
 function formatScheduledAt(value?: string | null): string {
@@ -31,6 +35,10 @@ export default function MarkArrivedAction({
   currentUserRole,
   isSubmitting,
   onSubmit,
+  primaryLabel,
+  arrivedLabel,
+  submittingLabel,
+  showHelperText = true,
 }: MarkArrivedActionProps) {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const isRoleAllowed = canCurrentUserMarkArrived(currentUserRole)
@@ -66,22 +74,26 @@ export default function MarkArrivedAction({
         disabled={!isRoleAllowed || isSubmitting}
         aria-disabled={!isRoleAllowed || isSubmitting}
       >
-        {isSubmitting ? 'Updating...' : isAlreadyArrived ? 'Already arrived' : 'Mark arrived'}
+        {isSubmitting
+          ? (submittingLabel ?? 'Updating...')
+          : isAlreadyArrived
+            ? (arrivedLabel ?? 'Already arrived')
+            : (primaryLabel ?? 'Mark arrived')}
       </button>
 
-      {!isRoleAllowed && (
+      {showHelperText && !isRoleAllowed && (
         <p className={`${styles.helper} ${styles.helperBlocked}`}>
           Only staff can trigger the arrived action from this screen.
         </p>
       )}
 
-      {isRoleAllowed && isLateArrival && !isAlreadyArrived && (
+      {showHelperText && isRoleAllowed && isLateArrival && !isAlreadyArrived && (
         <p className={`${styles.helper} ${styles.helperLate}`}>
           Scheduled time has passed. Add an optional note during confirmation if needed.
         </p>
       )}
 
-      {isRoleAllowed && isAlreadyArrived && (
+      {showHelperText && isRoleAllowed && isAlreadyArrived && (
         <p className={styles.helper}>Selecting this again returns a safe no-op confirmation.</p>
       )}
 
