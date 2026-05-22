@@ -439,6 +439,15 @@ try
     // Build the application
     var app = builder.Build();
 
+    // Ensure schema is current before startup seed queries that touch AspNetUsers.
+    using (var scope = app.Services.CreateScope())
+    {
+        var dbContext = scope.ServiceProvider.GetRequiredService<PropelIQDbContext>();
+        var startupLogger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+        await dbContext.Database.MigrateAsync();
+        startupLogger.LogInformation("Startup migration gate completed before seed operations.");
+    }
+
     // Exception handling middleware
     // Startup Redis connectivity probe — validates SET/GET round-trip; non-fatal on failure (AC-3)
     using (var scope = app.Services.CreateScope())

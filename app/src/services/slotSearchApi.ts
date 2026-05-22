@@ -4,6 +4,7 @@ import type {
   SlotSearchRequest,
   SlotSearchResponse,
 } from '../types/slotSearch'
+import { notifyUnauthorized } from './httpClient'
 
 interface ErrorPayload {
   code?: string
@@ -54,6 +55,10 @@ async function executeSearchRequest(
     const payload = await readJsonBody<SlotSearchResponse & ErrorPayload>(response)
 
     if (!response.ok) {
+      if (response.status === 401) {
+        notifyUnauthorized()
+      }
+
       return {
         ok: false,
         error: toApiError(response.status, payload, 'Unable to search slots right now.'),

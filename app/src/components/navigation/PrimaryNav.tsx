@@ -9,12 +9,13 @@ interface NavItem {
   label: string
   path: string
   roles: UserRole[]
+  icon?: string
 }
 
 const navItems: NavItem[] = [
   {
     id: 'patient-dashboard',
-    label: 'Patient Dashboard',
+    label: 'Dashboard',
     path: '/patient/dashboard',
     roles: ['Patient'],
   },
@@ -23,30 +24,35 @@ const navItems: NavItem[] = [
     label: 'Book Appointment',
     path: '/patient/appointments/slots',
     roles: ['Patient'],
+    icon: '📅',
   },
   {
     id: 'patient-my-appointments',
     label: 'My Appointments',
     path: '/patient/appointments',
     roles: ['Patient'],
+    icon: '🗂',
   },
   {
     id: 'patient-health-intake',
     label: 'Health Intake',
     path: '/patient/intake',
     roles: ['Patient'],
+    icon: '💬',
   },
   {
     id: 'documents-upload',
     label: 'Documents',
     path: '/documents/upload',
     roles: ['Patient', 'Staff'],
+    icon: '📎',
   },
   {
     id: 'patient-profile',
     label: 'My Profile',
     path: '/patient/profile',
     roles: ['Patient'],
+    icon: '👤',
   },
   {
     id: 'staff-dashboard',
@@ -109,7 +115,7 @@ export default function PrimaryNav({ role }: { role: UserRole }) {
         Patient<span>Access</span>
       </div>
 
-      <div className="primary-nav-role-badge">{role}</div>
+      {role !== 'Patient' ? <div className="primary-nav-role-badge">{role}</div> : null}
 
       <ul className="primary-nav-list">
         {visibleItems.map((item) => (
@@ -120,7 +126,8 @@ export default function PrimaryNav({ role }: { role: UserRole }) {
                 isActive ? 'primary-nav-link primary-nav-link-active' : 'primary-nav-link'
               }
             >
-              <span>{item.label}</span>
+              {role === 'Patient' && item.icon ? <span aria-hidden="true" className="primary-nav-link-icon">{item.icon}</span> : null}
+              <span className="primary-nav-link-label">{item.label}</span>
               {role === 'Patient' && item.id === 'patient-my-appointments' && unreadCount > 0 && (
                 <span className="primary-nav-notification-badge" aria-label={`${unreadCount} unread updates`}>
                   {unreadCount}
