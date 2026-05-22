@@ -113,7 +113,7 @@ export function useAutoRefresh({
 
       // Check if refresh marker actually changed (stale data detection)
       const newMarker = data.metadata.refreshContract.refreshMarker
-      const markerChanged = newMarker && newMarker !== state.lastRefreshMarker
+      const markerChanged = Boolean(newMarker && newMarker !== state.lastRefreshMarker)
 
       setState((prev) => ({
         ...prev,
@@ -127,7 +127,7 @@ export function useAutoRefresh({
       // Notify parent component of new data
       onDataUpdate?.(data)
 
-      return markerChanged ?? true
+      return newMarker ? markerChanged : true
     } catch (err) {
       if (!mountedRef.current) {
         return false

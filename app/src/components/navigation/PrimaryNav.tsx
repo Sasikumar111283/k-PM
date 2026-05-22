@@ -1,4 +1,5 @@
-import { NavLink } from 'react-router-dom'
+import { useEffect } from 'react'
+import { NavLink, useLocation } from 'react-router-dom'
 import { useAuthSession } from '../../context/AuthSessionContext'
 import { useNotificationContext } from '../../context/NotificationContext'
 import type { UserRole } from '../../types/authSession'
@@ -11,6 +12,10 @@ interface NavItem {
   roles: UserRole[]
   icon?: string
 }
+
+const staffPatientContextStorageKey = 'propeliq.staff.last-patient-id.v1'
+const staffPatient360FallbackPath = '/staff/patient-360'
+const staffCodeVerificationFallbackPath = '/staff/code-verification'
 
 const navItems: NavItem[] = [
   {
@@ -115,8 +120,70 @@ const navItems: NavItem[] = [
   },
 ]
 
+function getStaffPatientIdFromPath(pathname: string): string | null {
+  const match = pathname.match(/^\/staff\/patients\/([^/]+)\/(360|code-verification)$/)
+
+  if (!match) {
+    return null
+  }
+
+  const rawPatientId = decodeURIComponent(match[1] ?? '').trim()
+  return rawPatientId.length > 0 ? rawPatientId : null
+}
+
+function getStoredStaffPatientId(): string | null {
+  if (typeof window === 'undefined') {
+    return null
+  }
+
+  const rawStoredValue = window.sessionStorage.getItem(staffPatientContextStorageKey)
+  const storedPatientId = rawStoredValue?.trim() ?? ''
+  return storedPatientId.length > 0 ? storedPatientId : null
+}
+
 export default function PrimaryNav({ role }: { role: UserRole }) {
+  const location = useLocation()
   const visibleItems = navItems.filter((item) => item.roles.includes(role))
+
+  const staffPatientIdFromPath = role === 'Staff'
+    ? getStaffPatientIdFromPath(location.pathname)
+    : null
+
+  useEffect(() => {
+    if (role !== 'Staff' || !staffPatientIdFromPath || typeof window === 'undefined') {
+      return
+    }
+
+    window.sessionStorage.setItem(staffPatientContextStorageKey, staffPatientIdFromPath)
+  }, [role, staffPatientIdFromPath])
+
+  const staffPatientId = staffPatientIdFromPath ?? (role === 'Staff' ? getStoredStaffPatientId() : null)
+
+  const staffPatient360Path = staffPatientId
+    ? `/staff/patients/${encodeURIComponent(staffPatientId)}/360`
+    : staffPatient360FallbackPath
+  const staffCodeVerificationPath = staffPatientId
+    ? `/staff/patients/${encodeURIComponent(staffPatientId)}/code-verification`
+    : staffCodeVerificationFallbackPath
+
+  const resolvedItems = visibleItems.map((item) => {
+    if (item.id === 'staff-patient-360') {
+      return {
+        ...item,
+        path: staffPatient360Path,
+      }
+    }
+
+    if (item.id === 'staff-code-verification') {
+      return {
+        ...item,
+        path: staffCodeVerificationPath,
+      }
+    }
+
+    return item
+  })
+
   const { unreadCount } = useNotificationContext()
   const { signOut } = useAuthSession()
 
@@ -141,7 +208,7 @@ export default function PrimaryNav({ role }: { role: UserRole }) {
       </div>
 
       <ul className="primary-nav-list">
-        {visibleItems.map((item) => (
+        {resolvedItems.map((item) => (
           <li key={item.id}>
             <NavLink
               to={item.path}

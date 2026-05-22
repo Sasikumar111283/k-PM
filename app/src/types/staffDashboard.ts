@@ -32,10 +32,13 @@ export interface StaffAppointmentItem {
   appointmentId: string
   patientId: string
   patientName: string
+  patientReference?: string
   appointmentType: string
+  providerName?: string
   slotStartDateTimeUtc: string
   slotEndDateTimeUtc: string
   status: string
+  intakeStatus?: string
   risk?: RiskDetail | null // Null = Pending state
   isNewPatient?: boolean
   noShowRiskScore?: number | null

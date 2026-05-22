@@ -7,16 +7,85 @@
   /* Inherit from slot-search-page base styles */
 }
 
+.staff-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.staff-kpi-card {
+  border: 1px solid var(--color-neutral-300);
+  border-radius: 0.75rem;
+  background: var(--color-neutral-white);
+  padding: 0.85rem;
+}
+
+.staff-kpi-title {
+  margin: 0;
+  font-size: 0.74rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--color-neutral-600);
+  font-weight: 700;
+}
+
+.staff-kpi-value {
+  margin: 0.3rem 0 0;
+  font-size: 2rem;
+  line-height: 1;
+  font-weight: 800;
+  color: var(--color-brand-primary);
+}
+
+.staff-kpi-detail {
+  margin: 0.35rem 0 0;
+  font-size: 0.82rem;
+  color: var(--color-neutral-600);
+}
+
+.staff-dashboard-toolbar {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.staff-dashboard-search-wrap {
+  min-width: 260px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.staff-dashboard-search-label {
+  font-size: 0.82rem;
+  color: var(--color-neutral-700);
+  font-weight: 600;
+}
+
+.staff-dashboard-search {
+  min-height: 40px;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: 0.5rem;
+  padding: 0 0.75rem;
+}
+
 /* Filter chips row */
 .staff-filter-chips {
   display: flex;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
   margin-bottom: 20px;
   align-items: center;
 }
 
 .filter-chip {
+  flex: 0 0 auto;
   padding: 8px 16px;
   border-radius: 24px;
   font-size: 14px;
@@ -94,12 +163,18 @@
   max-width: 180px;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
   position: relative;
 }
 
-.cell-patient-name span {
-  display: inline-block;
+.cell-patient-primary,
+.cell-patient-secondary {
+  display: block;
+}
+
+.cell-patient-secondary {
+  color: var(--color-neutral-600);
+  font-size: 0.78rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
 }
 
 .badge-new-patient {
@@ -122,6 +197,12 @@
   color: var(--color-neutral-700);
   font-size: 13px;
   white-space: nowrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+}
+
+.cell-provider {
+  color: var(--color-neutral-700);
+  font-size: 13px;
 }
 
 .cell-risk-badge {
@@ -133,11 +214,43 @@
   font-size: 13px;
 }
 
+.staff-status-badge {
+  border-radius: 999px;
+  padding: 0.2rem 0.55rem;
+  font-weight: 600;
+  font-size: 0.76rem;
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-neutral-100);
+  color: var(--color-neutral-800);
+}
+
+.cell-intake {
+  white-space: nowrap;
+}
+
+.staff-intake-badge {
+  border-radius: 999px;
+  padding: 0.2rem 0.55rem;
+  font-weight: 700;
+  font-size: 0.74rem;
+}
+
+.staff-intake-badge-pending {
+  background: var(--color-warning-bg-soft);
+  color: var(--color-warning-text);
+  border: 1px solid var(--color-warning-500);
+}
+
+.staff-intake-badge-done {
+  background: var(--color-success-bg);
+  color: var(--color-success-700);
+  border: 1px solid var(--color-success-500);
+}
+
 .cell-actions {
   text-align: right;
   white-space: nowrap;
-  display: inline-flex;
-  gap: 0.5rem;
+  width: 1%;
 }
 
 .cell-actions button {
@@ -201,6 +314,14 @@
     padding: 6px 12px;
     font-size: 13px;
   }
+
+  .staff-dashboard-toolbar {
+    align-items: stretch;
+  }
+
+  .staff-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 768px) {
@@ -250,6 +371,10 @@
   .filter-chip {
     padding: 6px 10px;
     font-size: 12px;
+  }
+
+  .staff-kpi-grid {
+    grid-template-columns: 1fr;
   }
 }
 

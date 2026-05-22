@@ -1,0 +1,116 @@
+- generic [ref=e4]:
+  - navigation "Primary navigation" [ref=e5]:
+    - generic [ref=e6]: StaffPortal
+    - list [ref=e7]:
+      - listitem [ref=e8]:
+        - link "Dashboard" [ref=e9] [cursor=pointer]:
+          - /url: /staff/dashboard
+          - generic [ref=e10]: ⊞
+          - generic [ref=e11]: Dashboard
+      - listitem [ref=e12]:
+        - link "Walk-in Booking" [ref=e13] [cursor=pointer]:
+          - /url: /staff/walkin-booking
+          - generic [ref=e14]: ➕
+          - generic [ref=e15]: Walk-in Booking
+      - listitem [ref=e16]:
+        - link "Today's Queue" [ref=e17] [cursor=pointer]:
+          - /url: /staff/queue
+          - generic [ref=e18]: 📋
+          - generic [ref=e19]: Today's Queue
+      - listitem [ref=e20]:
+        - link "Patient 360°" [ref=e21] [cursor=pointer]:
+          - /url: /staff/patient-360
+          - generic [ref=e22]: 🔬
+          - generic [ref=e23]: Patient 360°
+      - listitem [ref=e24]:
+        - link "Code Verification" [ref=e25] [cursor=pointer]:
+          - /url: /staff/code-verification
+          - generic [ref=e26]: ✓
+          - generic [ref=e27]: Code Verification
+    - button "Sign out" [ref=e29] [cursor=pointer]
+  - generic [ref=e30]:
+    - status [ref=e84]:
+      - paragraph [ref=e85]:
+        - strong [ref=e86]: AI features temporarily unavailable.
+        - text: Manual intake, booking, and queue workflows remain available.
+      - paragraph [ref=e87]: AI sidecar unavailable
+    - region "Walk-in Booking" [ref=e31]:
+      - generic [ref=e33]:
+        - heading "Walk-in Booking" [level=1] [ref=e34]
+        - paragraph [ref=e35]: Register a patient and book a same-day slot.
+      - alert [ref=e88]:
+        - generic [ref=e89]:
+          - paragraph [ref=e90]: Patient selection required
+          - paragraph [ref=e91]: Search and select an existing patient or enable new patient creation.
+        - button "Dismiss" [ref=e93] [cursor=pointer]
+      - alert [ref=e94]:
+        - generic [ref=e95]:
+          - paragraph [ref=e96]: Validation required
+          - paragraph [ref=e97]: Review highlighted fields before submitting.
+        - button "Dismiss" [ref=e99] [cursor=pointer]
+      - generic [ref=e36]:
+        - region "Patient lookup" [ref=e37]:
+          - heading "Patient lookup" [level=2] [ref=e38]
+          - paragraph [ref=e39]: Search existing patient. Leave blank to create a new patient record.
+          - generic [ref=e40]:
+            - generic [ref=e41]:
+              - generic [ref=e42]: Search existing patient
+              - searchbox "Search existing patient" [ref=e43]
+              - paragraph [ref=e44]: Leave blank to create a new patient record.
+            - button "Search existing patient" [disabled] [ref=e45]
+        - region "Create a new patient account for this walk-in" [ref=e46]:
+          - heading "Create a new patient account for this walk-in" [level=2] [ref=e47]
+          - generic [ref=e48]:
+            - checkbox "Show new patient fields" [active] [ref=e49]
+            - text: Show new patient fields
+          - paragraph [ref=e50]: Leave blank to create a new patient record.
+        - region "Appointment details" [ref=e51]:
+          - heading "Appointment details" [level=2] [ref=e52]
+          - paragraph [ref=e53]: Register the provider, date, time, and staff notes for the visit.
+          - generic [ref=e54]:
+            - generic [ref=e55]:
+              - generic [ref=e56]: Appointment type *
+              - combobox "Appointment type *" [ref=e57]:
+                - option "General Check-up" [selected]
+                - option "Urgent Care"
+            - generic [ref=e58]:
+              - generic [ref=e59]: Provider *
+              - combobox "Provider *" [ref=e60]:
+                - option "Select…"
+                - option "Dr. Michael Chen" [selected]
+                - option "Dr. Priya Patel"
+              - alert [ref=e100]: Provider is required.
+          - generic [ref=e61]:
+            - generic [ref=e62]:
+              - generic [ref=e63]: Date *
+              - textbox "Date *" [ref=e64]: 2026-05-22
+            - generic [ref=e65]:
+              - generic [ref=e66]: Time slot *
+              - combobox "Time slot *" [ref=e67]:
+                - option "Select…"
+                - option "2:30 PM (30 min)"
+                - option "3:00 PM (30 min)" [selected]
+                - option "3:30 PM (45 min)"
+              - alert [ref=e101]: Time slot is required.
+          - generic [ref=e68]:
+            - generic [ref=e69]: Staff notes
+            - textbox "Staff notes" [ref=e70]:
+              - /placeholder: Reason for walk-in, urgency, etc.
+        - region "Insurance" [ref=e71]:
+          - heading "Insurance" [level=2] [ref=e72]
+          - paragraph [ref=e73]: Capture the primary insurance carrier and member ID if available.
+          - generic [ref=e74]:
+            - generic [ref=e75]:
+              - generic [ref=e76]: Insurance provider
+              - combobox "Insurance provider" [ref=e77]:
+                - option "Select…" [selected]
+                - option "Blue Cross Blue Shield"
+                - option "Aetna"
+                - option "Self-pay"
+            - generic [ref=e78]:
+              - generic [ref=e79]: Member ID
+              - textbox "Member ID" [ref=e80]
+        - generic [ref=e81]:
+          - link "Cancel" [ref=e82] [cursor=pointer]:
+            - /url: /staff/dashboard
+          - button "Confirm walk-in" [ref=e83] [cursor=pointer]

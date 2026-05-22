@@ -12,7 +12,6 @@ import {
 } from '../../services/manualIntakeApi'
 import { loadIntakeForEdit, saveIntakeEdit } from '../../services/intakeEditApi'
 import {
-  EMPTY_MANUAL_INTAKE_FORM,
   type ManualIntakeFormData,
   type ManualIntakeValidationError,
 } from '../../types/manualIntake'
@@ -147,10 +146,21 @@ function ManualIntakeInner() {
   const patientInitials = formatPatientInitials(profileSnapshot?.firstName, profileSnapshot?.lastName)
 
   useEffect(() => {
-    if (!hasToken || !validAppointmentId || !appointmentId || !authSession?.accessToken) {
+    const rawAccessToken = authSession?.accessToken
+    const currentAppointmentId = appointmentId
+
+    if (
+      !hasToken ||
+      !validAppointmentId ||
+      !currentAppointmentId ||
+      typeof rawAccessToken !== 'string' ||
+      rawAccessToken.length === 0
+    ) {
       setIsLoading(false)
       return
     }
+    const accessToken = rawAccessToken
+    const appointmentIdValue: string = currentAppointmentId
 
     let isMounted = true
 
@@ -159,7 +169,7 @@ function ManualIntakeInner() {
       setLoadError(null)
 
       // Try to load for edit first (checks if existing submitted intake exists)
-      const editLoadResult = await loadIntakeForEdit(authSession.accessToken, appointmentId)
+      const editLoadResult = await loadIntakeForEdit(accessToken, appointmentIdValue)
       if (!isMounted) return
 
       if (!editLoadResult.ok) {
@@ -172,7 +182,7 @@ function ManualIntakeInner() {
 
       // If no existing record, fall back to initial intake load
       if (!editLoadData.hasExistingRecord) {
-        const initialLoadResult = await loadManualIntake(authSession.accessToken, appointmentId)
+        const initialLoadResult = await loadManualIntake(accessToken, appointmentIdValue)
         if (!isMounted) return
 
         if (!initialLoadResult.ok) {
@@ -279,8 +289,14 @@ function ManualIntakeInner() {
       if (!editResult.ok) {
         const validationErrors = editResult.error.validationErrors ?? []
         if (validationErrors.length > 0) {
-          setSummaryErrors(validationErrors)
-          setFieldErrors(mapFieldErrors(validationErrors))
+          const normalizedValidationErrors: ManualIntakeValidationError[] = validationErrors.map((item) => ({
+            code: 'VALIDATION_ERROR',
+            field: item.field,
+            message: item.message,
+          }))
+
+          setSummaryErrors(normalizedValidationErrors)
+          setFieldErrors(mapFieldErrors(normalizedValidationErrors))
         } else {
           setSummaryErrors([
             { code: 'EDIT_ERROR', field: 'general', message: editResult.error.message },

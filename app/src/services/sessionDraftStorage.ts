@@ -57,7 +57,7 @@ function collectPageFields(): Record<string, string | boolean | string[]> {
     'input, textarea, select',
   )
 
-  for (const element of elements) {
+  for (const element of Array.from(elements)) {
     if (element instanceof HTMLInputElement && element.type === 'password') {
       continue
     }

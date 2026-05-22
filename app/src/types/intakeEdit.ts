@@ -14,6 +14,7 @@ export interface IntakeEditLoadResponse {
   medicalHistory?: string | null
   medications?: string | null
   allergies?: string | null
+  symptoms?: string | null
   submittedAt?: string
   lastEditedAt?: string
   source?: string

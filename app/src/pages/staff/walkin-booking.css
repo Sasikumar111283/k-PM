@@ -1,5 +1,5 @@
 ﻿.walkin-page {
-  max-width: 860px;
+  max-width: 980px;
 }
 
 .walkin-header {
@@ -56,7 +56,8 @@
 }
 
 .walkin-form-group input,
-.walkin-form-group select {
+.walkin-form-group select,
+.walkin-form-group textarea {
   min-height: 40px;
   border: 1px solid var(--color-neutral-300);
   border-radius: 0.5rem;
@@ -66,9 +67,16 @@
 }
 
 .walkin-form-group input:focus,
-.walkin-form-group select:focus {
+.walkin-form-group select:focus,
+.walkin-form-group textarea:focus {
   outline: 2px solid var(--color-brand-primary-light);
   outline-offset: 2px;
+}
+
+.walkin-form-group textarea {
+  min-height: 72px;
+  padding: 0.7rem;
+  resize: vertical;
 }
 
 .walkin-form-group .field-invalid {
@@ -115,6 +123,43 @@
   gap: 0.6rem;
 }
 
+.walkin-match-highlight {
+  border: 1px solid var(--color-semantic-success);
+  border-radius: 0.5rem;
+  padding: 0.85rem 0.9rem;
+  background: var(--color-success-bg);
+}
+
+.walkin-match-highlight-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.walkin-match-name {
+  font-weight: 700;
+  color: var(--color-neutral-900);
+}
+
+.walkin-match-meta {
+  color: var(--color-neutral-700);
+  font-size: 0.875rem;
+  margin-top: 0.15rem;
+}
+
+.walkin-match-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 0.2rem 0.55rem;
+  background: var(--color-success-500);
+  color: var(--color-neutral-white);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
 .walkin-match-item {
   border: 1px solid var(--color-border-subtle);
   border-radius: 0.5rem;
@@ -153,6 +198,47 @@
 .walkin-form-actions {
   display: flex;
   justify-content: flex-end;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.walkin-submit-requirements {
+  border: 1px solid var(--color-warning-500);
+  border-radius: 0.5rem;
+  background: var(--color-warning-bg-soft);
+  color: var(--color-warning-text);
+  padding: 0.55rem 0.7rem;
+}
+
+.walkin-submit-requirements-title {
+  margin: 0;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.walkin-submit-requirements-list {
+  margin: 0.35rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.walkin-submit-requirement-item {
+  border: 1px solid var(--color-warning-500);
+  border-radius: 999px;
+  background: var(--color-neutral-white);
+  color: var(--color-warning-text);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  cursor: pointer;
+}
+
+.walkin-submit-requirement-item:hover,
+.walkin-submit-requirement-item:focus-visible {
+  background: var(--color-warning-bg-soft);
+  outline: 2px solid var(--color-warning-500);
+  outline-offset: 2px;
 }
 
 .walkin-outcome-title {
@@ -188,8 +274,13 @@
     justify-content: stretch;
   }
 
-  .walkin-form-actions .slot-button-primary {
+  .walkin-form-actions .slot-button-primary,
+  .walkin-form-actions .slot-button-secondary {
     width: 100%;
+  }
+
+  .walkin-match-highlight-row {
+    flex-direction: column;
   }
 }
 

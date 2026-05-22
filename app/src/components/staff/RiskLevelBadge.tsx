@@ -33,9 +33,8 @@ export default function RiskLevelBadge({
   className,
 }: RiskLevelBadgeProps) {
   // Determine badge appearance based on risk level or fallback to Pending
-  const badgeLevel = level ?? 'Pending'
-  const badgeLabel = label ?? 'Pending'
-  const badgeIcon = icon ?? 'â±'
+  const badgeLabel = label ?? level ?? 'Pending'
+  const badgeIcon = icon ?? ''
   const badgeTone = tone ?? 'neutral'
 
   // Map tone to CSS class for color styling
@@ -50,9 +49,11 @@ export default function RiskLevelBadge({
       role="status"
       aria-label={ariaLabel}
     >
-      <span className={styles['badge-icon']} aria-hidden="true">
-        {badgeIcon}
-      </span>
+      {badgeIcon && (
+        <span className={styles['badge-icon']} aria-hidden="true">
+          {badgeIcon}
+        </span>
+      )}
       <span className={styles['badge-label']}>{badgeLabel}</span>
     </span>
   )

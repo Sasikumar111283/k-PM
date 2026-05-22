@@ -38,7 +38,9 @@ export default function AppointmentDetailPage() {
   }, [])
 
   useEffect(() => {
-    if (!appointmentId) {
+    const currentAppointmentId = appointmentId
+
+    if (!currentAppointmentId) {
       navigate('/staff/dashboard', { replace: true })
       return
     }
@@ -48,6 +50,14 @@ export default function AppointmentDetailPage() {
       setIsLoading(false)
       return
     }
+    const rawAccessToken = session.accessToken
+    if (typeof rawAccessToken !== 'string' || rawAccessToken.length === 0) {
+      setErrorMessage('You are not authenticated. Please sign in again.')
+      setIsLoading(false)
+      return
+    }
+    const accessToken = rawAccessToken
+    const appointmentIdValue: string = currentAppointmentId
 
     let cancelled = false
 
@@ -55,7 +65,7 @@ export default function AppointmentDetailPage() {
       setIsLoading(true)
       setErrorMessage(null)
 
-      const result = await getStaffAppointmentDetail(session.accessToken, appointmentId)
+      const result = await getStaffAppointmentDetail(accessToken, appointmentIdValue)
 
       if (cancelled) {
         return
@@ -161,11 +171,11 @@ export default function AppointmentDetailPage() {
     <section className="slot-search-page appointment-detail-page" aria-labelledby="appointment-detail-title">
       <header className="slot-search-header">
         <div>
-          <h1 id="appointment-detail-title">Appointment detail</h1>
-          <p>SCR-016 staff view with insurance soft pre-check visibility.</p>
+          <h1 id="appointment-detail-title">Appointment Detail</h1>
+          <p>SCR-016 staff detail view with check-in confirmation workflow.</p>
         </div>
         <Link to="/staff/dashboard" className="slot-button-secondary">
-          Back to dashboard
+          ← Back
         </Link>
       </header>
 
@@ -188,7 +198,7 @@ export default function AppointmentDetailPage() {
         <article className="booking-confirm-card">
           <div className="appointment-detail-heading-row">
             <div>
-              <h2>Staff appointment snapshot</h2>
+              <h2>Appointment summary</h2>
               <p className="booking-reference">Patient reference {detail.patientId}</p>
             </div>
             <div className="appointment-detail-badge-row">

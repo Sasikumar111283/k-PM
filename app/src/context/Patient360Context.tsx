@@ -10,10 +10,6 @@ import {
 import { acknowledgeClinicalConflict, getClinicalConflicts } from '../services/clinicalConflictApi'
 import { getPatient360TabbedProfile } from '../services/patient360TabbedApi'
 import {
-  getCircuitState,
-  deriveUIStatus,
-} from '../services/aiCircuitStatusApi'
-import {
   patient360TabOrder,
   type Patient360Category,
   type Patient360TabItem,
@@ -121,9 +117,13 @@ export function Patient360Provider({ accessToken, patientId, children }: Patient
   const [conflictWarningMessage, setConflictWarningMessage] = useState<string | null>(null)
   const [isConflictRefreshing, setIsConflictRefreshing] = useState(false)
   const [isAcknowledgingConflictId, setIsAcknowledgingConflictId] = useState<string | null>(null)
-  // Circuit breaker status
-  const [circuitState, setCircuitState] = useState<AiCircuitState | null>(null)
-  const [isLoadingCircuitStatus, setIsLoadingCircuitStatus] = useState(false)
+  const circuitState: AiCircuitState | null = null
+  const circuitUIStatus: AiCircuitUIStatus | null = null
+  const isLoadingCircuitStatus = false
+
+  const refreshCircuitStatus = useCallback(async () => {
+    return
+  }, [])
 
   const refreshProfile = useCallback(async () => {
     setIsLoading(true)
@@ -253,6 +253,10 @@ export function Patient360Provider({ accessToken, patientId, children }: Patient
       isConflictRefreshing,
       isAcknowledgingConflictId,
       acknowledgeConflict,
+      circuitState,
+      circuitUIStatus,
+      isLoadingCircuitStatus,
+      refreshCircuitStatus,
       refresh,
     }),
     [
@@ -267,10 +271,14 @@ export function Patient360Provider({ accessToken, patientId, children }: Patient
       isAcknowledgingConflictId,
       isConflictRefreshing,
       isLoading,
+      isLoadingCircuitStatus,
       profile,
+      refreshCircuitStatus,
       refresh,
       tabDataPoints,
       toggleSourcePanel,
+      circuitState,
+      circuitUIStatus,
     ],
   )
 

@@ -82,9 +82,39 @@ function getHealthIntakeLinkClass(role: UserRole, currentPath: string): string {
   return className
 }
 
+function getNavLinkHref(role: UserRole, currentPath: string, label: string): string {
+  const container = document.createElement('div')
+  document.body.appendChild(container)
+  mountedContainers.push(container)
+
+  const root = createRoot(container)
+
+  act(() => {
+    root.render(
+      <MemoryRouter
+        initialEntries={[currentPath]}
+        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+      >
+        <PrimaryNav role={role} />
+      </MemoryRouter>,
+    )
+  })
+
+  const links = Array.from(container.querySelectorAll('.primary-nav-link'))
+  const target = links.find((link) => link.textContent?.includes(label))
+  const href = target?.getAttribute('href') ?? ''
+
+  act(() => {
+    root.unmount()
+  })
+
+  return href
+}
+
 describe('PrimaryNav', () => {
   beforeEach(() => {
     signOutSpy.mockReset()
+    window.sessionStorage.clear()
   })
 
   afterEach(() => {
@@ -126,5 +156,23 @@ describe('PrimaryNav', () => {
   it('marks Health Intake as active on appointment-scoped intake routes', () => {
     const className = getHealthIntakeLinkClass('Patient', '/patient/intake/appointment-123')
     expect(className).toContain('primary-nav-link-active')
+  })
+
+  it('uses patient-scoped routes for staff Patient 360 and Code Verification links', () => {
+    expect(getNavLinkHref('Staff', '/staff/patients/patient-123/360', 'Patient 360°')).toBe(
+      '/staff/patients/patient-123/360',
+    )
+    expect(
+      getNavLinkHref(
+        'Staff',
+        '/staff/patients/patient-123/360',
+        'Code Verification',
+      ),
+    ).toBe('/staff/patients/patient-123/code-verification')
+  })
+
+  it('uses generic staff fallback routes when patient context is unavailable', () => {
+    expect(getNavLinkHref('Staff', '/staff/dashboard', 'Patient 360°')).toBe('/staff/patient-360')
+    expect(getNavLinkHref('Staff', '/staff/dashboard', 'Code Verification')).toBe('/staff/code-verification')
   })
 })
