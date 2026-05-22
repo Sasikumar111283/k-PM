@@ -91,9 +91,11 @@ describe('useProfileFormState', () => {
         dateOfBirth: null,
         phoneNumber: null,
         biologicalSex: null,
-          address: null,
+        address: null,
         insuranceProviderName: null,
         insuranceMemberId: null,
+        emailRemindersEnabled: true,
+        smsRemindersEnabled: false,
       })
     })
 

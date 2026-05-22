@@ -34,4 +34,8 @@ public sealed record ProfileUpdateRequest
 
     [MaxLength(128, ErrorMessage = "Insurance member ID must not exceed 128 characters.")]
     public string? InsuranceMemberId { get; init; }
+
+    public bool EmailRemindersEnabled { get; init; } = true;
+
+    public bool SmsRemindersEnabled { get; init; }
 }

@@ -1,0 +1,35 @@
+- generic [ref=e4]:
+  - navigation "Primary navigation" [ref=e5]:
+    - generic [ref=e6]: PatientAccess
+    - generic [ref=e7]: Admin
+    - list [ref=e8]:
+      - listitem [ref=e9]:
+        - link "User Management" [ref=e10] [cursor=pointer]:
+          - /url: /admin/dashboard
+          - generic [ref=e11]: User Management
+      - listitem [ref=e12]:
+        - link "Reminder Configuration" [ref=e13] [cursor=pointer]:
+          - /url: /admin/reminder-configurations
+          - generic [ref=e14]: Reminder Configuration
+      - listitem [ref=e15]:
+        - link "Audit Log" [ref=e16] [cursor=pointer]:
+          - /url: /admin/audit-log
+          - generic [ref=e17]: Audit Log
+      - listitem [ref=e18]:
+        - link "AI Report" [ref=e19] [cursor=pointer]:
+          - /url: /admin/ai-report
+          - generic [ref=e20]: AI Report
+    - button "Sign out" [ref=e22] [cursor=pointer]
+  - region "User Accounts" [ref=e24]:
+    - generic [ref=e26]:
+      - heading "User Accounts" [level=1] [ref=e27]
+      - paragraph [ref=e28]: Search, create, update roles, and deactivate accounts.
+    - generic [ref=e29]:
+      - search [ref=e30]:
+        - generic [ref=e31]: Search users
+        - generic [ref=e32]:
+          - generic [ref=e33]: 🔍
+          - searchbox "Search users" [ref=e34]
+        - button "Search" [ref=e35] [cursor=pointer]
+      - button "+ Add User" [ref=e36] [cursor=pointer]
+    - status "Loading audit records" [ref=e37]: Loading audit records

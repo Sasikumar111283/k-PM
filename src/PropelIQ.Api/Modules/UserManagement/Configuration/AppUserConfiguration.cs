@@ -66,6 +66,12 @@ public class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
             .HasMaxLength(512)
             .IsRequired(false);
 
+        builder.Property(u => u.EmailRemindersEnabled)
+            .HasDefaultValue(true);
+
+        builder.Property(u => u.SmsRemindersEnabled)
+            .HasDefaultValue(false);
+
         builder.Property(u => u.Role)
             .HasConversion<int>()
             .HasDefaultValue(UserRole.Patient);

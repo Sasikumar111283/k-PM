@@ -28,10 +28,16 @@ function monthRangeFilters(
   year: number,
   month: number,
   appointmentType: 0 | 1,
+  minimumStartDate: Date,
 ): SlotSearchFilters {
-  const firstDay = toIsoDate(year, month, 1)
+  const monthStart = new Date(year, month, 1)
+  const fromDate = monthStart < minimumStartDate ? minimumStartDate : monthStart
   const lastDay = toIsoDate(year, month, new Date(year, month + 1, 0).getDate())
-  return { fromDate: firstDay, toDate: lastDay, appointmentType }
+  return {
+    fromDate: toIsoDate(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate()),
+    toDate: lastDay,
+    appointmentType,
+  }
 }
 
 const APPOINTMENT_TYPE_OPTIONS = [
@@ -47,6 +53,8 @@ const PREFERRED_PROVIDER_OPTIONS = [
   'Dr. Michael Chen',
   'Dr. Priya Patel',
 ]
+
+const SEARCH_HORIZON_DAYS = 90
 
 export default function SlotSearchPage() {
   const navigate = useNavigate()
@@ -82,6 +90,11 @@ export default function SlotSearchPage() {
   const [isWaitlistSubmitting, setIsWaitlistSubmitting] = useState(false)
   const [waitlistError, setWaitlistError] = useState<string | null>(null)
   const [toasts, setToasts] = useState<ToastItem[]>([])
+  const todayStart = useMemo(() => {
+    const value = new Date()
+    value.setHours(0, 0, 0, 0)
+    return value
+  }, [])
 
   const appointmentType = useMemo<0 | 1>(() => {
     const match = APPOINTMENT_TYPE_OPTIONS.find((option) => option.value === appointmentTypeChoice)
@@ -111,8 +124,8 @@ export default function SlotSearchPage() {
   ])
 
   useEffect(() => {
-    setDraftFilters(monthRangeFilters(calYear, calMonth, appointmentType))
-  }, [appointmentType, calMonth, calYear, setDraftFilters])
+    setDraftFilters(monthRangeFilters(calYear, calMonth, appointmentType, todayStart))
+  }, [appointmentType, calMonth, calYear, setDraftFilters, todayStart])
 
   const executeSearch = useCallback(
     async (filters: SlotSearchFilters) => {
@@ -161,6 +174,25 @@ export default function SlotSearchPage() {
   )
 
   useEffect(() => {
+    if (!result || result.slots.length > 0) {
+      return
+    }
+
+    const nextMonth = new Date(calYear, calMonth + 1, 1)
+    const searchHorizon = new Date(todayStart)
+    searchHorizon.setDate(searchHorizon.getDate() + SEARCH_HORIZON_DAYS)
+
+    if (nextMonth > searchHorizon) {
+      return
+    }
+
+    setSelectedDate(null)
+    setSelectedSlot(null)
+    setCalYear(nextMonth.getFullYear())
+    setCalMonth(nextMonth.getMonth())
+  }, [calMonth, calYear, result, selectedDate, setSelectedSlot, todayStart])
+
+  useEffect(() => {
     if (!selectedSlot || !result) {
       return
     }
@@ -172,8 +204,8 @@ export default function SlotSearchPage() {
 
   // Auto-search whenever the visible calendar month or appointment type changes.
   useEffect(() => {
-    void executeSearch(monthRangeFilters(calYear, calMonth, appointmentType))
-  }, [calYear, calMonth, appointmentType, executeSearch])
+    void executeSearch(monthRangeFilters(calYear, calMonth, appointmentType, todayStart))
+  }, [appointmentType, calMonth, calYear, executeSearch, todayStart])
 
   useEffect(() => {
     const state = (location.state as SlotSearchLocationState | null) ?? null
@@ -226,8 +258,8 @@ export default function SlotSearchPage() {
   }, [availableDays, result, selectedDate])
 
   const waitlistPrefill: SlotSearchFilters = useMemo(
-    () => monthRangeFilters(calYear, calMonth, appointmentType),
-    [calYear, calMonth, appointmentType],
+    () => monthRangeFilters(calYear, calMonth, appointmentType, todayStart),
+    [appointmentType, calMonth, calYear, todayStart],
   )
 
   const allSlots: SlotSearchItem[] = result?.slots ?? []
@@ -315,7 +347,7 @@ export default function SlotSearchPage() {
         <BookingConflictBanner
           message={conflictMessage}
           onRefresh={() => {
-            void executeSearch(monthRangeFilters(calYear, calMonth, appointmentType))
+            void executeSearch(monthRangeFilters(calYear, calMonth, appointmentType, todayStart))
           }}
           onDismiss={() => {
             setConflictMessage(null)

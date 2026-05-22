@@ -11,7 +11,7 @@ interface ProfileEditFormProps {
   errors: ProfileFieldErrors
   isSubmitting: boolean
   isSaveDisabled: boolean
-  onFieldChange: (field: ProfileFieldName, value: string) => void
+  onFieldChange: (field: ProfileFieldName, value: string | boolean) => void
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
   onCancel: () => void
 }
@@ -240,6 +240,46 @@ export default function ProfileEditForm({
         {insuranceError && (
           <InlineFieldError id="profile-insurance-error" message={insuranceError} />
         )}
+      </section>
+
+      <section className="profile-section" aria-labelledby="profile-notification-section">
+        <h2 id="profile-notification-section">Notification preferences</h2>
+
+        <div className="profile-notification-list">
+          <label className="profile-toggle-row" htmlFor="profile-email-reminders-enabled">
+            <span className="profile-toggle-copy">
+              <span className="profile-toggle-title">Email reminders</span>
+              <span className="profile-toggle-description">48h and 24h before appointments</span>
+            </span>
+            <span className="profile-toggle-switch">
+              <input
+                id="profile-email-reminders-enabled"
+                type="checkbox"
+                checked={values.emailRemindersEnabled}
+                onChange={(event) => onFieldChange('emailRemindersEnabled', event.currentTarget.checked)}
+                disabled={isSubmitting}
+              />
+              <span aria-hidden="true" className="profile-toggle-track" />
+            </span>
+          </label>
+
+          <label className="profile-toggle-row" htmlFor="profile-sms-reminders-enabled">
+            <span className="profile-toggle-copy">
+              <span className="profile-toggle-title">SMS reminders</span>
+              <span className="profile-toggle-description">Day-of appointment reminder</span>
+            </span>
+            <span className="profile-toggle-switch">
+              <input
+                id="profile-sms-reminders-enabled"
+                type="checkbox"
+                checked={values.smsRemindersEnabled}
+                onChange={(event) => onFieldChange('smsRemindersEnabled', event.currentTarget.checked)}
+                disabled={isSubmitting}
+              />
+              <span aria-hidden="true" className="profile-toggle-track" />
+            </span>
+          </label>
+        </div>
       </section>
 
       <div className="profile-actions">

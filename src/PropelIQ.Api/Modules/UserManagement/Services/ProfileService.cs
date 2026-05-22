@@ -103,6 +103,8 @@ public sealed class ProfileService : IProfileService
         user.BiologicalSex = biologicalSex;
         user.Address = address;
         user.PhoneNumber = phoneNumber;
+        user.EmailRemindersEnabled = request.EmailRemindersEnabled;
+        user.SmsRemindersEnabled = request.SmsRemindersEnabled;
 
         var updateResult = await _userManager.UpdateAsync(user);
         if (!updateResult.Succeeded)
@@ -220,10 +222,12 @@ public sealed class ProfileService : IProfileService
             LastName: user.LastName,
             DateOfBirth: user.DateOfBirth,
             BiologicalSex: user.BiologicalSex,
-                        Address: user.Address,
+            Address: user.Address,
             PhoneNumber: user.PhoneNumber,
             InsuranceProviderName: DecryptOrNull(encryptedProvider),
-            InsuranceMemberId: DecryptOrNull(encryptedMemberId));
+            InsuranceMemberId: DecryptOrNull(encryptedMemberId),
+            EmailRemindersEnabled: user.EmailRemindersEnabled,
+            SmsRemindersEnabled: user.SmsRemindersEnabled);
     }
 
     private string? DecryptOrNull(string? encryptedValue)

@@ -191,6 +191,95 @@
   font-size: 1.15rem;
 }
 
+.profile-notification-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.profile-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  cursor: pointer;
+}
+
+.profile-toggle-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.profile-toggle-title {
+  color: var(--color-neutral-900);
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+.profile-toggle-description {
+  color: var(--color-neutral-700);
+  font-size: 0.85rem;
+}
+
+.profile-toggle-switch {
+  position: relative;
+  width: 52px;
+  height: 28px;
+  flex: 0 0 auto;
+}
+
+.profile-toggle-switch input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.profile-toggle-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--color-neutral-300);
+  transition: background-color 120ms ease;
+}
+
+.profile-toggle-track::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-neutral-white);
+  box-shadow: var(--shadow-sm);
+  transition: transform 120ms ease;
+}
+
+.profile-toggle-switch input:checked + .profile-toggle-track {
+  background: var(--color-brand-primary);
+}
+
+.profile-toggle-switch input:checked + .profile-toggle-track::after {
+  transform: translateX(24px);
+}
+
+.profile-toggle-switch input:focus-visible + .profile-toggle-track {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+
+.profile-toggle-switch input:disabled {
+  cursor: not-allowed;
+}
+
+.profile-toggle-switch input:disabled + .profile-toggle-track {
+  opacity: 0.65;
+}
+
 .profile-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

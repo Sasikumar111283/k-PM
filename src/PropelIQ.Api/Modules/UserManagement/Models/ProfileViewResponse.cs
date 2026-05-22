@@ -9,5 +9,7 @@ public sealed record ProfileViewResponse(
     string? Address,
     string? PhoneNumber,
     string? InsuranceProviderName,
-    string? InsuranceMemberId
+    string? InsuranceMemberId,
+    bool EmailRemindersEnabled,
+    bool SmsRemindersEnabled
 );
