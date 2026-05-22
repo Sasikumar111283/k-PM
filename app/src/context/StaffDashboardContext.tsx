@@ -110,7 +110,7 @@ export function StaffDashboardProvider({ children }: { children: React.ReactNode
   const { state: refreshState, refreshNow } = useAutoRefresh({
     enabled: !!session?.accessToken,
     intervalMs: 30000, // 30 seconds per UXR-502
-    fetchAppointments,
+    fetchAppointments: fetchStaffAppointments,
     onError: handleRefreshError,
   })
 

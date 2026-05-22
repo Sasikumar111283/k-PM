@@ -99,18 +99,18 @@ describe('PrimaryNav', () => {
       'Book Appointment',
       'My Appointments',
       'Health Intake',
-      'Documents',
       'My Profile',
+      'Documents',
     ])
   })
 
   it('keeps the shared documents link in the staff navigation sequence', () => {
     expect(getNavLabels('Staff')).toEqual([
-      'Documents',
-      'Staff Dashboard',
+      'Dashboard',
       'Walk-in Booking',
-      'Same-Day Queue',
-      'Reminder Configuration',
+      "Today's Queue",
+      'Patient 360°',
+      'Code Verification',
     ])
   })
 

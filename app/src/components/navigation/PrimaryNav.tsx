@@ -41,13 +41,6 @@ const navItems: NavItem[] = [
     icon: '💬',
   },
   {
-    id: 'documents-upload',
-    label: 'Documents',
-    path: '/documents/upload',
-    roles: ['Patient', 'Staff'],
-    icon: '📎',
-  },
-  {
     id: 'patient-profile',
     label: 'My Profile',
     path: '/patient/profile',
@@ -56,27 +49,45 @@ const navItems: NavItem[] = [
   },
   {
     id: 'staff-dashboard',
-    label: 'Staff Dashboard',
+    label: 'Dashboard',
     path: '/staff/dashboard',
     roles: ['Staff'],
+    icon: '⊞',
   },
   {
     id: 'staff-walkin-booking',
     label: 'Walk-in Booking',
     path: '/staff/walkin-booking',
     roles: ['Staff'],
+    icon: '➕',
   },
   {
     id: 'staff-same-day-queue',
-    label: 'Same-Day Queue',
+    label: "Today's Queue",
     path: '/staff/queue',
     roles: ['Staff'],
+    icon: '📋',
   },
   {
-    id: 'staff-reminder-configurations',
-    label: 'Reminder Configuration',
-    path: '/staff/reminder-configurations',
+    id: 'staff-patient-360',
+    label: 'Patient 360°',
+    path: '/staff/dashboard',
     roles: ['Staff'],
+    icon: '🔬',
+  },
+  {
+    id: 'staff-code-verification',
+    label: 'Code Verification',
+    path: '/staff/dashboard',
+    roles: ['Staff'],
+    icon: '✓',
+  },
+  {
+    id: 'documents-upload',
+    label: 'Documents',
+    path: '/documents/upload',
+    roles: ['Patient'],
+    icon: '📎',
   },
   {
     id: 'admin-dashboard',
@@ -112,10 +123,22 @@ export default function PrimaryNav({ role }: { role: UserRole }) {
   return (
     <nav className="primary-nav" aria-label="Primary navigation">
       <div className="primary-nav-logo">
-        Patient<span>Access</span>
+        {role === 'Patient' && (
+          <>
+            Patient<span>Access</span>
+          </>
+        )}
+        {role === 'Staff' && (
+          <>
+            Staff<span>Portal</span>
+          </>
+        )}
+        {role === 'Admin' && (
+          <>
+            Patient<span>Access</span>
+          </>
+        )}
       </div>
-
-      {role !== 'Patient' ? <div className="primary-nav-role-badge">{role}</div> : null}
 
       <ul className="primary-nav-list">
         {visibleItems.map((item) => (
@@ -126,7 +149,7 @@ export default function PrimaryNav({ role }: { role: UserRole }) {
                 isActive ? 'primary-nav-link primary-nav-link-active' : 'primary-nav-link'
               }
             >
-              {role === 'Patient' && item.icon ? <span aria-hidden="true" className="primary-nav-link-icon">{item.icon}</span> : null}
+              {(role === 'Patient' || role === 'Staff') && item.icon ? <span aria-hidden="true" className="primary-nav-link-icon">{item.icon}</span> : null}
               <span className="primary-nav-link-label">{item.label}</span>
               {role === 'Patient' && item.id === 'patient-my-appointments' && unreadCount > 0 && (
                 <span className="primary-nav-notification-badge" aria-label={`${unreadCount} unread updates`}>
