@@ -43,7 +43,7 @@ function getNavLabels(role: UserRole): string[] {
   })
 
   const labels = Array.from(container.querySelectorAll('.primary-nav-link'))
-    .map((link) => link.querySelector('span')?.textContent?.trim() ?? '')
+    .map((link) => link.querySelector('.primary-nav-link-label')?.textContent?.trim() ?? '')
     .filter((label) => label.length > 0)
 
   act(() => {
@@ -95,7 +95,7 @@ describe('PrimaryNav', () => {
 
   it('renders patient navigation in the expected wireframe order', () => {
     expect(getNavLabels('Patient')).toEqual([
-      'Patient Dashboard',
+      'Dashboard',
       'Book Appointment',
       'My Appointments',
       'Health Intake',
