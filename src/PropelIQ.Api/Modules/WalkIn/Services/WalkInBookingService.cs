@@ -7,6 +7,7 @@ using PropelIQ.Api.Modules.Scheduling.Enums;
 using PropelIQ.Api.Modules.UserManagement.Entities;
 using PropelIQ.Api.Modules.UserManagement.Enums;
 using PropelIQ.Api.Modules.WalkIn.Contracts;
+using System.Text.Json;
 
 namespace PropelIQ.Api.Modules.WalkIn.Services;
 
@@ -139,7 +140,11 @@ public sealed class WalkInBookingService : IWalkInBookingService
                 EntityId = appointment.AppointmentId.ToString(),
                 Timestamp = DateTime.UtcNow,
                 SourceIPAddress = sourceIp,
-                AdditionalContext = $"WALKIN_BOOKING_CREATED;QueueEntryId={queueEntry.QueueEntryId}",
+                AdditionalContext = JsonSerializer.Serialize(new
+                {
+                    eventType = "WALKIN_BOOKING_CREATED",
+                    queueEntryId = queueEntry.QueueEntryId,
+                }),
             });
 
             await _dbContext.SaveChangesAsync(cancellationToken);

@@ -1,8 +1,6 @@
-import type { WalkInPatientMatchResponse, WalkInLinkMode } from '../../types/walkInBooking'
+import type { WalkInPatientMatchResponse } from '../../types/walkInBooking'
 
 interface WalkInPatientMatchPickerProps {
-  linkMode: WalkInLinkMode
-  onLinkModeChange: (mode: WalkInLinkMode) => void
   searchValue: string
   onSearchValueChange: (value: string) => void
   onSearch: () => void
@@ -14,8 +12,6 @@ interface WalkInPatientMatchPickerProps {
 }
 
 export default function WalkInPatientMatchPicker({
-  linkMode,
-  onLinkModeChange,
   searchValue,
   onSearchValueChange,
   onSearch,
@@ -25,82 +21,76 @@ export default function WalkInPatientMatchPicker({
   onSelectPatient,
   disabled = false,
 }: WalkInPatientMatchPickerProps) {
+  const selectedMatch = matches.find((match) => match.patientId === selectedPatientId) ?? null
+
   return (
     <section className="walkin-card" aria-labelledby="walkin-link-mode-heading">
       <h2 id="walkin-link-mode-heading">Patient lookup</h2>
-      <p className="walkin-card-subtitle">Choose whether to link an existing patient or create a new record.</p>
+      <p className="walkin-card-subtitle">Search existing patient. Leave blank to create a new patient record.</p>
 
-      <fieldset className="walkin-mode-fieldset" disabled={disabled}>
-        <legend>Link mode</legend>
-        <label className="walkin-radio-option" htmlFor="walkin-link-mode-create">
+      <div className="walkin-inline-actions">
+        <div className="walkin-form-group walkin-search-group">
+          <label htmlFor="walkin-patient-search">Search existing patient</label>
           <input
-            id="walkin-link-mode-create"
-            type="radio"
-            name="walkin-link-mode"
-            checked={linkMode === 'create-new'}
-            onChange={() => onLinkModeChange('create-new')}
+            id="walkin-patient-search"
+            type="search"
+            value={searchValue}
+            onChange={(event) => onSearchValueChange(event.target.value)}
+            placeholder="Name, DOB, or Patient ID…"
+            disabled={disabled}
           />
-          Create new patient profile from walk-in demographics
-        </label>
-        <label className="walkin-radio-option" htmlFor="walkin-link-mode-existing">
-          <input
-            id="walkin-link-mode-existing"
-            type="radio"
-            name="walkin-link-mode"
-            checked={linkMode === 'link-existing'}
-            onChange={() => onLinkModeChange('link-existing')}
-          />
-          Link to existing patient profile
-        </label>
-      </fieldset>
-
-      {linkMode === 'link-existing' && (
-        <div className="walkin-match-panel">
-          <div className="walkin-inline-actions">
-            <div className="walkin-form-group walkin-search-group">
-              <label htmlFor="walkin-patient-search">Search patient by name or phone</label>
-              <input
-                id="walkin-patient-search"
-                type="search"
-                value={searchValue}
-                onChange={(event) => onSearchValueChange(event.target.value)}
-                placeholder="e.g. Sarah Johnson or 5551234567"
-              />
-            </div>
-            <button
-              type="button"
-              className="slot-button-secondary"
-              onClick={onSearch}
-              disabled={isSearching || !searchValue.trim()}
-            >
-              {isSearching ? 'Searching...' : 'Search'}
-            </button>
-          </div>
-
-          {matches.length === 0 ? (
-            <p className="walkin-helper">No matches yet. Search to view suggestions.</p>
-          ) : (
-            <ul className="walkin-match-list" role="listbox" aria-label="Suggested patient matches">
-              {matches.map((match) => (
-                <li key={match.patientId}>
-                  <label className="walkin-match-item" htmlFor={`walkin-match-${match.patientId}`}>
-                    <input
-                      id={`walkin-match-${match.patientId}`}
-                      type="radio"
-                      name="walkin-selected-patient"
-                      checked={selectedPatientId === match.patientId}
-                      onChange={() => onSelectPatient(match.patientId)}
-                    />
-                    <span>
-                      <strong>{match.fullName}</strong>
-                      <span>{match.phoneNumber ?? 'No phone'}{match.email ? ` | ${match.email}` : ''}</span>
-                    </span>
-                  </label>
-                </li>
-              ))}
-            </ul>
-          )}
+          <p className="walkin-helper">Leave blank to create a new patient record.</p>
         </div>
+
+        <button
+          type="button"
+          className="slot-button-secondary"
+          onClick={onSearch}
+          disabled={disabled || isSearching || !searchValue.trim()}
+        >
+          {isSearching ? 'Searching...' : 'Search existing patient'}
+        </button>
+      </div>
+
+      {selectedMatch && (
+        <div className="walkin-match-highlight" role="status" aria-live="polite">
+          <div className="walkin-match-highlight-row">
+            <div>
+              <div className="walkin-match-name">{selectedMatch.fullName}</div>
+              <div className="walkin-match-meta">
+                {selectedMatch.patientId}
+                {' · '}
+                {selectedMatch.phoneNumber ?? 'No phone'}
+                {selectedMatch.email ? ` · ${selectedMatch.email}` : ''}
+              </div>
+            </div>
+            <span className="walkin-match-badge">Found</span>
+          </div>
+        </div>
+      )}
+
+      {matches.length > 0 && (
+        <ul className="walkin-match-list" role="listbox" aria-label="Suggested patient matches">
+          {matches.map((match) => (
+            <li key={match.patientId}>
+              <label className="walkin-match-item" htmlFor={`walkin-match-${match.patientId}`}>
+                <input
+                  id={`walkin-match-${match.patientId}`}
+                  type="radio"
+                  name="walkin-selected-patient"
+                  checked={selectedPatientId === match.patientId}
+                  onChange={() => onSelectPatient(match.patientId)}
+                />
+                <span>
+                  <strong>{match.fullName}</strong>
+                  <span>
+                    {match.phoneNumber ?? 'No phone'}{match.email ? ` | ${match.email}` : ''}
+                  </span>
+                </span>
+              </label>
+            </li>
+          ))}
+        </ul>
       )}
     </section>
   )

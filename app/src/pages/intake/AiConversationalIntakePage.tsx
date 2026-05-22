@@ -115,7 +115,6 @@ function AiConversationalIntakeInner() {
     appointmentSummary?.slotStartDateTimeUtc,
     'Jan 22, 2026',
   )
-  const patientName = formatPatientDisplayName(profileSnapshot?.firstName, profileSnapshot?.lastName)
   const patientInitials = formatPatientInitials(profileSnapshot?.firstName, profileSnapshot?.lastName)
 
   // Auto-resize textarea on input
@@ -146,7 +145,8 @@ function AiConversationalIntakeInner() {
     setPatientMessages(nextPatientMessages)
     setInputText('')
 
-    if (!authSession?.accessToken || !appointmentId) {
+    const accessToken = authSession?.accessToken
+    if (!accessToken || !appointmentId) {
       return
     }
 
@@ -249,14 +249,19 @@ function AiConversationalIntakeInner() {
   ])
 
   useEffect(() => {
-    if (!authSession?.accessToken || !appointmentId) {
+    const rawAccessToken = authSession?.accessToken
+    const currentAppointmentId = appointmentId
+
+    if (typeof rawAccessToken !== 'string' || rawAccessToken.length === 0 || !currentAppointmentId) {
       return
     }
+    const accessToken = rawAccessToken
+    const appointmentIdValue: string = currentAppointmentId
 
     let isMounted = true
 
     async function checkAvailability() {
-      const result = await getManualIntakeAvailability(authSession.accessToken, appointmentId)
+      const result = await getManualIntakeAvailability(accessToken, appointmentIdValue)
       if (!isMounted) {
         return
       }
@@ -288,13 +293,6 @@ function AiConversationalIntakeInner() {
     ? [...session.symptoms, ...session.medications, ...session.allergies, ...session.history].filter(
         (i) => i.isAccepted,
       ).length
-    : 0
-
-  const totalItems = session
-    ? session.symptoms.length +
-      session.medications.length +
-      session.allergies.length +
-      session.history.length
     : 0
 
   // â”€â”€â”€ Success state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -373,7 +371,7 @@ function AiConversationalIntakeInner() {
         <AiChatThread messages={chatMessages} isTyping={isTyping} />
 
         {/* â”€â”€â”€ Chat input bar (hidden after extraction) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-        {phase !== 'submitted' && phase !== 'fallback' && (
+        {phase !== 'fallback' && (
           <div className="ai-chat-input-bar">
             <label htmlFor="ai-chat-input" className="sr-only">
               Type your response
@@ -387,7 +385,6 @@ function AiConversationalIntakeInner() {
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               onKeyDown={handleKeyDown}
-              disabled={phase === 'fallback'}
               aria-label="Type your response"
               autoComplete="off"
             />
@@ -407,7 +404,7 @@ function AiConversationalIntakeInner() {
       </div>
 
       {/* â”€â”€â”€ Footer submit bar (AC-4) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-      {phase !== 'submitted' && (
+      {
         <footer className="ai-intake-footer">
           {submitError && (
             <p className="ai-intake-submit-error" role="alert">
@@ -433,7 +430,7 @@ function AiConversationalIntakeInner() {
             </button>
           </div>
         </footer>
-      )}
+      }
     </div>
   )
 }

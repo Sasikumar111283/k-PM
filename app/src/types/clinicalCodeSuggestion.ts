@@ -41,12 +41,15 @@ export interface CodeSuggestionReviewCard {
 
 export interface CodeSuggestionReviewPanelResponse {
   patientId: string
+  patientName?: string // Patient display name for header
   totalCount: number
   pendingCount: number
   lowConfidenceCount: number
   manualCodingRequired: boolean
   suggestionsLoadingInProgress: boolean
   elapsedMs: number
+  processingRunTimestamp?: string // ISO UTC timestamp of AI processing run
+  sourceDocumentCount?: number // Number of source documents processed
   cards: CodeSuggestionReviewCard[]
 }
 

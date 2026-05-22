@@ -1,0 +1,144 @@
+- generic [ref=e27]:
+  - navigation "Primary navigation" [ref=e28]:
+    - generic [ref=e29]: PatientAccess
+    - list [ref=e30]:
+      - listitem [ref=e31]:
+        - link "User Management" [ref=e32] [cursor=pointer]:
+          - /url: /admin/dashboard
+          - generic [ref=e33]: User Management
+      - listitem [ref=e34]:
+        - link "Reminder Configuration" [ref=e35] [cursor=pointer]:
+          - /url: /admin/reminder-configurations
+          - generic [ref=e36]: Reminder Configuration
+      - listitem [ref=e37]:
+        - link "Audit Log" [ref=e38] [cursor=pointer]:
+          - /url: /admin/audit-log
+          - generic [ref=e39]: Audit Log
+      - listitem [ref=e40]:
+        - link "AI Report" [ref=e41] [cursor=pointer]:
+          - /url: /admin/ai-report
+          - generic [ref=e42]: AI Report
+    - button "Sign out" [ref=e44] [cursor=pointer]
+  - generic [ref=e45]:
+    - status [ref=e46]:
+      - paragraph [ref=e47]:
+        - strong [ref=e48]: AI features temporarily unavailable.
+        - text: Manual intake, booking, and queue workflows remain available.
+      - paragraph [ref=e49]: AI sidecar unavailable
+    - region "User Accounts" [ref=e50]:
+      - generic [ref=e52]:
+        - heading "User Accounts" [level=1] [ref=e53]
+        - paragraph [ref=e54]: Search, create, update roles, and deactivate accounts.
+      - generic [ref=e55]:
+        - search [ref=e56]:
+          - generic [ref=e57]: Search users
+          - generic [ref=e58]:
+            - generic [ref=e59]: 🔍
+            - searchbox "Search users" [ref=e60]
+          - button "Search" [ref=e61] [cursor=pointer]
+        - button "+ Add User" [ref=e62] [cursor=pointer]
+      - table "User accounts" [ref=e64]:
+        - rowgroup [ref=e65]:
+          - row "Name Email Role Active status Actions" [ref=e66]:
+            - columnheader "Name" [ref=e67]
+            - columnheader "Email" [ref=e68]
+            - columnheader "Role" [ref=e69]
+            - columnheader "Active status" [ref=e70]
+            - columnheader "Actions" [ref=e71]
+        - rowgroup [ref=e72]:
+          - row "Dev Admin admin@propeliq.dev Admin Active Edit" [ref=e73]:
+            - cell "Dev Admin" [ref=e74]
+            - cell "admin@propeliq.dev" [ref=e75]
+            - cell "Admin" [ref=e76]
+            - cell "Active" [ref=e77]:
+              - generic [ref=e78]: Active
+            - cell "Edit" [ref=e79]:
+              - button "Edit" [ref=e80] [cursor=pointer]
+          - row "staff patient walkin-9876543210@local.invalid Patient Inactive Edit" [ref=e81]:
+            - cell "staff patient" [ref=e82]
+            - cell "walkin-9876543210@local.invalid" [ref=e83]
+            - cell "Patient" [ref=e84]
+            - cell "Inactive" [ref=e85]:
+              - generic [ref=e86]: Inactive
+            - cell "Edit" [ref=e87]:
+              - button "Edit" [ref=e88] [cursor=pointer]
+          - row "Dev Staff staff@propeliq.dev Staff Active Edit" [ref=e89]:
+            - cell "Dev Staff" [ref=e90]
+            - cell "staff@propeliq.dev" [ref=e91]
+            - cell "Staff" [ref=e92]
+            - cell "Active" [ref=e93]:
+              - generic [ref=e94]: Active
+            - cell "Edit" [ref=e95]:
+              - button "Edit" [ref=e96] [cursor=pointer]
+          - row "staff patient walkin-0df68be28ffe4fb6a6c75a2cbf88ae81@local.invalid Patient Inactive Edit" [ref=e97]:
+            - cell "staff patient" [ref=e98]
+            - cell "walkin-0df68be28ffe4fb6a6c75a2cbf88ae81@local.invalid" [ref=e99]
+            - cell "Patient" [ref=e100]
+            - cell "Inactive" [ref=e101]:
+              - generic [ref=e102]: Inactive
+            - cell "Edit" [ref=e103]:
+              - button "Edit" [ref=e104] [cursor=pointer]
+          - row "staff patient walkin-5f40a43009264db0a9af47d0c0848f75@local.invalid Patient Inactive Edit" [ref=e105]:
+            - cell "staff patient" [ref=e106]
+            - cell "walkin-5f40a43009264db0a9af47d0c0848f75@local.invalid" [ref=e107]
+            - cell "Patient" [ref=e108]
+            - cell "Inactive" [ref=e109]:
+              - generic [ref=e110]: Inactive
+            - cell "Edit" [ref=e111]:
+              - button "Edit" [ref=e112] [cursor=pointer]
+          - row "Sarah Miller sarah.miller@staff.com Staff Active Edit" [ref=e113]:
+            - cell "Sarah Miller" [ref=e114]
+            - cell "sarah.miller@staff.com" [ref=e115]
+            - cell "Staff" [ref=e116]
+            - cell "Active" [ref=e117]:
+              - generic [ref=e118]: Active
+            - cell "Edit" [ref=e119]:
+              - button "Edit" [ref=e120] [cursor=pointer]
+          - row "staff patient walkin-112363fde2cc496f902e40f1d3d6e926@local.invalid Patient Inactive Edit" [ref=e121]:
+            - cell "staff patient" [ref=e122]
+            - cell "walkin-112363fde2cc496f902e40f1d3d6e926@local.invalid" [ref=e123]
+            - cell "Patient" [ref=e124]
+            - cell "Inactive" [ref=e125]:
+              - generic [ref=e126]: Inactive
+            - cell "Edit" [ref=e127]:
+              - button "Edit" [ref=e128] [cursor=pointer]
+          - row "Dev Patient patient@propeliq.dev Patient Active Edit" [ref=e129]:
+            - cell "Dev Patient" [ref=e130]
+            - cell "patient@propeliq.dev" [ref=e131]
+            - cell "Patient" [ref=e132]
+            - cell "Active" [ref=e133]:
+              - generic [ref=e134]: Active
+            - cell "Edit" [ref=e135]:
+              - button "Edit" [ref=e136] [cursor=pointer]
+          - row "staff patient walkin-b3f7646f754441d495e991c24b867576@local.invalid Patient Inactive Edit" [ref=e137]:
+            - cell "staff patient" [ref=e138]
+            - cell "walkin-b3f7646f754441d495e991c24b867576@local.invalid" [ref=e139]
+            - cell "Patient" [ref=e140]
+            - cell "Inactive" [ref=e141]:
+              - generic [ref=e142]: Inactive
+            - cell "Edit" [ref=e143]:
+              - button "Edit" [ref=e144] [cursor=pointer]
+          - row "staff patient walkin-8f8dc9ed5f484cf38129b22156ebb8ed@local.invalid Patient Inactive Edit" [ref=e145]:
+            - cell "staff patient" [ref=e146]
+            - cell "walkin-8f8dc9ed5f484cf38129b22156ebb8ed@local.invalid" [ref=e147]
+            - cell "Patient" [ref=e148]
+            - cell "Inactive" [ref=e149]:
+              - generic [ref=e150]: Inactive
+            - cell "Edit" [ref=e151]:
+              - button "Edit" [ref=e152] [cursor=pointer]
+          - row "John Smith john.smith@example.com Patient Active Edit" [ref=e153]:
+            - cell "John Smith" [ref=e154]
+            - cell "john.smith@example.com" [ref=e155]
+            - cell "Patient" [ref=e156]
+            - cell "Active" [ref=e157]:
+              - generic [ref=e158]: Active
+            - cell "Edit" [ref=e159]:
+              - button "Edit" [ref=e160] [cursor=pointer]
+          - row "staff patient walkin-7ce1d95d98f345deb339e902e7dbd444@local.invalid Patient Inactive Edit" [ref=e161]:
+            - cell "staff patient" [ref=e162]
+            - cell "walkin-7ce1d95d98f345deb339e902e7dbd444@local.invalid" [ref=e163]
+            - cell "Patient" [ref=e164]
+            - cell "Inactive" [ref=e165]:
+              - generic [ref=e166]: Inactive
+            - cell "Edit" [ref=e167]:
+              - button "Edit" [ref=e168] [cursor=pointer]

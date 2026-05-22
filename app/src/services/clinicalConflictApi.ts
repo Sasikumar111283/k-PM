@@ -9,13 +9,6 @@ import type {
 } from '../types/clinicalConflict'
 import type { Patient360Citation, Patient360Category } from '../types/patient360Tabbed'
 
-interface RawConflictCitation {
-  sourceDocumentId?: string
-  sourceDocumentName?: string
-  extractedTextSnippet?: string
-  relatedSourceDocumentIds?: unknown[]
-}
-
 interface RawConflictPoint {
   dataPointId?: string
   category?: string

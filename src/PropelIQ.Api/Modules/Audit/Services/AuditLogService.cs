@@ -168,7 +168,12 @@ public sealed class AuditLogService : IAuditLogService
             EntityId = queueEntryId.ToString(),
             Timestamp = DateTime.UtcNow,
             SourceIPAddress = sourceIp,
-            AdditionalContext = $"QUEUE_ADD;PatientId={patientId};QueuePosition={queuePosition}",
+            AdditionalContext = JsonSerializer.Serialize(new
+            {
+                eventType = "QUEUE_ADD",
+                patientId,
+                queuePosition,
+            }),
         });
     }
 
@@ -191,7 +196,13 @@ public sealed class AuditLogService : IAuditLogService
             EntityId = queueEntryId.ToString(),
             Timestamp = DateTime.UtcNow,
             SourceIPAddress = sourceIp,
-            AdditionalContext = $"QUEUE_REORDER;PatientId={patientId};From={fromPosition};To={toPosition}",
+            AdditionalContext = JsonSerializer.Serialize(new
+            {
+                eventType = "QUEUE_REORDER",
+                patientId,
+                fromPosition,
+                toPosition,
+            }),
         });
     }
 
@@ -204,10 +215,6 @@ public sealed class AuditLogService : IAuditLogService
         int removedPosition,
         string? reasonCode)
     {
-        var reasonSegment = string.IsNullOrWhiteSpace(reasonCode)
-            ? string.Empty
-            : $";ReasonCode={reasonCode.Trim()}";
-
         _dbContext.AuditLogs.Add(new AuditLog
         {
             AuditId = Guid.NewGuid(),
@@ -218,7 +225,13 @@ public sealed class AuditLogService : IAuditLogService
             EntityId = queueEntryId.ToString(),
             Timestamp = DateTime.UtcNow,
             SourceIPAddress = sourceIp,
-            AdditionalContext = $"QUEUE_REMOVE;PatientId={patientId};From={removedPosition}{reasonSegment}",
+            AdditionalContext = JsonSerializer.Serialize(new
+            {
+                eventType = "QUEUE_REMOVE",
+                patientId,
+                removedPosition,
+                reasonCode = string.IsNullOrWhiteSpace(reasonCode) ? null : reasonCode.Trim(),
+            }),
         });
     }
 

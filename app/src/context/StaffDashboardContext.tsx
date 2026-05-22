@@ -54,6 +54,10 @@ export function StaffDashboardProvider({ children }: { children: React.ReactNode
    */
   const fetchStaffAppointments = useCallback(
     async (signal: AbortSignal): Promise<StaffDashboardResponse | null> => {
+      if (signal.aborted) {
+        return null
+      }
+
       if (!session?.accessToken) {
         return null
       }

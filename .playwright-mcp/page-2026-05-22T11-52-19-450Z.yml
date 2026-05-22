@@ -1,0 +1,30 @@
+- generic [ref=e4]:
+  - navigation "Primary navigation" [ref=e5]:
+    - generic [ref=e6]: PatientAccess
+    - list [ref=e7]:
+      - listitem [ref=e8]:
+        - link "User Management" [ref=e9] [cursor=pointer]:
+          - /url: /admin/dashboard
+          - generic [ref=e10]: User Management
+      - listitem [ref=e11]:
+        - link "Reminder Configuration" [ref=e12] [cursor=pointer]:
+          - /url: /admin/reminder-configurations
+          - generic [ref=e13]: Reminder Configuration
+      - listitem [ref=e14]:
+        - link "Audit Log" [ref=e15] [cursor=pointer]:
+          - /url: /admin/audit-log
+          - generic [ref=e16]: Audit Log
+      - listitem [ref=e17]:
+        - link "AI Report" [ref=e18] [cursor=pointer]:
+          - /url: /admin/ai-report
+          - generic [ref=e19]: AI Report
+    - button "Sign out" [ref=e21] [cursor=pointer]
+  - region "Walk-in Booking" [ref=e23]:
+    - generic [ref=e25]:
+      - heading "Walk-in Booking" [level=1] [ref=e26]
+      - paragraph [ref=e27]: Access check
+    - alert [ref=e28]:
+      - generic [ref=e29]:
+        - paragraph [ref=e30]: Access blocked
+        - paragraph [ref=e31]: Only Staff users can access SCR-014 walk-in booking.
+      - button "Dismiss" [ref=e33] [cursor=pointer]

@@ -288,11 +288,31 @@ export default function AppRouter() {
         }
       />
       <Route
+        path="/staff/patient-360"
+        element={
+          <RequireAuth>
+            <RequireRole role="Staff">
+              <Patient360Page />
+            </RequireRole>
+          </RequireAuth>
+        }
+      />
+      <Route
         path="/staff/patients/:patientId/360"
         element={
           <RequireAuth>
             <RequireRole role="Staff">
               <Patient360Page />
+            </RequireRole>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/staff/code-verification"
+        element={
+          <RequireAuth>
+            <RequireRole role="Staff">
+              <CodeVerificationPage />
             </RequireRole>
           </RequireAuth>
         }

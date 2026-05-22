@@ -8,8 +8,8 @@
  */
 
 import React, { useState } from "react";
-import { acknowledgeAlert, resetCircuit } from "../services/aiCircuitStatusApi";
-import type { AiCircuitUIStatus } from "../types/aiCircuitStatus";
+import { acknowledgeAlert, resetCircuit } from "../../services/aiCircuitStatusApi";
+import type { AiCircuitUIStatus } from "../../types/aiCircuitStatus";
 
 interface AiPipelineAlertBannerProps {
   /** Derived circuit status from backend */

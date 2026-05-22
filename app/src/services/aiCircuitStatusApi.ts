@@ -5,7 +5,7 @@
  * Maps backend responses to UI-friendly contracts.
  */
 
-import { httpClient } from "./httpClient";
+import { apiRequest } from "./httpClient";
 import type {
   AiCircuitState,
   AiCircuitResetRequest,
@@ -20,9 +20,9 @@ const API_BASE = "/api/v1/staff";
  */
 export async function getCircuitState(): Promise<AiCircuitState> {
   try {
-    const response = await httpClient.apiRequest<AiCircuitState>(
-      "GET",
-      `${API_BASE}/ai/circuit-breaker/state`
+    const response = await apiRequest<AiCircuitState>(
+      `${API_BASE}/ai/circuit-breaker/state`,
+      { method: "GET" }
     );
     return response;
   } catch (error) {
@@ -54,10 +54,12 @@ export async function acknowledgeAlert(
   reason: string
 ): Promise<AiCircuitState> {
   const payload: AiCircuitAcknowledgeRequest = { reason };
-  return httpClient.apiRequest<AiCircuitState>(
-    "POST",
+  return apiRequest<AiCircuitState>(
     `${API_BASE}/ai/circuit-breaker/acknowledge-alert`,
-    payload
+    {
+      method: "POST",
+      body: payload,
+    }
   );
 }
 
@@ -67,10 +69,12 @@ export async function acknowledgeAlert(
  */
 export async function resetCircuit(reason: string): Promise<AiCircuitState> {
   const payload: AiCircuitResetRequest = { reason };
-  return httpClient.apiRequest<AiCircuitState>(
-    "POST",
+  return apiRequest<AiCircuitState>(
     `${API_BASE}/ai/circuit-breaker/reset`,
-    payload
+    {
+      method: "POST",
+      body: payload,
+    }
   );
 }
 

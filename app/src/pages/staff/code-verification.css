@@ -7,7 +7,7 @@
 }
 
 @media (max-width: 1023px) {
-  .staff-desktop-content {
+  .cv-layout {
     /* Mobile: single column; actions are read-only per UXR-302 */
     grid-template-columns: 1fr;
   }
@@ -84,10 +84,10 @@
   color: var(--color-semantic-info);
 }
 
-/* Two-column layout */
+/* Two-column layout (matching Figma 1fr 1fr equal width) */
 .cv-layout {
   display: grid;
-  grid-template-columns: 1fr 320px;
+  grid-template-columns: 1fr 1fr;
   gap: 2rem;
   align-items: start;
 }
@@ -237,5 +237,77 @@
   font-size: 0.6875rem;
   color: var(--color-neutral-500);
   font-style: italic;
+}
+
+/* CPT codes section */
+.cv-cpt-description {
+  margin: 0 0 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--color-neutral-500);
+}
+
+.cv-cpt-code-card {
+  border: 1px solid var(--color-neutral-200);
+  border-radius: 0.5rem;
+  background: var(--color-neutral-white);
+  overflow: hidden;
+}
+
+.cv-cpt-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+}
+
+.cv-cpt-code {
+  font-family: ui-monospace, 'Cascadia Code', Menlo, monospace;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--color-neutral-900);
+}
+
+.cv-cpt-badge {
+  display: inline-block;
+  margin-left: 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 0.15rem 0.5rem;
+  border-radius: 9999px;
+  background: var(--color-semantic-success-bg);
+  color: var(--color-success-700);
+  border: 1px solid var(--color-success-300);
+}
+
+.cv-cpt-description-text {
+  font-size: 0.8125rem;
+  color: var(--color-neutral-500);
+}
+
+.cv-cpt-body {
+  padding: 0.75rem 1rem;
+}
+
+.cv-source-citation {
+  background: var(--color-neutral-100);
+  border-left: 3px solid var(--color-brand-primary);
+  border-radius: 0 0.25rem 0.25rem 0;
+  padding: 0.5rem 0.75rem;
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
+.cv-source-meta {
+  font-weight: 600;
+  color: var(--color-brand-primary);
+  margin-bottom: 0.25rem;
+  font-size: 0.75rem;
+}
+
+.cv-source-snippet {
+  color: var(--color-neutral-700);
+  font-style: italic;
+  line-height: 1.5;
+  margin: 0;
 }
 

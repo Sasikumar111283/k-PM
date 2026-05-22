@@ -57,18 +57,27 @@ function toApiError(
  * Extracts embedded risk detail from response
  */
 function mapAppointmentResponse(raw: any): StaffAppointmentItem {
+  const intakeStatus = typeof raw.intakeStatus === 'string'
+    ? raw.intakeStatus
+    : raw.intakeCompleted === true
+      ? 'Done'
+      : 'Pending'
+
   return {
     appointmentId: raw.appointmentId ?? '',
     patientId: raw.patientId ?? '',
     patientName: raw.patientName ?? 'Unknown Patient',
+    patientReference: raw.patientReference ?? raw.patientCode ?? raw.patientId ?? '',
     appointmentType: raw.appointmentType ?? '',
+    providerName: raw.providerName ?? raw.provider ?? 'Unassigned',
     slotStartDateTimeUtc: raw.slotStartDateTimeUtc ?? '',
     slotEndDateTimeUtc: raw.slotEndDateTimeUtc ?? '',
     status: raw.status ?? 'Unknown',
+    intakeStatus,
     risk: raw.risk ? {
       level: raw.risk.level ?? null,
       label: raw.risk.label ?? 'Pending',
-      icon: raw.risk.icon ?? '⏱',
+      icon: raw.risk.icon ?? '',
       tone: raw.risk.tone ?? 'neutral',
     } : null,
     isNewPatient: raw.isNewPatient ?? false,
