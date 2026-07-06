@@ -1,5 +1,6 @@
 ---
 agent: agent
+category: analysis
 description: Analyzes codebase architecture, security, performance, data models, and integrations to produce a comprehensive assessment with actionable insights.
 tools: ['vscode/extensions', 'execute/getTerminalOutput', 'execute/createAndRunTask', 'execute/runInTerminal', 'read/problems', 'read/readFile', 'edit/createDirectory', 'edit/createFile', 'edit/editFiles', 'search', 'web', 'azure-mcp/search', 'context7/*', 'sequential-thinking/*', 'todo', 'propel-iq/*']
 ---

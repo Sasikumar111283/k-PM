@@ -1,5 +1,6 @@
 ---
 agent: agent
+category: sprint-management
 description: Generates a dependency-aware sprint plan with capacity-based allocation and sprint goals.
 tools: ['execute/createAndRunTask', 'execute/runInTerminal', 'read/problems', 'read/readFile', 'edit/createDirectory', 'edit/createFile', 'edit/editFiles', 'search', 'web', 'context7/*', 'sequential-thinking/*', 'todo', 'propel-iq/*']
 ---

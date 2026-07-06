@@ -1,0 +1,368 @@
+{
+  "version": "1.0",
+  "description": "VS Code extension manifest for PropelIQ prompt organization and grouping",
+  "prompts": [
+    {
+      "id": "plan-development-tasks",
+      "category": "planning",
+      "group": "📋 Planning Workflows",
+      "displayName": "Plan Development Tasks",
+      "description": "Generates comprehensive implementation tasks from feature requirements",
+      "usage": "You have user stories or specs and need detailed implementation breakdown"
+    },
+    {
+      "id": "plan-unit-test",
+      "category": "planning",
+      "group": "📋 Planning Workflows",
+      "displayName": "Plan Unit Test",
+      "description": "Generates comprehensive unit test plans",
+      "usage": "Planning test coverage and test case design"
+    },
+    {
+      "id": "plan-cicd-pipeline",
+      "category": "planning",
+      "group": "📋 Planning Workflows",
+      "displayName": "Plan CI/CD Pipeline",
+      "description": "Designs comprehensive CI/CD pipeline architecture",
+      "usage": "Setting up build stages, security gates, and deployment procedures"
+    },
+    {
+      "id": "plan-cloud-infrastructure",
+      "category": "planning",
+      "group": "📋 Planning Workflows",
+      "displayName": "Plan Cloud Infrastructure",
+      "description": "Generates comprehensive infrastructure specifications",
+      "usage": "Planning cloud resources, networking, security, and monitoring"
+    },
+    {
+      "id": "create-user-stories",
+      "category": "requirements",
+      "group": "📚 Requirements & Discovery",
+      "displayName": "Create User Stories",
+      "description": "Generates detailed user stories with INVEST compliance",
+      "usage": "Breaking down epics into user stories with effort estimation"
+    },
+    {
+      "id": "create-epics",
+      "category": "requirements",
+      "group": "📚 Requirements & Discovery",
+      "displayName": "Create Epics",
+      "description": "Decomposes requirements into prioritized epics",
+      "usage": "Organizing large features into epic-level requirements"
+    },
+    {
+      "id": "create-spec",
+      "category": "requirements",
+      "group": "📚 Requirements & Discovery",
+      "displayName": "Create Spec",
+      "description": "Generates functional requirements and use case specifications",
+      "usage": "Converting feature descriptions into detailed specifications"
+    },
+    {
+      "id": "create-test-plan",
+      "category": "requirements",
+      "group": "📚 Requirements & Discovery",
+      "displayName": "Create Test Plan",
+      "description": "Creates comprehensive E2E test plans",
+      "usage": "Planning comprehensive test coverage with FR/NFR/TR/DR validation"
+    },
+    {
+      "id": "create-project-plan",
+      "category": "requirements",
+      "group": "📚 Requirements & Discovery",
+      "displayName": "Create Project Plan",
+      "description": "Generates comprehensive project plans",
+      "usage": "Establishing scope, governance, estimates, risks, and team composition"
+    },
+    {
+      "id": "design-architecture",
+      "category": "design",
+      "group": "🎨 Design & Architecture",
+      "displayName": "Design Architecture",
+      "description": "Generates comprehensive design documents with NFR/TR/DR",
+      "usage": "Designing system architecture and technology stack"
+    },
+    {
+      "id": "design-model",
+      "category": "design",
+      "group": "🎨 Design & Architecture",
+      "displayName": "Design Model",
+      "description": "Generates UML architectural and sequence diagrams",
+      "usage": "Creating visual architecture and flow diagrams"
+    },
+    {
+      "id": "create-figma-spec",
+      "category": "design",
+      "group": "🎨 Design & Architecture",
+      "displayName": "Create Figma Spec",
+      "description": "Generates UX requirements and design system tokens",
+      "usage": "Identifying UI impact and creating screen specifications"
+    },
+    {
+      "id": "generate-wireframe",
+      "category": "design",
+      "group": "🎨 Design & Architecture",
+      "displayName": "Generate Wireframe",
+      "description": "Transforms requirements into low/medium/high-fidelity wireframes",
+      "usage": "Visualizing user flows and component layouts"
+    },
+    {
+      "id": "implement-tasks",
+      "category": "code-generation",
+      "group": "💻 Code Generation",
+      "displayName": "Implement Tasks",
+      "description": "Implements features, fixes bugs, and completes development tasks",
+      "usage": "You have detailed task files ready for implementation"
+    },
+    {
+      "id": "generate-playwright-scripts",
+      "category": "code-generation",
+      "group": "💻 Code Generation",
+      "displayName": "Generate Playwright Scripts",
+      "description": "Generates Playwright TypeScript automation scripts",
+      "usage": "Creating E2E test automation from test specifications"
+    },
+    {
+      "id": "generate-figma",
+      "category": "code-generation",
+      "group": "💻 Code Generation",
+      "displayName": "Generate Figma",
+      "description": "Transforms screen specs into production-ready Figma designs",
+      "usage": "Converting specifications into clickable Figma prototypes"
+    },
+    {
+      "id": "create-iac",
+      "category": "devops",
+      "group": "⚙️ DevOps & Infrastructure",
+      "displayName": "Create IaC",
+      "description": "Generates production-ready Terraform Infrastructure as Code",
+      "usage": "Creating modular infrastructure with environment configs"
+    },
+    {
+      "id": "create-pipeline-scripts",
+      "category": "devops",
+      "group": "⚙️ DevOps & Infrastructure",
+      "displayName": "Create Pipeline Scripts",
+      "description": "Generates CI/CD pipeline scripts including GitHub Actions",
+      "usage": "Implementing automation workflows with security gates"
+    },
+    {
+      "id": "create-automation-test",
+      "category": "testing",
+      "group": "🧪 Testing",
+      "displayName": "Create Automation Test",
+      "description": "Decomposes requirements into feature and E2E test specs",
+      "usage": "Planning Playwright automation test coverage"
+    },
+    {
+      "id": "review-code",
+      "category": "code-quality",
+      "group": "✅ Code Quality & Review",
+      "displayName": "Review Code",
+      "description": "Comprehensive code review across frontend/backend/database",
+      "usage": "Analyzing local changes against technology-specific best practices"
+    },
+    {
+      "id": "pull-request",
+      "category": "code-quality",
+      "group": "✅ Code Quality & Review",
+      "displayName": "Pull Request",
+      "description": "Creates pull requests with validation and confirmation",
+      "usage": "Preparing code for submission with platform-agnostic support"
+    },
+    {
+      "id": "evaluate-output",
+      "category": "code-quality",
+      "group": "✅ Code Quality & Review",
+      "displayName": "Evaluate Output",
+      "description": "Quality evaluation workflow with conditional validation",
+      "usage": "Validating any workflow output against templates and requirements"
+    },
+    {
+      "id": "review-devops-security",
+      "category": "code-quality",
+      "group": "✅ Code Quality & Review",
+      "displayName": "Review DevOps Security",
+      "description": "Comprehensive security review of DevOps artifacts",
+      "usage": "Conducting compliance validation on infrastructure and CI/CD code"
+    },
+    {
+      "id": "plan-bug-resolution",
+      "category": "bug-management",
+      "group": "🐛 Bug Management",
+      "displayName": "Plan Bug Resolution",
+      "description": "Performs bug triage, root cause analysis, and fix task generation",
+      "usage": "Investigating and planning bug resolution"
+    },
+    {
+      "id": "bug-fixing-agent",
+      "category": "bug-management",
+      "group": "🐛 Bug Management",
+      "displayName": "Bug Fixing Agent",
+      "description": "Orchestrates full bug resolution phase",
+      "usage": "Full bug fix orchestration including impact analysis and validation"
+    },
+    {
+      "id": "analyze-codebase",
+      "category": "analysis",
+      "group": "📊 Analysis & Assessment",
+      "displayName": "Analyze Codebase",
+      "description": "Analyzes architecture, security, performance, and integrations",
+      "usage": "Conducting comprehensive codebase assessment"
+    },
+    {
+      "id": "analyze-implementation",
+      "category": "analysis",
+      "group": "📊 Analysis & Assessment",
+      "displayName": "Analyze Implementation",
+      "description": "Reviews implementation against task requirements",
+      "usage": "Verifying scope alignment and identifying gaps"
+    },
+    {
+      "id": "analyze-ux",
+      "category": "analysis",
+      "group": "📊 Analysis & Assessment",
+      "displayName": "Analyze UX",
+      "description": "Evaluates UI consistency, WCAG 2.1 AA accessibility, responsiveness",
+      "usage": "Assessing UX quality and accessibility compliance"
+    },
+    {
+      "id": "assess-codebase-maturity",
+      "category": "analysis",
+      "group": "📊 Analysis & Assessment",
+      "displayName": "Assess Codebase Maturity",
+      "description": "Generates quantified 1-100 maturity scorecard",
+      "usage": "Measuring code quality across 11 quality criteria"
+    },
+    {
+      "id": "discovery-agent",
+      "category": "agents",
+      "group": "🤖 Full Workflow Agents",
+      "displayName": "Discovery Agent",
+      "description": "Orchestrates technical discovery sequentially",
+      "usage": "Requirements → architecture → modeling → UX spec → test strategy"
+    },
+    {
+      "id": "build-feature-agent",
+      "category": "agents",
+      "group": "🤖 Full Workflow Agents",
+      "displayName": "Build Feature Agent",
+      "description": "Orchestrates feature implementation phase",
+      "usage": "Task planning → implementation → analysis → UX review → code review"
+    },
+    {
+      "id": "backlog-agent",
+      "category": "agents",
+      "group": "🤖 Full Workflow Agents",
+      "displayName": "Backlog Agent",
+      "description": "Transforms architect specs into backlog",
+      "usage": "Epics (with UXR mapping) → wireframes → user stories"
+    },
+    {
+      "id": "devops-agent",
+      "category": "agents",
+      "group": "🤖 Full Workflow Agents",
+      "displayName": "DevOps Agent",
+      "description": "Orchestrates DevOps phase",
+      "usage": "Infrastructure planning → IaC → CI/CD design → pipeline generation → security review"
+    },
+    {
+      "id": "validation-agent",
+      "category": "agents",
+      "group": "🤖 Full Workflow Agents",
+      "displayName": "Validation Agent",
+      "description": "Orchestrates test automation sequentially",
+      "usage": "Test specs → Playwright scripts → execution → validation report"
+    },
+    {
+      "id": "create-sprint-plan",
+      "category": "sprint-management",
+      "group": "🎯 Sprint Management",
+      "displayName": "Create Sprint Plan",
+      "description": "Generates dependency-aware sprint plan",
+      "usage": "Planning sprints with capacity-based allocation and sprint goals"
+    },
+    {
+      "id": "build-prototype",
+      "category": "prototyping",
+      "group": "🚀 Prototyping",
+      "displayName": "Build Prototype",
+      "description": "Transforms business hypotheses into working prototypes",
+      "usage": "Building MVP with P0/P1 features or P2/P3 ideation blueprints"
+    }
+  ],
+  "groups": [
+    {
+      "id": "planning",
+      "label": "📋 Planning Workflows",
+      "description": "Break down requirements and establish implementation strategy",
+      "order": 1
+    },
+    {
+      "id": "requirements",
+      "label": "📚 Requirements & Discovery",
+      "description": "Capture and organize business needs into actionable specifications",
+      "order": 2
+    },
+    {
+      "id": "design",
+      "label": "🎨 Design & Architecture",
+      "description": "Transform requirements into architectural and UX designs",
+      "order": 3
+    },
+    {
+      "id": "code-generation",
+      "label": "💻 Code Generation",
+      "description": "Transform specifications into production-ready code and scripts",
+      "order": 4
+    },
+    {
+      "id": "code-quality",
+      "label": "✅ Code Quality & Review",
+      "description": "Validate, improve, and document code quality",
+      "order": 5
+    },
+    {
+      "id": "bug-management",
+      "label": "🐛 Bug Management",
+      "description": "Triage, analyze, and resolve bugs systematically",
+      "order": 6
+    },
+    {
+      "id": "analysis",
+      "label": "📊 Analysis & Assessment",
+      "description": "Evaluate and improve existing code and systems",
+      "order": 7
+    },
+    {
+      "id": "agents",
+      "label": "🤖 Full Workflow Agents",
+      "description": "End-to-end orchestration for complete workflows",
+      "order": 8
+    },
+    {
+      "id": "sprint-management",
+      "label": "🎯 Sprint Management",
+      "description": "Plan and organize sprint execution",
+      "order": 9
+    },
+    {
+      "id": "prototyping",
+      "label": "🚀 Prototyping",
+      "description": "Rapidly build and validate concepts",
+      "order": 10
+    },
+    {
+      "id": "testing",
+      "label": "🧪 Testing",
+      "description": "Plan and execute comprehensive testing",
+      "order": 11
+    },
+    {
+      "id": "devops",
+      "label": "⚙️ DevOps & Infrastructure",
+      "description": "Infrastructure planning and pipeline automation",
+      "order": 12
+    }
+  ]
+}

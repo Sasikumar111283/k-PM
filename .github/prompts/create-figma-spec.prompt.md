@@ -1,5 +1,6 @@
 ---
 agent: agent
+category: design
 description: Generates UX requirements (UXR-XXX), screen specifications, and design system tokens from functional specifications when UI impact is identified.
 tools: ['execute/getTerminalOutput', 'execute/createAndRunTask', 'execute/runInTerminal', 'read/problems', 'read/readFile', 'edit/createDirectory', 'edit/createFile', 'edit/editFiles', 'search', 'web', 'azure-mcp/search', 'context7/*', 'figma/*', 'sequential-thinking/*', 'todo', 'propel-iq/*']
 ---

@@ -1,5 +1,6 @@
 ---
 agent: agent
+category: code-quality
 description: Pull request creation workflow with comprehensive validation, user confirmation, and platform-agnostic support for GitHub and Azure DevOps.
 tools: ['execute/getTerminalOutput', 'execute/createAndRunTask', 'execute/runInTerminal', 'read/problems', 'read/readFile', 'edit/createDirectory', 'edit/createFile', 'edit/editFiles', 'search', 'web', 'azure-mcp/search', 'context7/*', 'sequential-thinking/*', 'todo', 'propel-iq/*']
 ---

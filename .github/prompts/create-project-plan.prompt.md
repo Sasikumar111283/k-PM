@@ -1,5 +1,6 @@
 ---
 agent: agent
+category: requirements
 description: Generates a comprehensive project plan covering scope, governance, estimates, risks, and team composition.
 tools: ['execute/createAndRunTask', 'execute/runInTerminal', 'read/problems', 'read/readFile', 'edit/createDirectory', 'edit/createFile', 'edit/editFiles', 'search', 'web', 'context7/*', 'sequential-thinking/*', 'todo', 'propel-iq/*']
 ---

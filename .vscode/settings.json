@@ -1,0 +1,23 @@
+{
+    "workbench.editorAssociations": {
+        "*.md": "vscode.markdown.preview.editor"
+    },
+    "chat.tools.terminal.autoApprove": {
+        "/^Select-String -Path README\\.md -Pattern '\\[\\^\\\\u0000-\\\\u007F\\]' -AllMatches \\| ForEach-Object \\{ \"\\{0\\}:\\{1\\}\" -f \\$_\\.LineNumber, \\$_\\.Line \\}$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^\\$p='README\\.md'; \\$c=Get-Content -Raw -Path \\$p; \\$c=\\$c -replace 'ΓåÆ','->'; \\$c=\\$c -replace 'Γö£ΓöÇΓöÇ','->'; \\$c=\\$c -replace 'ΓööΓöÇΓöÇ','->'; \\$c=\\$c -replace 'Γöé','\\|'; Set-Content -Path \\$p -Value \\$c -NoNewline$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^Select-String -Path README\\.md -Pattern 'Γ\\|å\\|ö' -AllMatches \\| Select-Object -First 20 \\| ForEach-Object \\{ \"\\{0\\}:\\{1\\}\" -f \\$_\\.LineNumber, \\$_\\.Line \\}$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-local-dev\\.ps1$/": {
+            "approve": true,
+            "matchCommandLine": true
+        }
+    }
+}

@@ -1,5 +1,6 @@
 ---
 agent: agent
+category: planning
 description: Designs comprehensive CI/CD pipeline architecture from design and spec requirements including build stages, security gates, testing strategy, and deployment procedures.
 tools: ['execute/createAndRunTask', 'read/readFile', 'sequential-thinking/*', 'context7/*', 'azure-mcp/search', 'edit/createDirectory', 'edit/createFile', 'edit/editFiles', 'search', 'web', 'todo', 'propel-iq/*']
 ---

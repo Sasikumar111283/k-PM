@@ -1,5 +1,6 @@
 ---
 agent: agent
+category: design
 description: Generates comprehensive design documents including NFR, TR, DR requirements, architecture patterns, technology stack validation, and cross-cutting concerns.
 tools: ['execute/createAndRunTask', 'execute/runInTerminal', 'read/problems', 'read/readFile', 'edit/createDirectory', 'edit/createFile', 'edit/editFiles', 'search', 'web', 'azure-mcp/search', 'context7/*', 'sequential-thinking/*', 'todo', 'propel-iq/*']
 ---

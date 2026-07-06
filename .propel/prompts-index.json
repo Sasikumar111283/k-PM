@@ -1,0 +1,172 @@
+{
+  "version": "1.0",
+  "description": "Machine-readable index of PropelIQ prompts organized by category",
+  "lastUpdated": "2026-07-03",
+  "categories": {
+    "planning": {
+      "label": "📋 Planning Workflows",
+      "description": "Break down requirements and establish implementation strategy",
+      "order": 1,
+      "prompts": [
+        "plan-development-tasks",
+        "plan-unit-test",
+        "plan-cicd-pipeline",
+        "plan-cloud-infrastructure"
+      ]
+    },
+    "requirements": {
+      "label": "📚 Requirements & Discovery",
+      "description": "Capture and organize business needs into actionable specifications",
+      "order": 2,
+      "prompts": [
+        "create-user-stories",
+        "create-epics",
+        "create-spec",
+        "create-test-plan",
+        "create-project-plan"
+      ]
+    },
+    "design": {
+      "label": "🎨 Design & Architecture",
+      "description": "Transform requirements into architectural and UX designs",
+      "order": 3,
+      "prompts": [
+        "design-architecture",
+        "design-model",
+        "create-figma-spec",
+        "generate-wireframe"
+      ]
+    },
+    "code-generation": {
+      "label": "💻 Code Generation",
+      "description": "Transform specifications into production-ready code and scripts",
+      "order": 4,
+      "prompts": [
+        "implement-tasks",
+        "generate-playwright-scripts",
+        "generate-figma",
+        "create-iac",
+        "create-pipeline-scripts",
+        "create-automation-test"
+      ]
+    },
+    "code-quality": {
+      "label": "✅ Code Quality & Review",
+      "description": "Validate, improve, and document code quality",
+      "order": 5,
+      "prompts": [
+        "review-code",
+        "pull-request",
+        "evaluate-output",
+        "review-devops-security"
+      ]
+    },
+    "bug-management": {
+      "label": "🐛 Bug Management",
+      "description": "Triage, analyze, and resolve bugs systematically",
+      "order": 6,
+      "prompts": [
+        "plan-bug-resolution",
+        "bug-fixing-agent"
+      ]
+    },
+    "analysis": {
+      "label": "📊 Analysis & Assessment",
+      "description": "Evaluate and improve existing code and systems",
+      "order": 7,
+      "prompts": [
+        "analyze-codebase",
+        "analyze-implementation",
+        "analyze-ux",
+        "assess-codebase-maturity"
+      ]
+    },
+    "agents": {
+      "label": "🤖 Full Workflow Agents",
+      "description": "End-to-end orchestration for complete workflows",
+      "order": 8,
+      "prompts": [
+        "discovery-agent",
+        "build-feature-agent",
+        "bug-fixing-agent",
+        "backlog-agent",
+        "devops-agent",
+        "validation-agent"
+      ]
+    },
+    "sprint-management": {
+      "label": "🎯 Sprint Management",
+      "description": "Plan and organize sprint execution",
+      "order": 9,
+      "prompts": [
+        "create-sprint-plan"
+      ]
+    },
+    "prototyping": {
+      "label": "🚀 Prototyping",
+      "description": "Rapidly build and validate concepts",
+      "order": 10,
+      "prompts": [
+        "build-prototype"
+      ]
+    },
+    "testing": {
+      "label": "🧪 Testing",
+      "description": "Plan and execute comprehensive testing",
+      "order": 11,
+      "prompts": [
+        "create-automation-test"
+      ]
+    },
+    "devops": {
+      "label": "⚙️ DevOps & Infrastructure",
+      "description": "Infrastructure planning and pipeline automation",
+      "order": 12,
+      "prompts": [
+        "create-pipeline-scripts",
+        "create-iac"
+      ]
+    }
+  },
+  "quickStartWorkflows": {
+    "new-feature": {
+      "name": "New Feature Development",
+      "steps": [
+        "create-user-stories",
+        "plan-development-tasks",
+        "implement-tasks",
+        "review-code",
+        "create-automation-test",
+        "generate-playwright-scripts"
+      ]
+    },
+    "bug-fix": {
+      "name": "Bug Fix Workflow",
+      "steps": [
+        "plan-bug-resolution",
+        "implement-tasks",
+        "review-code",
+        "generate-playwright-scripts"
+      ]
+    },
+    "architecture": {
+      "name": "Full Architecture Design",
+      "steps": [
+        "create-spec",
+        "design-architecture",
+        "design-model",
+        "create-figma-spec",
+        "plan-cloud-infrastructure"
+      ]
+    },
+    "devops-setup": {
+      "name": "CI/CD Pipeline Setup",
+      "steps": [
+        "plan-cicd-pipeline",
+        "create-iac",
+        "create-pipeline-scripts",
+        "review-devops-security"
+      ]
+    }
+  }
+}

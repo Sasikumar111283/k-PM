@@ -1,5 +1,6 @@
 ---
 agent: agent
+category: code-quality
 description: Comprehensive code review workflow analyzing local changes across frontend, backend, and database code with technology-specific best practices.
 tools: ['execute/getTerminalOutput', 'execute/createAndRunTask', 'execute/runInTerminal', 'read/problems', 'read/readFile', 'edit/createDirectory', 'edit/createFile', 'edit/editFiles', 'search', 'web', 'azure-mcp/search', 'context7/*', 'sequential-thinking/*', 'todo', 'propel-iq/*']
 ---
